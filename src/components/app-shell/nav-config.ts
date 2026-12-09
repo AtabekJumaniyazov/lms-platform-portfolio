@@ -1,0 +1,66 @@
+import {
+  BarChart3Icon,
+  BookOpenIcon,
+  Building2Icon,
+  ClipboardCheckIcon,
+  LayoutDashboardIcon,
+  ScrollTextIcon,
+  SettingsIcon,
+  ShieldCheckIcon,
+  TableIcon,
+  UserIcon,
+  UsersIcon,
+  UsersRoundIcon,
+  type LucideIcon,
+} from "lucide-react";
+import type { Role } from "@/lib/auth/roles";
+import { m } from "@/i18n";
+
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  /** Keyingi bosqichda qoʻshiladi — menyuda faol emas. */
+  soon?: boolean;
+};
+
+const n = m.nav;
+
+/** Menyu tuzilmasi. Funksiya — yorliqlar chaqirilgan paytdagi tilda olinadi. */
+const nav = (): Record<Role, NavItem[]> => ({
+  super_admin: [
+    { href: "/platform", label: n.dashboard, icon: LayoutDashboardIcon },
+    { href: "/platform/organizations", label: n.organizations, icon: Building2Icon },
+    { href: "/platform/admins", label: n.admins, icon: ShieldCheckIcon },
+    { href: "/platform/audit", label: n.auditLog, icon: ScrollTextIcon },
+    { href: "/platform/settings", label: n.settings, icon: SettingsIcon },
+  ],
+  admin: [
+    { href: "/admin", label: n.dashboard, icon: LayoutDashboardIcon },
+    { href: "/admin/users", label: n.users, icon: UsersIcon },
+    { href: "/admin/groups", label: n.groups, icon: UsersRoundIcon },
+    { href: "/admin/courses", label: n.courses, icon: BookOpenIcon },
+    { href: "/admin/submissions", label: n.submissions, icon: ClipboardCheckIcon },
+    { href: "/admin/gradebook", label: n.gradebook, icon: TableIcon },
+    { href: "/admin/reports", label: n.reports, icon: BarChart3Icon },
+    { href: "/admin/audit", label: n.auditLog, icon: ScrollTextIcon },
+  ],
+  teacher: [
+    { href: "/teacher", label: n.dashboard, icon: LayoutDashboardIcon },
+    { href: "/teacher/groups", label: n.myGroups, icon: UsersRoundIcon },
+    { href: "/teacher/courses", label: n.courses, icon: BookOpenIcon },
+    { href: "/teacher/submissions", label: n.submissions, icon: ClipboardCheckIcon },
+    { href: "/teacher/gradebook", label: n.gradebook, icon: TableIcon },
+    { href: "/teacher/reports", label: n.reports, icon: BarChart3Icon },
+  ],
+  student: [
+    { href: "/student", label: n.dashboard, icon: LayoutDashboardIcon },
+    { href: "/student/courses", label: n.myCourses, icon: BookOpenIcon },
+    { href: "/student/assignments", label: n.myAssignments, icon: ClipboardCheckIcon },
+    { href: "/student/grades", label: n.myGrades, icon: BarChart3Icon },
+  ],
+});
+
+export function navForRole(role: Role): NavItem[] {
+  return [...nav()[role], { href: "/profile", label: n.profile, icon: UserIcon }];
+}

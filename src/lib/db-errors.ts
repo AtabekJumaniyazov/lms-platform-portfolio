@@ -1,0 +1,108 @@
+import { m, type Messages } from "@/i18n";
+import { extractLmsCode } from "@/lib/auth/errors";
+
+export type DbErrorLike = { code?: string; message?: string; details?: string | null } | null | undefined;
+
+const mu = m.mutations;
+
+/** Xaritalarda matn emas, kalit saqlanadi — matn chaqirilgan paytdagi tilda olinadi. */
+type MutationKey = keyof Messages["mutations"];
+
+/** Bazadagi "LMS:<kalit>" xatolari. */
+const LMS_MESSAGES: Record<string, MutationKey> = {
+  forbidden: "forbidden",
+  cannot_manage_self: "cannotManageSelf",
+  not_found: "notFound",
+  organization_inactive: "organizationInactive",
+  organization_required: "organizationInactive",
+  cross_org_link: "crossOrg",
+  invalid_member_role: "invalidMemberRole",
+  invalid_input: "invalidValue",
+  not_a_teacher: "notATeacher",
+  cross_course_move: "crossCourse",
+  invalid_file_path: "invalidPath",
+  reorder_mismatch: "reorderMismatch",
+  video_lesson_auto: "videoLessonAuto",
+  extension_not_allowed: "extensionNotAllowed",
+  file_size_limit_exceeded: "fileTooLarge",
+  // Topshirish va baholash (submit_assignment / grade_submission)
+  text_not_allowed: "textNotAllowed",
+  text_too_long: "textTooLong",
+  files_not_allowed: "filesNotAllowed",
+  too_many_files: "tooManyFiles",
+  already_graded: "alreadyGraded",
+  deadline_passed: "deadlinePassed",
+  file_already_used: "fileAlreadyUsed",
+  file_not_uploaded: "fileNotUploaded",
+  file_type_not_allowed: "extensionNotAllowed",
+  file_too_large: "fileTooLarge",
+  empty_submission: "emptySubmission",
+  not_latest_attempt: "notLatestAttempt",
+  score_required: "scoreRequired",
+  score_out_of_range: "scoreOutOfRange",
+  feedback_too_long: "feedbackTooLong",
+};
+
+/** Tashqi kalit (FK) cheklovlari: qaysi bogʻliq maʼlumot oʻchirishga xalal bermoqda. */
+const FOREIGN_KEY_MESSAGES: Record<string, MutationKey> = {
+  profiles_organization_id_fkey: "orgHasUsers",
+  submissions_assignment_id_fkey: "hasSubmissions",
+};
+
+/** Takrorlanmas (unique) cheklovlar nomi -> xabar. */
+const UNIQUE_MESSAGES: Record<string, MutationKey> = {
+  profiles_username_key: "usernameTaken",
+  groups_org_name_key: "groupNameTaken",
+  organizations_code_key: "orgCodeTaken",
+  group_members_pkey: "alreadyMember",
+};
+
+/** Bazaning qaysi cheklovi buzilganini aniqlaydi (masalan "profiles_username_key"). */
+export function violatedConstraint(error: DbErrorLike): string | null {
+  const text = `${error?.message ?? ""} ${error?.details ?? ""}`;
+  const match = text.match(/constraint "([a-z0-9_]+)"/i);
+  return match ? match[1] : null;
+}
+
+/**
+ * Supabase/PostgREST xatosini foydalanuvchiga tushunarli matnga aylantiradi.
+ * Texnik tafsilotlar (SQL, jadval nomlari) hech qachon koʻrsatilmaydi.
+ */
+export function dbErrorMessage(error: DbErrorLike, fallback: string = mu.unknown): string {
+  if (!error) return fallback;
+  const lms = extractLmsCode(error.message);
+  if (lms && lms in LMS_MESSAGES) return mu[LMS_MESSAGES[lms]];
+
+  switch (error.code) {
+    case "23505": {
+      const constraint = violatedConstraint(error);
+      return constraint && constraint in UNIQUE_MESSAGES ? mu[UNIQUE_MESSAGES[constraint]] : mu.invalidValue;
+    }
+    case "23503": {
+      const constraint = violatedConstraint(error);
+      return constraint && constraint in FOREIGN_KEY_MESSAGES ? mu[FOREIGN_KEY_MESSAGES[constraint]] : mu.inUse;
+    }
+    case "23514":
+    case "23502":
+    case "22P02":
+    case "22001":
+      return mu.invalidValue;
+    case "42501":
+      return mu.forbidden;
+    case "PGRST116":
+      return mu.notFound;
+  }
+  return fallback;
+}
+
+type AuthAdminErrorLike = { code?: string; status?: number; message?: string } | null | undefined;
+
+/** Auth Admin API xatosi: login band boʻlsa — alohida belgilanadi. */
+export function isEmailTakenError(error: AuthAdminErrorLike): boolean {
+  if (!error) return false;
+  return (
+    error.code === "email_exists" ||
+    error.code === "user_already_exists" ||
+    /already (been )?registered|already exists/i.test(error.message ?? "")
+  );
+}

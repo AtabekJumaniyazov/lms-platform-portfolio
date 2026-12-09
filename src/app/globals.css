@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.003 250);
+  --foreground: oklch(0.22 0.02 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.02 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.02 260);
+  --primary: oklch(0.51 0.19 264);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.96 0.008 260);
+  --secondary-foreground: oklch(0.25 0.02 260);
+  --muted: oklch(0.96 0.006 260);
+  --muted-foreground: oklch(0.5 0.02 260);
+  --accent: oklch(0.95 0.02 264);
+  --accent-foreground: oklch(0.32 0.1 264);
+  --destructive: oklch(0.58 0.22 27);
+  --success: oklch(0.56 0.14 155);
+  --warning: oklch(0.7 0.15 70);
+  --border: oklch(0.91 0.008 260);
+  --input: oklch(0.89 0.01 260);
+  --ring: oklch(0.51 0.19 264);
+  --sidebar: oklch(0.99 0.002 250);
+  --sidebar-foreground: oklch(0.3 0.02 260);
+  --sidebar-accent: oklch(0.95 0.025 264);
+  --sidebar-accent-foreground: oklch(0.38 0.15 264);
+  --sidebar-border: oklch(0.92 0.008 260);
+  /* Grafik seriyalari: qatʼiy tartib (koʻk, toʻq sariq, moviy, sariq), rang koʻrish
+     nuqsonlari uchun tekshirilgan (dataviz validator, oq fon). */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+}
+
+.dark {
+  --background: oklch(0.17 0.015 265);
+  --foreground: oklch(0.95 0.005 260);
+  --card: oklch(0.21 0.017 265);
+  --card-foreground: oklch(0.95 0.005 260);
+  --popover: oklch(0.22 0.017 265);
+  --popover-foreground: oklch(0.95 0.005 260);
+  --primary: oklch(0.68 0.16 266);
+  --primary-foreground: oklch(0.17 0.03 265);
+  --secondary: oklch(0.26 0.018 265);
+  --secondary-foreground: oklch(0.95 0.005 260);
+  --muted: oklch(0.25 0.015 265);
+  --muted-foreground: oklch(0.71 0.02 260);
+  --accent: oklch(0.28 0.04 265);
+  --accent-foreground: oklch(0.92 0.03 265);
+  --destructive: oklch(0.66 0.2 25);
+  --success: oklch(0.72 0.15 155);
+  --warning: oklch(0.8 0.14 80);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.68 0.16 266);
+  --sidebar: oklch(0.19 0.016 265);
+  --sidebar-foreground: oklch(0.85 0.01 260);
+  --sidebar-accent: oklch(0.27 0.045 265);
+  --sidebar-accent-foreground: oklch(0.93 0.04 266);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  /* Qorongʻi fon uchun oʻsha toʻrt rangning alohida pogʻonalari (karta foni #141820 da tekshirilgan). */
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+/* Dars matni (Markdown) */
+@layer components {
+  .lms-prose {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .lms-prose > :first-child {
+    margin-top: 0;
+  }
+  .lms-prose :where(p, ul, ol, pre, blockquote, table, .lms-prose-table, hr, img) {
+    margin-top: 0.85em;
+    margin-bottom: 0.85em;
+  }
+  .lms-prose :where(h1, h2, h3, h4) {
+    margin-top: 1.4em;
+    margin-bottom: 0.5em;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .lms-prose h1 {
+    font-size: 1.5rem;
+  }
+  .lms-prose h2 {
+    font-size: 1.3rem;
+  }
+  .lms-prose h3 {
+    font-size: 1.12rem;
+  }
+  .lms-prose h4 {
+    font-size: 1rem;
+  }
+  .lms-prose a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .lms-prose :where(ul, ol) {
+    padding-left: 1.4em;
+  }
+  .lms-prose ul {
+    list-style: disc;
+  }
+  .lms-prose ol {
+    list-style: decimal;
+  }
+  .lms-prose li + li {
+    margin-top: 0.3em;
+  }
+  .lms-prose li::marker {
+    color: var(--muted-foreground);
+  }
+  .lms-prose blockquote {
+    border-left: 3px solid var(--border);
+    padding-left: 1em;
+    color: var(--muted-foreground);
+  }
+  .lms-prose code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.875em;
+  }
+  .lms-prose :not(pre) > code {
+    border-radius: 0.3rem;
+    background: var(--muted);
+    padding: 0.15em 0.35em;
+  }
+  .lms-prose pre {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--muted);
+    padding: 0.9em 1em;
+    line-height: 1.55;
+  }
+  .lms-prose hr {
+    border-color: var(--border);
+  }
+  .lms-prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+  .lms-prose-table {
+    overflow-x: auto;
+  }
+  .lms-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.925em;
+  }
+  .lms-prose :where(th, td) {
+    border: 1px solid var(--border);
+    padding: 0.45em 0.7em;
+    text-align: left;
+  }
+  .lms-prose th {
+    background: var(--muted);
+    font-weight: 600;
+  }
+  .lms-prose input[type="checkbox"] {
+    margin-right: 0.4em;
+  }
+}

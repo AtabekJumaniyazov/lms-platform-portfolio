@@ -1,0 +1,103 @@
+// Audit jurnali yozuvlarini oʻqiladigan matnga aylantirish (sahifa va Excel uchun umumiy).
+import { isRole } from "@/lib/auth/roles";
+import { format } from "@/lib/utils";
+import { m } from "@/i18n";
+import type { Json } from "@/types/database";
+
+export type AuditChange = { field: string; from: string | null; to: string | null };
+
+// Texnik maydonlar (ID, vaqt belgilari) koʻrsatilmaydi — ular foydalanuvchiga maʼno bermaydi
+const HIDDEN_FIELDS = new Set([
+  "id",
+  "created_at",
+  "updated_at",
+  "created_by",
+  "updated_by",
+  "graded_by",
+  "graded_at",
+  "last_login_at",
+  "locale",
+  "organization_id",
+  "submission_id",
+  "assignment_id",
+  "student_id",
+  "course_id",
+  "group_id",
+  "user_id",
+  "teacher_id",
+  "cover_path",
+]);
+
+const MAX_VALUE_LENGTH = 80;
+
+type Dict = Record<string, string | undefined>;
+
+export function auditActionLabel(action: string): string {
+  const [entity, op] = action.split(".", 2);
+  const group = (m.audit.actions as unknown as Record<string, Dict | undefined>)[entity];
+  return (op ? group?.[op] : undefined) ?? action;
+}
+
+export function auditFieldLabel(field: string): string {
+  return (m.audit.fields as unknown as Dict)[field] ?? field;
+}
+
+function enumLabel(field: string, value: string): string {
+  if (field === "role" || field === "member_role") return isRole(value) ? m.roles[value] : value;
+  if (field === "status") {
+    return (m.statuses as unknown as Dict)[value] ?? (m.courses.status as unknown as Dict)[value] ?? value;
+  }
+  if (field === "decision") return (m.assignments.status as unknown as Dict)[value] ?? value;
+  return value;
+}
+
+export function auditValue(field: string, value: Json | undefined): string | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "boolean") return value ? m.audit.values.yes : m.audit.values.no;
+  if (typeof value === "number") return String(value);
+  if (Array.isArray(value)) return truncate(value.map((item) => String(item)).join(", "));
+  if (typeof value === "object") return truncate(JSON.stringify(value));
+  return truncate(enumLabel(field, value));
+}
+
+function truncate(text: string): string {
+  const single = text.replace(/\s+/g, " ").trim();
+  return single.length > MAX_VALUE_LENGTH ? `${single.slice(0, MAX_VALUE_LENGTH - 1)}…` : single;
+}
+
+function isRecord(value: Json | undefined): value is { [key: string]: Json | undefined } {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/** Yozuvdagi oʻzgarishlar: UPDATE — eski/yangi qiymatlar; login almashuvi — avvalgi/yangi. */
+export function auditChanges(action: string, details: Json): AuditChange[] {
+  if (!isRecord(details)) return [];
+  if (action === "auth.username_changed") {
+    return [{ field: auditFieldLabel("username"), from: auditValue("username", details.from), to: auditValue("username", details.to) }];
+  }
+  if (!action.endsWith(".update")) return [];
+  const changes: AuditChange[] = [];
+  for (const [field, change] of Object.entries(details)) {
+    if (HIDDEN_FIELDS.has(field) || !isRecord(change) || !("new" in change)) continue;
+    changes.push({ field: auditFieldLabel(field), from: auditValue(field, change.old), to: auditValue(field, change.new) });
+  }
+  return changes;
+}
+
+export function formatAuditChange(change: AuditChange): string {
+  return `${change.field}: ${change.from ?? m.common.none} → ${change.to ?? m.common.none}`;
+}
+
+export function auditActorLabel(row: { actorName: string | null; actorUsername: string | null }): string {
+  if (row.actorName && row.actorUsername) return `${row.actorName} (@${row.actorUsername})`;
+  return row.actorName ?? (row.actorUsername ? `@${row.actorUsername}` : m.audit.system);
+}
+
+export function auditRoleLabel(role: string | null): string {
+  return role && isRole(role) ? m.roles[role] : "";
+}
+
+/** "+ yana N ta" — sahifada koʻrsatilmagan oʻzgarishlar soni. */
+export function moreChangesLabel(count: number): string {
+  return format(m.audit.moreChanges, { count });
+}

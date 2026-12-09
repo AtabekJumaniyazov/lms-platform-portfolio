@@ -1,0 +1,11 @@
+import { ActivityReportPage } from "@/components/reports/report-pages";
+import { requireRole } from "@/lib/auth/session";
+import { m } from "@/i18n";
+import { localizedMetadata } from "@/i18n/metadata";
+
+export const generateMetadata = localizedMetadata(() => ({ title: `${m.reports.tabs.activity} · ${m.reports.title}` }));
+
+export default async function AdminActivityReportRoute({ searchParams }: PageProps<"/admin/reports/activity">) {
+  const user = await requireRole("admin");
+  return <ActivityReportPage user={user} basePath="/admin/reports" params={await searchParams} />;
+}

@@ -1,0 +1,1255 @@
+// Supabase tomonidan generatsiya qilingan turlar (public sxema).
+// Yangilash: npx supabase gen types typescript --project-id <ref> > src/types/database.ts
+
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      app_settings: {
+        Row: {
+          allowed_extensions: string[]
+          id: boolean
+          login_ip_max_failures: number
+          login_lock_minutes: number
+          login_max_failures: number
+          max_upload_mb: number
+          max_video_upload_mb: number
+          platform_name: string
+          updated_at: string
+          updated_by: string | null
+          video_complete_ratio: number
+        }
+        Insert: {
+          allowed_extensions?: string[]
+          id?: boolean
+          login_ip_max_failures?: number
+          login_lock_minutes?: number
+          login_max_failures?: number
+          max_upload_mb?: number
+          max_video_upload_mb?: number
+          platform_name?: string
+          updated_at?: string
+          updated_by?: string | null
+          video_complete_ratio?: number
+        }
+        Update: {
+          allowed_extensions?: string[]
+          id?: boolean
+          login_ip_max_failures?: number
+          login_lock_minutes?: number
+          login_max_failures?: number
+          max_upload_mb?: number
+          max_video_upload_mb?: number
+          platform_name?: string
+          updated_at?: string
+          updated_by?: string | null
+          video_complete_ratio?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assignments: {
+        Row: {
+          allow_files: boolean
+          allow_late_submissions: boolean
+          allow_text: boolean
+          allowed_extensions: string[]
+          course_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_at: string | null
+          id: string
+          is_published: boolean
+          lesson_id: string
+          max_file_size_mb: number
+          max_files: number
+          max_score: number
+          organization_id: string
+          position: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          allow_files?: boolean
+          allow_late_submissions?: boolean
+          allow_text?: boolean
+          allowed_extensions?: string[]
+          course_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_at?: string | null
+          id?: string
+          is_published?: boolean
+          lesson_id: string
+          max_file_size_mb?: number
+          max_files?: number
+          max_score?: number
+          organization_id: string
+          position?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          allow_files?: boolean
+          allow_late_submissions?: boolean
+          allow_text?: boolean
+          allowed_extensions?: string[]
+          course_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_at?: string | null
+          id?: string
+          is_published?: boolean
+          lesson_id?: string
+          max_file_size_mb?: number
+          max_files?: number
+          max_score?: number
+          organization_id?: string
+          position?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assignments_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_role: Database["public"]["Enums"]["user_role"] | null
+          actor_username: string | null
+          created_at: string
+          details: Json
+          entity_id: string | null
+          entity_type: string | null
+          id: number
+          ip: unknown
+          organization_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_role?: Database["public"]["Enums"]["user_role"] | null
+          actor_username?: string | null
+          created_at?: string
+          details?: Json
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: never
+          ip?: unknown
+          organization_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_role?: Database["public"]["Enums"]["user_role"] | null
+          actor_username?: string | null
+          created_at?: string
+          details?: Json
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: never
+          ip?: unknown
+          organization_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_groups: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          course_id: string
+          group_id: string
+          organization_id: string
+        }
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          course_id: string
+          group_id: string
+          organization_id: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          course_id?: string
+          group_id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_groups_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_groups_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_groups_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_teachers: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          course_id: string
+          organization_id: string
+          teacher_id: string
+        }
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          course_id: string
+          organization_id: string
+          teacher_id: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          course_id?: string
+          organization_id?: string
+          teacher_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_teachers_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_teachers_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_teachers_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courses: {
+        Row: {
+          cover_path: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          organization_id: string
+          published_at: string | null
+          status: Database["public"]["Enums"]["course_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          cover_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          organization_id: string
+          published_at?: string | null
+          status?: Database["public"]["Enums"]["course_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          cover_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          organization_id?: string
+          published_at?: string | null
+          status?: Database["public"]["Enums"]["course_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courses_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courses_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grades: {
+        Row: {
+          assignment_id: string
+          course_id: string
+          decision: Database["public"]["Enums"]["grade_decision"]
+          feedback: string | null
+          graded_at: string
+          graded_by: string | null
+          id: string
+          organization_id: string
+          score: number | null
+          student_id: string
+          submission_id: string
+          updated_at: string
+        }
+        Insert: {
+          assignment_id: string
+          course_id: string
+          decision: Database["public"]["Enums"]["grade_decision"]
+          feedback?: string | null
+          graded_at?: string
+          graded_by?: string | null
+          id?: string
+          organization_id: string
+          score?: number | null
+          student_id: string
+          submission_id: string
+          updated_at?: string
+        }
+        Update: {
+          assignment_id?: string
+          course_id?: string
+          decision?: Database["public"]["Enums"]["grade_decision"]
+          feedback?: string | null
+          graded_at?: string
+          graded_by?: string | null
+          id?: string
+          organization_id?: string
+          score?: number | null
+          student_id?: string
+          submission_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grades_graded_by_fkey"
+            columns: ["graded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grades_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: true
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_members: {
+        Row: {
+          added_at: string
+          added_by: string | null
+          group_id: string
+          member_role: Database["public"]["Enums"]["group_member_role"]
+          organization_id: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          added_by?: string | null
+          group_id: string
+          member_role: Database["public"]["Enums"]["group_member_role"]
+          organization_id: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          added_by?: string | null
+          group_id?: string
+          member_role?: Database["public"]["Enums"]["group_member_role"]
+          organization_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_members_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          name: string
+          organization_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "groups_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "groups_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lesson_materials: {
+        Row: {
+          course_id: string
+          created_at: string
+          created_by: string | null
+          file_name: string | null
+          id: string
+          kind: Database["public"]["Enums"]["material_kind"]
+          lesson_id: string
+          mime_type: string | null
+          organization_id: string
+          position: number
+          size_bytes: number | null
+          storage_path: string | null
+          title: string
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          created_by?: string | null
+          file_name?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["material_kind"]
+          lesson_id: string
+          mime_type?: string | null
+          organization_id: string
+          position?: number
+          size_bytes?: number | null
+          storage_path?: string | null
+          title: string
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          created_by?: string | null
+          file_name?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["material_kind"]
+          lesson_id?: string
+          mime_type?: string | null
+          organization_id?: string
+          position?: number
+          size_bytes?: number | null
+          storage_path?: string | null
+          title?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_materials_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_materials_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lesson_progress: {
+        Row: {
+          completed_at: string | null
+          course_id: string
+          first_viewed_at: string
+          last_viewed_at: string
+          lesson_id: string
+          organization_id: string
+          student_id: string
+          video_duration_seconds: number | null
+          video_position_seconds: number
+        }
+        Insert: {
+          completed_at?: string | null
+          course_id: string
+          first_viewed_at?: string
+          last_viewed_at?: string
+          lesson_id: string
+          organization_id: string
+          student_id: string
+          video_duration_seconds?: number | null
+          video_position_seconds?: number
+        }
+        Update: {
+          completed_at?: string | null
+          course_id?: string
+          first_viewed_at?: string
+          last_viewed_at?: string
+          lesson_id?: string
+          organization_id?: string
+          student_id?: string
+          video_duration_seconds?: number | null
+          video_position_seconds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lesson_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lesson_progress_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lessons: {
+        Row: {
+          body: string | null
+          course_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_published: boolean
+          organization_id: string
+          position: number
+          title: string
+          topic_id: string
+          updated_at: string
+          video_path: string | null
+          video_provider: Database["public"]["Enums"]["video_provider"]
+          youtube_video_id: string | null
+        }
+        Insert: {
+          body?: string | null
+          course_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_published?: boolean
+          organization_id: string
+          position?: number
+          title: string
+          topic_id: string
+          updated_at?: string
+          video_path?: string | null
+          video_provider?: Database["public"]["Enums"]["video_provider"]
+          youtube_video_id?: string | null
+        }
+        Update: {
+          body?: string | null
+          course_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_published?: boolean
+          organization_id?: string
+          position?: number
+          title?: string
+          topic_id?: string
+          updated_at?: string
+          video_path?: string | null
+          video_provider?: Database["public"]["Enums"]["video_provider"]
+          youtube_video_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lessons_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lessons_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      modules: {
+        Row: {
+          course_id: string
+          created_at: string
+          description: string | null
+          id: string
+          organization_id: string
+          position: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          organization_id: string
+          position?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          organization_id?: string
+          position?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "modules_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          status: Database["public"]["Enums"]["org_status"]
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          status?: Database["public"]["Enums"]["org_status"]
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          status?: Database["public"]["Enums"]["org_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organizations_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          full_name: string
+          id: string
+          last_login_at: string | null
+          locale: string
+          must_change_password: boolean
+          organization_id: string | null
+          role: Database["public"]["Enums"]["user_role"]
+          status: Database["public"]["Enums"]["user_status"]
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          full_name: string
+          id: string
+          last_login_at?: string | null
+          locale?: string
+          must_change_password?: boolean
+          organization_id?: string | null
+          role: Database["public"]["Enums"]["user_role"]
+          status?: Database["public"]["Enums"]["user_status"]
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          full_name?: string
+          id?: string
+          last_login_at?: string | null
+          locale?: string
+          must_change_password?: boolean
+          organization_id?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+          status?: Database["public"]["Enums"]["user_status"]
+          updated_at?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      submission_files: {
+        Row: {
+          assignment_id: string
+          course_id: string
+          created_at: string
+          file_name: string
+          id: string
+          mime_type: string | null
+          organization_id: string
+          size_bytes: number
+          storage_path: string
+          student_id: string
+          submission_id: string
+        }
+        Insert: {
+          assignment_id: string
+          course_id: string
+          created_at?: string
+          file_name: string
+          id?: string
+          mime_type?: string | null
+          organization_id: string
+          size_bytes: number
+          storage_path: string
+          student_id: string
+          submission_id: string
+        }
+        Update: {
+          assignment_id?: string
+          course_id?: string
+          created_at?: string
+          file_name?: string
+          id?: string
+          mime_type?: string | null
+          organization_id?: string
+          size_bytes?: number
+          storage_path?: string
+          student_id?: string
+          submission_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "submission_files_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      submissions: {
+        Row: {
+          assignment_id: string
+          attempt_no: number
+          course_id: string
+          id: string
+          is_late: boolean
+          organization_id: string
+          status: Database["public"]["Enums"]["submission_status"]
+          student_id: string
+          submitted_at: string
+          text_content: string | null
+          updated_at: string
+        }
+        Insert: {
+          assignment_id: string
+          attempt_no?: number
+          course_id: string
+          id?: string
+          is_late?: boolean
+          organization_id: string
+          status?: Database["public"]["Enums"]["submission_status"]
+          student_id: string
+          submitted_at?: string
+          text_content?: string | null
+          updated_at?: string
+        }
+        Update: {
+          assignment_id?: string
+          attempt_no?: number
+          course_id?: string
+          id?: string
+          is_late?: boolean
+          organization_id?: string
+          status?: Database["public"]["Enums"]["submission_status"]
+          student_id?: string
+          submitted_at?: string
+          text_content?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "submissions_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "submissions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      topics: {
+        Row: {
+          course_id: string
+          created_at: string
+          description: string | null
+          id: string
+          module_id: string
+          organization_id: string
+          position: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          module_id: string
+          organization_id: string
+          position?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          module_id?: string
+          organization_id?: string
+          position?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "topics_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      activity_report: {
+        Args: {
+          p_course_id?: string
+          p_from: string
+          p_group_id?: string
+          p_student_id?: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      add_outline_item: {
+        Args: {
+          p_description?: string
+          p_kind: string
+          p_parent_id: string
+          p_title: string
+        }
+        Returns: string
+      }
+      admin_flag_password_reset: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
+      admin_set_user_status: {
+        Args: {
+          p_status: Database["public"]["Enums"]["user_status"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      admin_update_user: {
+        Args: { p_full_name: string; p_user_id: string }
+        Returns: undefined
+      }
+      assert_can_create_user: {
+        Args: {
+          p_organization_id: string
+          p_role: Database["public"]["Enums"]["user_role"]
+        }
+        Returns: undefined
+      }
+      assignment_stats: {
+        Args: { p_course_id: string }
+        Returns: {
+          assignment_id: string
+          average_score: number | null
+          graded: number
+          needs_revision: number
+          pending: number
+          students: number
+        }[]
+      }
+      assert_can_manage_user: {
+        Args: { p_user_id: string }
+        Returns: Database["public"]["Enums"]["user_role"]
+      }
+      audit_log_search: {
+        Args: {
+          p_category?: string
+          p_from?: string
+          p_limit?: number
+          p_offset?: number
+          p_organization_id?: string
+          p_search?: string[]
+          p_to?: string
+        }
+        Returns: Json
+      }
+      complete_lesson: { Args: { p_lesson_id: string }; Returns: undefined }
+      course_content_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          course_id: string
+          lessons: number
+          modules: number
+          published_lessons: number
+          topics: number
+        }[]
+      }
+      course_gradebook: { Args: { p_course_id: string }; Returns: Json }
+      course_report: {
+        Args: { p_course_id: string; p_group_id?: string }
+        Returns: Json
+      }
+      create_course: {
+        Args: {
+          p_description?: string
+          p_group_ids?: string[]
+          p_organization_id: string
+          p_teacher_ids?: string[]
+          p_title: string
+        }
+        Returns: string
+      }
+      custom_access_token_hook: { Args: { event: Json }; Returns: Json }
+      grade_submission: {
+        Args: {
+          p_decision: Database["public"]["Enums"]["grade_decision"]
+          p_feedback?: string
+          p_score?: number
+          p_submission_id: string
+        }
+        Returns: string
+      }
+      group_report: {
+        Args: { p_course_id?: string; p_group_id: string }
+        Returns: Json
+      }
+      log_audit_event: {
+        Args: {
+          p_action: string
+          p_actor_id: string
+          p_details?: Json
+          p_entity_id: string
+          p_entity_type: string
+          p_ip?: unknown
+          p_organization_id: string
+          p_user_agent?: string
+        }
+        Returns: undefined
+      }
+      login_guard: {
+        Args: { p_ip: unknown; p_username: string }
+        Returns: number
+      }
+      login_record: {
+        Args: { p_ip: unknown; p_success: boolean; p_username: string }
+        Returns: undefined
+      }
+      my_assignments: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          allow_late_submissions: boolean
+          assignment_id: string
+          attempt_no: number | null
+          course_id: string
+          course_title: string
+          due_at: string | null
+          graded_at: string | null
+          is_late: boolean | null
+          lesson_id: string
+          lesson_title: string
+          max_score: number
+          score: number | null
+          status: Database["public"]["Enums"]["submission_status"] | null
+          submission_id: string | null
+          submitted_at: string | null
+          title: string
+        }[]
+      }
+      my_course_progress: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          completed_lessons: number
+          course_id: string
+          last_viewed_at: string | null
+          next_lesson_id: string | null
+          total_lessons: number
+        }[]
+      }
+      organization_member_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_users: number
+          admins: number
+          organization_id: string
+          students: number
+          teachers: number
+          total_users: number
+        }[]
+      }
+      platform_stats: { Args: { p_days?: number }; Returns: Json }
+      record_lesson_progress: {
+        Args: {
+          p_duration_seconds?: number
+          p_lesson_id: string
+          p_position_seconds?: number
+        }
+        Returns: Json
+      }
+      reorder_items: {
+        Args: { p_ids: string[]; p_kind: string; p_parent_id: string }
+        Returns: undefined
+      }
+      set_course_groups: {
+        Args: { p_course_id: string; p_group_ids: string[] }
+        Returns: undefined
+      }
+      set_course_teachers: {
+        Args: { p_course_id: string; p_teacher_ids: string[] }
+        Returns: undefined
+      }
+      student_report: { Args: { p_student_id: string }; Returns: Json }
+      submission_inbox: {
+        Args: {
+          p_assignment_id?: string
+          p_course_id?: string
+          p_limit?: number
+          p_offset?: number
+          p_search?: string[]
+          p_status?: string
+        }
+        Returns: {
+          assignment_id: string
+          assignment_title: string
+          attempt_no: number
+          course_id: string
+          course_title: string
+          due_at: string | null
+          graded_at: string | null
+          is_late: boolean
+          lesson_title: string
+          max_score: number
+          score: number | null
+          status: Database["public"]["Enums"]["submission_status"]
+          student_id: string
+          student_name: string
+          student_username: string
+          submission_id: string
+          submitted_at: string
+          total_count: number
+        }[]
+      }
+      submit_assignment: {
+        Args: {
+          p_assignment_id: string
+          p_files?: Json
+          p_text_content?: string
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      course_status: "draft" | "published"
+      grade_decision: "graded" | "needs_revision"
+      group_member_role: "teacher" | "student"
+      material_kind: "file" | "link"
+      org_status: "active" | "suspended"
+      submission_status: "submitted" | "graded" | "needs_revision"
+      user_role: "super_admin" | "admin" | "teacher" | "student"
+      user_status: "active" | "blocked" | "archived"
+      video_provider: "none" | "youtube" | "upload"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type PublicSchema = Database["public"]
+
+export type Tables<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Row"]
+export type TablesInsert<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Insert"]
+export type TablesUpdate<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Update"]
+export type Enums<T extends keyof PublicSchema["Enums"]> = PublicSchema["Enums"][T]
+
+export const Constants = {
+  public: {
+    Enums: {
+      course_status: ["draft", "published"],
+      grade_decision: ["graded", "needs_revision"],
+      group_member_role: ["teacher", "student"],
+      material_kind: ["file", "link"],
+      org_status: ["active", "suspended"],
+      submission_status: ["submitted", "graded", "needs_revision"],
+      user_role: ["super_admin", "admin", "teacher", "student"],
+      user_status: ["active", "blocked", "archived"],
+      video_provider: ["none", "youtube", "upload"],
+    },
+  },
+} as const

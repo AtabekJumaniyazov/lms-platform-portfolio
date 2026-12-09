@@ -1,0 +1,505 @@
+import "server-only";
+import type { StudentStatus, SubmissionStatus } from "@/lib/assignments/status";
+import { inboxStatusParam, PAGE_SIZE, searchPatterns, type InboxFilters } from "@/lib/data/filters";
+import { createClient } from "@/lib/supabase/server";
+import type { Enums } from "@/types/database";
+
+// Barcha soʻrovlar foydalanuvchi sessiyasi bilan: kim nimani koʻrishini RLS hal qiladi
+// (oʻquvchi — oʻzinikini, oʻqituvchi — oʻz guruhidagilarnikini, admin — markaznikini).
+
+export type Assignment = {
+  id: string;
+  lessonId: string;
+  courseId: string;
+  organizationId: string;
+  title: string;
+  description: string | null;
+  dueAt: string | null;
+  maxScore: number;
+  allowText: boolean;
+  allowFiles: boolean;
+  allowedExtensions: string[];
+  maxFileSizeMb: number;
+  maxFiles: number;
+  allowLate: boolean;
+  isPublished: boolean;
+};
+
+type AssignmentDbRow = {
+  id: string;
+  lesson_id: string;
+  course_id: string;
+  organization_id: string;
+  title: string;
+  description: string | null;
+  due_at: string | null;
+  max_score: number;
+  allow_text: boolean;
+  allow_files: boolean;
+  allowed_extensions: string[];
+  max_file_size_mb: number;
+  max_files: number;
+  allow_late_submissions: boolean;
+  is_published: boolean;
+};
+
+function toAssignment(row: AssignmentDbRow): Assignment {
+  return {
+    id: row.id,
+    lessonId: row.lesson_id,
+    courseId: row.course_id,
+    organizationId: row.organization_id,
+    title: row.title,
+    description: row.description,
+    dueAt: row.due_at,
+    maxScore: Number(row.max_score),
+    allowText: row.allow_text,
+    allowFiles: row.allow_files,
+    allowedExtensions: row.allowed_extensions,
+    maxFileSizeMb: row.max_file_size_mb,
+    maxFiles: row.max_files,
+    allowLate: row.allow_late_submissions,
+    isPublished: row.is_published,
+  };
+}
+
+/** Dars topshiriqlari (tartib boʻyicha). Oʻquvchiga faqat nashr qilinganlari koʻrinadi. */
+export async function getLessonAssignments(lessonId: string): Promise<Assignment[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("assignments")
+    .select(
+      "id, lesson_id, course_id, organization_id, title, description, due_at, max_score, allow_text, allow_files, allowed_extensions, max_file_size_mb, max_files, allow_late_submissions, is_published",
+    )
+    .eq("lesson_id", lessonId)
+    .order("position")
+    .order("created_at");
+  if (error) throw new Error(error.message);
+  return data.map(toAssignment);
+}
+
+export type AssignmentStats = {
+  students: number;
+  pending: number;
+  needsRevision: number;
+  graded: number;
+  averageScore: number | null;
+};
+
+/** Kurs topshiriqlari statistikasi (faqat joriy foydalanuvchiga koʻrinadigan oʻquvchilar boʻyicha). */
+export async function getAssignmentStats(courseId: string): Promise<Record<string, AssignmentStats>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("assignment_stats", { p_course_id: courseId });
+  if (error) throw new Error(error.message);
+  return Object.fromEntries(
+    data.map((row) => [
+      row.assignment_id,
+      {
+        students: row.students,
+        pending: row.pending,
+        needsRevision: row.needs_revision,
+        graded: row.graded,
+        averageScore: row.average_score === null ? null : Number(row.average_score),
+      },
+    ]),
+  );
+}
+
+export type AssignmentContext = Assignment & {
+  lessonTitle: string;
+  lessonPublished: boolean;
+  topicTitle: string;
+  moduleTitle: string;
+  courseTitle: string;
+};
+
+export async function getAssignment(assignmentId: string): Promise<AssignmentContext | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("assignments")
+    .select(
+      "id, lesson_id, course_id, organization_id, title, description, due_at, max_score, allow_text, allow_files, allowed_extensions, max_file_size_mb, max_files, allow_late_submissions, is_published, lesson:lessons(title, is_published, topic:topics(title, module:modules(title)))",
+    )
+    .eq("id", assignmentId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const { data: course, error: courseError } = await supabase
+    .from("courses")
+    .select("title")
+    .eq("id", data.course_id)
+    .maybeSingle();
+  if (courseError) throw new Error(courseError.message);
+  return {
+    ...toAssignment(data),
+    lessonTitle: data.lesson?.title ?? "",
+    lessonPublished: data.lesson?.is_published ?? false,
+    topicTitle: data.lesson?.topic?.title ?? "",
+    moduleTitle: data.lesson?.topic?.module?.title ?? "",
+    courseTitle: course?.title ?? "",
+  };
+}
+
+// ---------------------------------------------------------------------
+// Urinishlar (topshirilgan ishlar), fayllar va baholar
+// ---------------------------------------------------------------------
+export type SubmissionFile = { id: string; fileName: string; sizeBytes: number; path: string };
+
+export type AttemptGrade = {
+  decision: Enums<"grade_decision">;
+  score: number | null;
+  feedback: string | null;
+  gradedAt: string;
+  graderName: string | null;
+};
+
+export type Attempt = {
+  id: string;
+  attemptNo: number;
+  text: string | null;
+  status: SubmissionStatus;
+  isLate: boolean;
+  submittedAt: string;
+  files: SubmissionFile[];
+  grade: AttemptGrade | null;
+};
+
+/** Oʻquvchining shu topshiriq boʻyicha barcha urinishlari — eng yangisi birinchi. */
+export async function getAttempts(assignmentId: string, studentId: string): Promise<Attempt[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("submissions")
+    .select(
+      "id, attempt_no, text_content, status, is_late, submitted_at, submission_files(id, file_name, size_bytes, storage_path, created_at), grade:grades(decision, score, feedback, graded_at, grader:profiles!grades_graded_by_fkey(full_name))",
+    )
+    .eq("assignment_id", assignmentId)
+    .eq("student_id", studentId)
+    .order("attempt_no", { ascending: false });
+  if (error) throw new Error(error.message);
+  return data.map((row) => ({
+    id: row.id,
+    attemptNo: row.attempt_no,
+    text: row.text_content,
+    status: row.status,
+    isLate: row.is_late,
+    submittedAt: row.submitted_at,
+    files: [...row.submission_files]
+      .sort((x, y) => x.created_at.localeCompare(y.created_at))
+      .map((f) => ({ id: f.id, fileName: f.file_name, sizeBytes: f.size_bytes, path: f.storage_path })),
+    grade: row.grade
+      ? {
+          decision: row.grade.decision,
+          score: row.grade.score === null ? null : Number(row.grade.score),
+          feedback: row.grade.feedback,
+          gradedAt: row.grade.graded_at,
+          graderName: row.grade.grader?.full_name ?? null,
+        }
+      : null,
+  }));
+}
+
+// ---------------------------------------------------------------------
+// Oʻquvchi: barcha topshiriqlari va dars topshiriqlari
+// ---------------------------------------------------------------------
+export type MyAssignment = {
+  id: string;
+  title: string;
+  dueAt: string | null;
+  maxScore: number;
+  allowLate: boolean;
+  courseId: string;
+  courseTitle: string;
+  lessonId: string;
+  lessonTitle: string;
+  status: StudentStatus;
+  attemptNo: number | null;
+  isLate: boolean;
+  submittedAt: string | null;
+  score: number | null;
+  gradedAt: string | null;
+};
+
+export async function getMyAssignments(): Promise<MyAssignment[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_assignments");
+  if (error) throw new Error(error.message);
+  return data.map((row) => ({
+    id: row.assignment_id,
+    title: row.title,
+    dueAt: row.due_at,
+    maxScore: Number(row.max_score),
+    allowLate: row.allow_late_submissions,
+    courseId: row.course_id,
+    courseTitle: row.course_title,
+    lessonId: row.lesson_id,
+    lessonTitle: row.lesson_title,
+    status: row.status ?? "not_submitted",
+    attemptNo: row.attempt_no,
+    isLate: row.is_late ?? false,
+    submittedAt: row.submitted_at,
+    score: row.score === null ? null : Number(row.score),
+    gradedAt: row.graded_at,
+  }));
+}
+
+export type LessonAssignmentItem = {
+  id: string;
+  title: string;
+  dueAt: string | null;
+  maxScore: number;
+  isPublished: boolean;
+  /** Faqat oʻquvchi koʻrinishida. */
+  status: StudentStatus | null;
+  score: number | null;
+};
+
+/** Dars sahifasi uchun: topshiriqlar va (oʻquvchi boʻlsa) uning oxirgi urinishi holati. */
+export async function getLessonAssignmentItems(lessonId: string, studentId?: string): Promise<LessonAssignmentItem[]> {
+  const list = await getLessonAssignments(lessonId);
+  const items: LessonAssignmentItem[] = list.map((a) => ({
+    id: a.id,
+    title: a.title,
+    dueAt: a.dueAt,
+    maxScore: a.maxScore,
+    isPublished: a.isPublished,
+    status: null,
+    score: null,
+  }));
+  if (!studentId || items.length === 0) return items;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("submissions")
+    .select("assignment_id, attempt_no, status, grade:grades(score)")
+    .in(
+      "assignment_id",
+      items.map((i) => i.id),
+    )
+    .eq("student_id", studentId);
+  if (error) throw new Error(error.message);
+  const latest = new Map<string, (typeof data)[number]>();
+  for (const row of data) {
+    const seen = latest.get(row.assignment_id);
+    if (!seen || row.attempt_no > seen.attempt_no) latest.set(row.assignment_id, row);
+  }
+  return items.map((item) => {
+    const row = latest.get(item.id);
+    return {
+      ...item,
+      status: row ? row.status : "not_submitted",
+      score: row?.grade?.score === null || row?.grade?.score === undefined ? null : Number(row.grade.score),
+    };
+  });
+}
+
+// ---------------------------------------------------------------------
+// Oʻqituvchi / admin: tekshirish roʻyxati, baholash sahifasi, jurnal
+// ---------------------------------------------------------------------
+export type InboxRow = {
+  submissionId: string;
+  assignmentId: string;
+  assignmentTitle: string;
+  maxScore: number;
+  dueAt: string | null;
+  courseId: string;
+  courseTitle: string;
+  lessonTitle: string;
+  studentId: string;
+  studentName: string;
+  studentUsername: string;
+  attemptNo: number;
+  status: SubmissionStatus;
+  isLate: boolean;
+  submittedAt: string;
+  score: number | null;
+  gradedAt: string | null;
+};
+
+export async function listInbox(
+  filters: InboxFilters,
+  pageSize: number = PAGE_SIZE,
+): Promise<{ rows: InboxRow[]; total: number; page: number }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("submission_inbox", {
+    p_status: inboxStatusParam(filters.status),
+    p_course_id: filters.course || undefined,
+    p_assignment_id: filters.assignment || undefined,
+    p_search: searchPatterns(filters.q),
+    p_limit: pageSize,
+    p_offset: (filters.page - 1) * pageSize,
+  });
+  if (error) throw new Error(error.message);
+  return {
+    rows: data.map((row) => ({
+      submissionId: row.submission_id,
+      assignmentId: row.assignment_id,
+      assignmentTitle: row.assignment_title,
+      maxScore: Number(row.max_score),
+      dueAt: row.due_at,
+      courseId: row.course_id,
+      courseTitle: row.course_title,
+      lessonTitle: row.lesson_title,
+      studentId: row.student_id,
+      studentName: row.student_name,
+      studentUsername: row.student_username,
+      attemptNo: row.attempt_no,
+      status: row.status,
+      isLate: row.is_late,
+      submittedAt: row.submitted_at,
+      score: row.score === null ? null : Number(row.score),
+      gradedAt: row.graded_at,
+    })),
+    total: data.length > 0 ? Number(data[0].total_count) : 0,
+    page: filters.page,
+  };
+}
+
+/** Bosh sahifa uchun: eng eski tekshirilmagan ishlar va ularning jami soni. */
+export async function getPendingReviews(limit = 5): Promise<{ rows: InboxRow[]; total: number }> {
+  const { rows, total } = await listInbox({ q: "", status: "", course: "", assignment: "", page: 1 }, limit);
+  return { rows, total };
+}
+
+export type ReviewContext = {
+  submissionId: string;
+  status: SubmissionStatus;
+  isLatest: boolean;
+  assignment: AssignmentContext;
+  student: { id: string; fullName: string; username: string };
+  attempts: Attempt[];
+  /** Navbatdagi tekshirilmagan ish (shu ishdan tashqari). */
+  nextPendingId: string | null;
+};
+
+export async function getReview(submissionId: string): Promise<ReviewContext | null> {
+  const supabase = await createClient();
+  const { data: sub, error } = await supabase
+    .from("submissions")
+    .select("id, assignment_id, student_id, attempt_no, status")
+    .eq("id", submissionId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!sub) return null;
+
+  const [assignment, student, attempts, next] = await Promise.all([
+    getAssignment(sub.assignment_id),
+    supabase.from("profiles").select("id, full_name, username").eq("id", sub.student_id).maybeSingle(),
+    getAttempts(sub.assignment_id, sub.student_id),
+    supabase.from("submissions").select("id").eq("status", "submitted").neq("id", sub.id).order("submitted_at").limit(1),
+  ]);
+  if (student.error) throw new Error(student.error.message);
+  if (next.error) throw new Error(next.error.message);
+  if (!assignment || !student.data) return null;
+
+  return {
+    submissionId: sub.id,
+    status: sub.status,
+    isLatest: attempts.length === 0 || attempts[0].attemptNo === sub.attempt_no,
+    assignment,
+    student: { id: student.data.id, fullName: student.data.full_name, username: student.data.username },
+    attempts,
+    nextPendingId: next.data[0]?.id ?? null,
+  };
+}
+
+export type GradebookAssignment = {
+  id: string;
+  title: string;
+  maxScore: number;
+  dueAt: string | null;
+  isOpen: boolean;
+  lessonTitle: string;
+};
+export type GradebookStudent = {
+  id: string;
+  fullName: string;
+  username: string;
+  status: Enums<"user_status">;
+  groups: string[];
+  groupIds: string[];
+};
+export type GradebookCell = {
+  submissionId: string;
+  attemptNo: number;
+  status: SubmissionStatus;
+  isLate: boolean;
+  submittedAt: string;
+  score: number | null;
+};
+export type Gradebook = {
+  assignments: GradebookAssignment[];
+  students: GradebookStudent[];
+  /** Kalit: `${studentId}:${assignmentId}` */
+  cells: Record<string, GradebookCell>;
+};
+
+type RawGradebook = {
+  assignments?: Array<{
+    id: string;
+    title: string;
+    max_score: number;
+    due_at: string | null;
+    is_open: boolean;
+    lesson_title: string;
+  }>;
+  students?: Array<{
+    id: string;
+    full_name: string;
+    username: string;
+    status: Enums<"user_status">;
+    groups: string[] | null;
+    group_ids: string[] | null;
+  }>;
+  cells?: Array<{
+    assignment_id: string;
+    student_id: string;
+    submission_id: string;
+    attempt_no: number;
+    status: SubmissionStatus;
+    is_late: boolean;
+    submitted_at: string;
+    score: number | null;
+  }>;
+};
+
+export function cellKey(studentId: string, assignmentId: string): string {
+  return `${studentId}:${assignmentId}`;
+}
+
+export async function getGradebook(courseId: string): Promise<Gradebook> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("course_gradebook", { p_course_id: courseId });
+  if (error) throw new Error(error.message);
+  const raw = (data ?? {}) as RawGradebook;
+  return {
+    assignments: (raw.assignments ?? []).map((a) => ({
+      id: a.id,
+      title: a.title,
+      maxScore: Number(a.max_score),
+      dueAt: a.due_at,
+      isOpen: a.is_open,
+      lessonTitle: a.lesson_title,
+    })),
+    students: (raw.students ?? []).map((s) => ({
+      id: s.id,
+      fullName: s.full_name,
+      username: s.username,
+      status: s.status,
+      groups: s.groups ?? [],
+      groupIds: s.group_ids ?? [],
+    })),
+    cells: Object.fromEntries(
+      (raw.cells ?? []).map((c) => [
+        cellKey(c.student_id, c.assignment_id),
+        {
+          submissionId: c.submission_id,
+          attemptNo: c.attempt_no,
+          status: c.status,
+          isLate: c.is_late,
+          submittedAt: c.submitted_at,
+          score: c.score === null ? null : Number(c.score),
+        },
+      ]),
+    ),
+  };
+}
