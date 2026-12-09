@@ -131,6 +131,13 @@ Bu ikki funksiyani faqat SQL Editor (postgres roli) chaqira oladi — ilova va A
 
 ## 2. Vercel'ga joylash
 
+Kod GitHub'dagi `AtabekJumaniyazov/lms-platform` (private) repoda turadi va Vercel loyihasiga ulangan.
+`master` branchiga qilingan har bir push avtomatik **production** deploy boʻladi, boshqa branchlar esa
+**preview** deploy boʻladi. Build xato bilan tugasa, sayt oldingi versiyada qolaveradi.
+
+Vercel Hobby tarifida private repodan deploy qilish uchun commit muallifi hisob egasi boʻlishi kerak
+(GitHub: `AtabekJumaniyazov`). Boshqa muallifning commiti Vercel'da *Blocked* holatida toʻxtaydi.
+
 Environment Variables (Production + Preview):
 
 | Kalit | Turi | Izoh |
