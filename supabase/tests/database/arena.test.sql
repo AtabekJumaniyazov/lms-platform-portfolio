@@ -1,0 +1,332 @@
+-- =====================================================================
+-- LMS · 10-bosqich: dasturlash arenasi (pgTAP). Oxirida ROLLBACK.
+-- =====================================================================
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+
+create schema tests;
+grant usage on schema tests to public;
+
+create function tests.id(p_name text) returns uuid language sql immutable as $$
+  select (case p_name
+    when 'orgA'  then 'a0000000-0000-4000-8000-000000000001'
+    when 'orgB'  then 'b0000000-0000-4000-8000-000000000002'
+    when 'ADM_A' then '00000000-0000-4000-8000-0000000000a1'
+    when 'ADM_B' then '00000000-0000-4000-8000-0000000000b1'
+    when 'T_A1'  then '00000000-0000-4000-8000-0000000000a2'
+    when 'T_A2'  then '00000000-0000-4000-8000-0000000000a3'
+    when 'S1'    then '00000000-0000-4000-8000-0000000000a4'
+    when 'S2'    then '00000000-0000-4000-8000-0000000000a5'
+    when 'S3'    then '00000000-0000-4000-8000-0000000000a6'
+    when 'G1'    then '10000000-0000-4000-8000-000000000001'
+    when 'G2'    then '10000000-0000-4000-8000-000000000002'
+    when 'C1'    then '20000000-0000-4000-8000-000000000001'
+    when 'M1'    then '30000000-0000-4000-8000-000000000001'
+    when 'TP1'   then '40000000-0000-4000-8000-000000000001'
+    when 'L1'    then '50000000-0000-4000-8000-000000000001'
+    when 'QZ'    then '60000000-0000-4000-8000-000000000001'
+    when 'SET'   then '70000000-0000-4000-8000-000000000001'
+    when 'P1'    then '80000000-0000-4000-8000-000000000001'
+    when 'P2'    then '80000000-0000-4000-8000-000000000002'
+    when 'P3'    then '80000000-0000-4000-8000-000000000003'
+  end)::uuid
+$$;
+create function tests.as_user(p_name text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', tests.id(p_name), 'role', 'authenticated')::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+create function tests.as_role(p_role text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '', true);
+  perform set_config('role', p_role, true);
+end $$;
+create table tests.ids (k text primary key, v uuid);
+create table tests.vals (k text primary key, j jsonb);
+grant select, insert, update on tests.ids, tests.vals to public;
+create function tests.v(p_key text) returns uuid language sql stable as $$ select v from tests.ids where k = p_key $$;
+create function tests.j(p_key text) returns jsonb language sql stable as $$ select j from tests.vals where k = p_key $$;
+-- Tezlik cheklovini (bitta tranzaksiyada now() o'zgarmaydi) testda tiklash
+create function tests.cool(p_student text) returns void language sql security definer set search_path = '' as $$
+  update public.arena_profiles set last_submit_at = null, last_run_at = null where student_id = tests.id(p_student);
+  update public.arena_violations set created_at = created_at - interval '1 minute';
+$$;
+create function tests.profile(p_student text) returns public.arena_profiles language sql stable security definer set search_path = '' as $$
+  select * from public.arena_profiles where student_id = tests.id(p_student)
+$$;
+create function tests.session(p_id uuid) returns public.arena_sessions language sql stable security definer set search_path = '' as $$
+  select * from public.arena_sessions where id = p_id
+$$;
+-- Server tekshiruvi (service_role) taqlidi
+create function tests.judge(p_sub uuid, p_status text) returns jsonb language plpgsql as $$
+declare r jsonb;
+begin
+  perform tests.as_role('service_role');
+  r := public.arena_finish_submission(p_sub, p_status, case when p_status = 'accepted' then 3 else 1 end, 3);
+  reset role;
+  return r;
+end $$;
+
+insert into public.organizations (id, name, code) values
+  (tests.id('orgA'), 'Nukus markazi', 'nukus'), (tests.id('orgB'), 'Xiva markazi', 'xiva');
+insert into auth.users (id, email, raw_app_meta_data) values
+  (tests.id('ADM_A'), 'nk.admin@lms.local', jsonb_build_object('lms_role','admin','organization_id',tests.id('orgA'),'full_name','Nukus admini','must_change_password',false)),
+  (tests.id('ADM_B'), 'xv.admin@lms.local', jsonb_build_object('lms_role','admin','organization_id',tests.id('orgB'),'full_name','Xiva admini','must_change_password',false)),
+  (tests.id('T_A1'),  'nk.t1@lms.local',    jsonb_build_object('lms_role','teacher','organization_id',tests.id('orgA'),'full_name','Aziza Karimova','must_change_password',false)),
+  (tests.id('T_A2'),  'nk.t2@lms.local',    jsonb_build_object('lms_role','teacher','organization_id',tests.id('orgA'),'full_name','Begona Ustoz','must_change_password',false)),
+  (tests.id('S1'),    'nk.ali@lms.local',   jsonb_build_object('lms_role','student','organization_id',tests.id('orgA'),'full_name','Ali Valiyev','must_change_password',false)),
+  (tests.id('S2'),    'nk.vali@lms.local',  jsonb_build_object('lms_role','student','organization_id',tests.id('orgA'),'full_name','Vali Aliyev','must_change_password',false)),
+  (tests.id('S3'),    'nk.olim@lms.local',  jsonb_build_object('lms_role','student','organization_id',tests.id('orgA'),'full_name','Olim Qodirov','must_change_password',false));
+insert into public.groups (id, organization_id, name) values
+  (tests.id('G1'), tests.id('orgA'), 'Python-1'), (tests.id('G2'), tests.id('orgA'), 'Python-2');
+insert into public.group_members (group_id, user_id) values
+  (tests.id('G1'), tests.id('T_A1')), (tests.id('G1'), tests.id('S1')), (tests.id('G1'), tests.id('S2')),
+  (tests.id('G2'), tests.id('S3'));
+insert into public.courses (id, organization_id, title, status) values (tests.id('C1'), tests.id('orgA'), 'Dasturlash', 'published');
+insert into public.course_groups (course_id, group_id) values (tests.id('C1'), tests.id('G1'));
+insert into public.course_teachers (course_id, teacher_id) values (tests.id('C1'), tests.id('T_A1'));
+insert into public.modules (id, course_id, title) values (tests.id('M1'), tests.id('C1'), 'Beginner');
+insert into public.topics (id, module_id, title) values (tests.id('TP1'), tests.id('M1'), 'Darslik');
+insert into public.lessons (id, topic_id, title, video_provider, is_published, body)
+values (tests.id('L1'), tests.id('TP1'), 'Darslik', 'none', true, '# Darslik');
+insert into public.assignments (id, lesson_id, title, is_published, kind, max_attempts, show_answers, questions_per_attempt)
+values (tests.id('QZ'), tests.id('L1'), 'Mavzu testi', true, 'quiz', 5, 'after_submit', 2);
+
+-- ---------------------------------------------------------------------
+-- 1. Savollar bazasi: 4 ta savoldan tasodifiy 2 ta
+-- ---------------------------------------------------------------------
+select tests.as_user('T_A1');
+select throws_ok($$ select public.save_quiz(tests.id('QZ'), '[
+  {"kind":"single","prompt":"a","points":1,"options":[{"id":"a","text":"1"},{"id":"b","text":"2"}],"answer":["a"]},
+  {"kind":"single","prompt":"b","points":2,"options":[{"id":"a","text":"1"},{"id":"b","text":"2"}],"answer":["a"]}]') $$,
+  'P0001', 'LMS:quiz_pool_points', 'bazada ballar teng bo''lishi shart');
+select is(public.save_quiz(tests.id('QZ'), (
+  select jsonb_agg(jsonb_build_object('kind','single','prompt','Savol '||i,'points',5,
+         'options', '[{"id":"a","text":"ha"},{"id":"b","text":"yo''q"}]'::jsonb, 'answer', '["a"]'::jsonb))
+    from generate_series(1, 4) i)), 10::numeric, 'max_score = 2 x 5');
+reset role;
+
+insert into public.arena_sets (id, course_id, lesson_id, quiz_assignment_id, slug, title, quiz_pass_percent, session_goal, lock_after_violations, is_published)
+values (tests.id('SET'), tests.id('C1'), tests.id('L1'), tests.id('QZ'), 'beginner', 'Beginner', 60, 2, 2, true);
+insert into public.arena_problems (id, set_id, position, code, title, statement, samples, hint, xp, coins) values
+  (tests.id('P1'), tests.id('SET'), 0, 'Begin 1', 'Kvadrat', 'Perimetr', '[{"input":"4","output":"16"}]', '4*a', 10, 5),
+  (tests.id('P2'), tests.id('SET'), 1, 'Begin 2', 'Yuza', 'Yuza', '[{"input":"2","output":"4"}]', 'a*a', 10, 5),
+  (tests.id('P3'), tests.id('SET'), 2, 'Begin 3', 'Uchinchi', 'X', '[]', null, 20, 10);
+insert into public.arena_tests (problem_id, position, input, output) values
+  (tests.id('P1'), 0, '1', '4'), (tests.id('P1'), 1, '10', '40');
+
+select is((select organization_id from public.arena_problems where id = tests.id('P1')), tests.id('orgA'), 'masala org to''ldiriladi');
+
+-- ---------------------------------------------------------------------
+-- 2. Ko'rinish va maxfiylik
+-- ---------------------------------------------------------------------
+select tests.as_user('S1');
+select is((select count(*)::int from public.arena_problems), 0, 'o''quvchi masalalar jadvalini (maslahat bilan) bevosita o''qiy olmaydi');
+select throws_ok($$ select count(*) from public.arena_tests $$, '42501', null, 'yashirin testlar yopiq');
+select is((select count(*)::int from public.arena_sets), 1, 'o''quvchi nashr qilingan mavzuni ko''radi');
+select throws_ok($$ select public.arena_judge_payload(tests.id('P1')) $$, '42501', null, 'payload faqat server uchun');
+select throws_ok(format($$ select public.arena_finish_submission(%L, 'accepted', 1, 1) $$, tests.id('P1')), '42501', null,
+                 'natijani o''quvchi yoza olmaydi');
+insert into tests.vals values ('ov', public.arena_overview());
+select is((tests.j('ov') -> 'sets' -> 0 -> 'gate' ->> 'problems_open')::boolean, false, 'darslik va testsiz masalalar yopiq');
+insert into tests.vals values ('sv', public.arena_set_view(tests.id('SET')));
+select ok((tests.j('sv') -> 'problems' -> 0 -> 'detail') = 'null'::jsonb, 'yopiq bosqichda shart berilmaydi');
+select throws_ok($$ select public.arena_start_session(tests.id('SET')) $$, 'P0001', 'LMS:arena_gate', 'bosqichsiz sessiya yo''q');
+reset role;
+
+select tests.as_user('S3');
+select throws_ok($$ select public.arena_set_view(tests.id('SET')) $$, 'P0001', 'LMS:not_found', 'kursga ulanmagan o''quvchi ko''rmaydi');
+reset role;
+select tests.as_user('T_A2');
+select is((select count(*)::int from public.arena_problems), 0, 'begona o''qituvchi masalalarni ko''rmaydi');
+reset role;
+select tests.as_user('T_A1');
+select is((select count(*)::int from public.arena_problems), 3, 'kurs o''qituvchisi masalalarni ko''radi');
+select throws_ok($$ select count(*) from public.arena_tests $$, '42501', null, 'o''qituvchiga ham testlar REST orqali yopiq');
+reset role;
+
+-- ---------------------------------------------------------------------
+-- 3. Darslik -> test -> masalalar
+-- ---------------------------------------------------------------------
+insert into public.lesson_progress (lesson_id, student_id, completed_at)
+values (tests.id('L1'), tests.id('S1'), now()), (tests.id('L1'), tests.id('S2'), now());
+select tests.as_user('S1');
+select is((public.arena_overview() -> 'sets' -> 0 -> 'gate' ->> 'lesson_done')::boolean, true, 'darslik o''tildi');
+insert into tests.ids values ('att', public.start_quiz(tests.id('QZ')));
+select is(cardinality((select question_ids from public.quiz_attempts where id = tests.v('att'))), 2, 'urinishda 2 ta tasodifiy savol');
+select public.submit_quiz(tests.v('att'), (
+  select jsonb_object_agg(q::text, '"a"'::jsonb) from unnest((select question_ids from public.quiz_attempts where id = tests.v('att'))) q));
+select is((public.arena_overview() -> 'sets' -> 0 -> 'gate' ->> 'quiz_passed')::boolean, true, 'test 10/10 — o''tdi');
+select is((public.arena_overview() -> 'sets' -> 0 -> 'gate' ->> 'quiz_max')::numeric, 10::numeric, 'test max 10');
+
+-- Sessiyasiz yuborish yo'q
+select throws_ok($$ select public.arena_begin_submission(tests.id('P1'), 'python', 'print(1)') $$, 'P0001', 'LMS:arena_no_session',
+                 'sessiyasiz yuborib bo''lmaydi');
+insert into tests.ids values ('ses', public.arena_start_session(tests.id('SET')));
+select is(public.arena_start_session(tests.id('SET')), tests.v('ses'), 'qayta boshlash o''sha sessiyani qaytaradi');
+select is((tests.session(tests.v('ses'))).goal, 2::smallint, 'maqsad = min(session_goal, qolgan)');
+insert into tests.vals values ('sv2', public.arena_set_view(tests.id('SET')));
+select ok(tests.j('sv2') -> 'problems' -> 0 -> 'detail' ->> 'statement' = 'Perimetr', '1-masala ochiq');
+select ok((tests.j('sv2') -> 'problems' -> 1 -> 'detail') = 'null'::jsonb, '2-masala qulflangan');
+select ok((tests.j('sv2') -> 'problems' -> 0 -> 'detail' -> 'hint') = 'null'::jsonb, 'maslahat yopiq');
+select throws_ok($$ select public.arena_begin_submission(tests.id('P2'), 'python', 'print(1)') $$, 'P0001', 'LMS:arena_problem_locked',
+                 'keyingi masala qulflangan');
+select throws_ok($$ select public.arena_begin_submission(tests.id('P1'), 'ruby', 'print(1)') $$, 'P0001', 'LMS:invalid_input', 'til tekshiruvi');
+select throws_ok($$ select public.arena_exit(tests.v('ses')) $$, 'P0001', 'LMS:arena_exit_locked', 'maqsadsiz chiqib bo''lmaydi');
+
+-- Xato urinish
+insert into tests.ids values ('b1', public.arena_begin_submission(tests.id('P1'), 'python', 'print(4)'));
+select throws_ok($$ select public.arena_begin_submission(tests.id('P1'), 'python', 'print(5)') $$, 'P0001', 'LMS:arena_busy',
+                 'tekshirilayotgan yuborish bor');
+reset role;
+select is(tests.judge(tests.v('b1'), 'wrong_answer') ->> 'status', 'wrong_answer', 'xato natija yozildi');
+select is((tests.judge(tests.v('b1'), 'accepted') ->> 'duplicate')::boolean, true, 'natija ikki marta yozilmaydi');
+select tests.as_role('service_role');
+select is(jsonb_array_length(public.arena_judge_payload(tests.v('b1')) -> 'tests'), 3, 'payload: 1 namuna + 2 yashirin test');
+reset role;
+select tests.as_user('S1');
+select throws_ok($$ select public.arena_begin_submission(tests.id('P1'), 'python', 'print(5)') $$, 'P0001', 'LMS:arena_rate',
+                 '8 soniyalik cheklov');
+reset role;
+select tests.cool('S1');
+
+-- Maslahat: tangasiz sotib olib bo'lmaydi
+select tests.as_user('S1');
+select throws_ok($$ select public.arena_unlock_hint(tests.id('P1')) $$, 'P0001', 'LMS:arena_no_coins', 'tanga yetarli emas');
+-- To'g'ri yechim
+insert into tests.ids values ('b2', public.arena_begin_submission(tests.id('P1'), 'cpp', 'int main(){}'));
+reset role;
+insert into tests.vals values ('r2', tests.judge(tests.v('b2'), 'accepted'));
+select is((tests.j('r2') ->> 'new_solve')::boolean, true, 'yangi yechim');
+select is((tests.j('r2') ->> 'first_try')::boolean, false, 'birinchi urinish emas');
+select is((tests.j('r2') ->> 'xp')::int, 10, 'XP = 10');
+select is((tests.j('r2') ->> 'streak')::int, 1, 'streak 1');
+select ok(tests.j('r2') -> 'badges' ? 'first_solve', 'birinchi yechim nishoni');
+select is((tests.profile('S1')).coins, 10, 'tanga: 5 + nishon 5');
+select is((tests.session(tests.v('ses'))).solved_count, 1::smallint, 'sessiyada 1 ta yechildi');
+
+-- Maslahatni sotib olish (15 tanga) — yetmaydi (10); keyin sovrin
+select tests.as_user('T_A1');
+select lives_ok($$ select public.arena_award(tests.id('S1'), tests.id('C1'), 20, 'Faol ishtirok') $$, 'o''qituvchi sovrin beradi');
+select throws_ok($$ select public.arena_award(tests.id('S3'), tests.id('C1'), 20, 'x x') $$, 'P0001', 'LMS:not_found',
+                 'nazoratdan tashqari o''quvchiga yo''q');
+reset role;
+select is((tests.profile('S1')).coins, 30, 'sovrin qo''shildi');
+select tests.cool('S1');
+select tests.as_user('S1');
+select is(public.arena_unlock_hint(tests.id('P2')), 'a*a', 'maslahat ochildi');
+select is((tests.profile('S1')).coins, 15, '15 tanga yechildi');
+select is(public.arena_unlock_hint(tests.id('P2')), 'a*a', 'qayta ochish bepul');
+select throws_ok($$ select public.arena_unlock_hint(tests.id('P3')) $$, 'P0001', 'LMS:not_found', 'qulfdagi masala maslahati yo''q');
+
+-- Qoidabuzarlik va bloklash (chegara 2)
+select is((public.arena_violation(tests.v('ses'), 'blur') ->> 'locked')::boolean, false, '1-qoidabuzarlik — ogohlantirish');
+select is((public.arena_violation(tests.v('ses'), 'hidden') ->> 'strikes')::int, 1, '3 soniyada takror — bitta hisob');
+reset role;
+select tests.cool('S1');
+select tests.as_user('S1');
+select is((public.arena_violation(tests.v('ses'), 'fullscreen_exit') ->> 'locked')::boolean, true, '2-qoidabuzarlik — blok');
+select throws_ok($$ select public.arena_begin_submission(tests.id('P2'), 'python', 'print(1)') $$, 'P0001', 'LMS:arena_locked',
+                 'bloklangan sessiyada yuborib bo''lmaydi');
+select is(public.arena_unlock(tests.v('ses'), '1234'), false, 'kod o''rnatilmagan — ochilmaydi');
+reset role;
+
+select tests.as_user('T_A2');
+select throws_ok($$ select public.arena_set_group_code(tests.id('G1'), '1234') $$, 'P0001', 'LMS:not_found', 'begona o''qituvchi kod qo''ya olmaydi');
+reset role;
+select tests.as_user('T_A1');
+select throws_ok($$ select public.arena_set_group_code(tests.id('G1'), '12') $$, 'P0001', 'LMS:invalid_input', 'kod juda qisqa');
+select lives_ok($$ select public.arena_set_group_code(tests.id('G1'), 'Kod2026') $$, 'o''qituvchi guruh kodini o''rnatadi');
+select is((public.arena_group_codes_status(tests.id('C1')) -> 0 ->> 'has_code')::boolean, true, 'kod holati');
+select ok(public.arena_group_codes_status(tests.id('C1'))::text not like '%$2%', 'xesh qaytmaydi');
+reset role;
+select tests.as_user('S1');
+select throws_ok($$ select count(*) from public.arena_group_codes $$, '42501', null, 'kod xeshlari yopiq');
+select is(public.arena_unlock(tests.v('ses'), 'xato'), false, 'xato kod');
+select is(public.arena_unlock(tests.v('ses'), 'Kod2026'), true, 'to''g''ri kod ochadi');
+select is((tests.session(tests.v('ses'))).strikes, 0::smallint, 'ogohlantirishlar nolga tushdi');
+select is((tests.session(tests.v('ses'))).violations, 2::smallint, 'jami qoidabuzarliklar saqlanadi');
+-- Kod urinishlarini cheklash
+select public.arena_exit(tests.v('ses'), 'x1'), public.arena_exit(tests.v('ses'), 'x2'), public.arena_exit(tests.v('ses'), 'x3'),
+       public.arena_exit(tests.v('ses'), 'x4');
+select is(public.arena_exit(tests.v('ses'), 'x5'), 'wrong_code', 'xato kod chiqarmaydi');
+select throws_ok($$ select public.arena_exit(tests.v('ses'), 'Kod2026') $$, 'P0001', 'LMS:arena_code_rate', '5 xatodan keyin kutish');
+reset role;
+
+-- O'qituvchi nazorati
+select tests.as_user('T_A1');
+insert into tests.vals values ('mx', public.arena_matrix(tests.id('SET')));
+select is(jsonb_array_length(tests.j('mx') -> 'students'), 2, 'matritsa: guruhdagi 2 o''quvchi');
+select is((select (s -> 'cells' -> tests.id('P1')::text ->> 'solved')::boolean
+             from jsonb_array_elements(tests.j('mx') -> 'students') s where s ->> 'id' = tests.id('S1')::text), true,
+          'yechilgan masala o''qituvchiga ko''rinadi');
+select is((select count(*)::int from public.arena_submissions), 2, 'o''qituvchi yuborishlarni (kod bilan) ko''radi');
+select is((select count(*)::int from public.arena_violations), 3, 'qoidabuzarliklar jurnali');
+reset role;
+select tests.as_user('S2');
+select is((select count(*)::int from public.arena_submissions), 0, 'boshqa o''quvchi kodini ko''rmaydi');
+select throws_ok($$ select public.arena_matrix(tests.id('SET')) $$, 'P0001', 'LMS:not_found', 'o''quvchiga matritsa yo''q');
+reset role;
+select tests.as_user('ADM_B');
+select throws_ok($$ select public.arena_matrix(tests.id('SET')) $$, 'P0001', 'LMS:not_found', 'boshqa markaz admini ko''rmaydi');
+reset role;
+
+-- Ikkinchi masala -> maqsadga yetib chiqish
+select tests.cool('S1');
+select tests.as_user('S1');
+insert into tests.ids values ('b3', public.arena_begin_submission(tests.id('P2'), 'java', 'class Main{}'));
+reset role;
+insert into tests.vals values ('r3', tests.judge(tests.v('b3'), 'accepted'));
+select is((tests.j('r3') ->> 'first_try')::boolean, true, 'birinchi urinishda');
+select is((tests.j('r3') ->> 'xp')::int, 15, 'XP 10 + 50% bonus');
+select ok(tests.j('r3') -> 'badges' ? 'bilingual', 'ikki tilda yechgan — nishon');
+select is((tests.j('r3') ->> 'session_solved')::int, 2, 'sessiya maqsadi bajarildi');
+select tests.as_user('S1');
+select is(public.arena_exit(tests.v('ses')), 'goal', 'maqsad bajarilgach chiqish');
+select is((public.arena_overview() -> 'active_session'), 'null'::jsonb, 'faol sessiya yo''q');
+
+-- Do'kon
+select throws_ok($$ select public.arena_equip('avatar-crown') $$, 'P0001', 'LMS:not_found', 'sotib olinmagan narsani kiyib bo''lmaydi');
+select throws_ok($$ select public.arena_buy('avatar-fox') $$, 'P0001', 'LMS:arena_owned', 'bepul avatar sotilmaydi');
+select lives_ok($$ select public.arena_buy('avatar-cat') $$, 'avatar sotib olindi');
+select throws_ok($$ select public.arena_buy('avatar-crown') $$, 'P0001', 'LMS:arena_no_coins', 'tanga yetmaydi');
+select lives_ok($$ select public.arena_equip('avatar-cat') $$, 'avatar kiyildi');
+select is((tests.profile('S1')).avatar, 'avatar-cat', 'profil avatari');
+
+-- Reyting
+select is(jsonb_array_length(public.arena_leaderboard(tests.id('C1'), 'all')), 2, 'reyting: guruhdagilar');
+select is((public.arena_leaderboard(tests.id('C1'), 'week') -> 0 ->> 'xp')::int, 25, 'haftalik XP birinchi o''rinda');
+reset role;
+select tests.as_user('S3');
+select throws_ok($$ select public.arena_leaderboard(tests.id('C1'), 'all') $$, 'P0001', 'LMS:not_found', 'begona kurs reytingi yopiq');
+reset role;
+
+-- Xodim sessiyani yakunlaydi
+select tests.as_user('S2');
+insert into tests.ids values ('att2', public.start_quiz(tests.id('QZ')));
+select public.submit_quiz(tests.v('att2'), (
+  select jsonb_object_agg(q::text, '"b"'::jsonb) from unnest((select question_ids from public.quiz_attempts where id = tests.v('att2'))) q));
+select throws_ok($$ select public.arena_start_session(tests.id('SET')) $$, 'P0001', 'LMS:arena_gate', 'test o''tilmasa masalalar yopiq');
+insert into tests.ids values ('att3', public.start_quiz(tests.id('QZ')));
+select public.submit_quiz(tests.v('att3'), (
+  select jsonb_object_agg(q::text, '"a"'::jsonb) from unnest((select question_ids from public.quiz_attempts where id = tests.v('att3'))) q));
+insert into tests.ids values ('ses2', public.arena_start_session(tests.id('SET')));
+reset role;
+select tests.as_user('T_A1');
+select lives_ok(format($$ select public.arena_staff_session(%L, 'end') $$, tests.v('ses2')), 'o''qituvchi sessiyani yakunlaydi');
+reset role;
+select is((tests.session(tests.v('ses2'))).exit_reason, 'staff', 'sabab: xodim');
+
+-- Ustun huquqlari: o'quvchi profil/sessiyani to'g'ridan-to'g'ri o'zgartira olmaydi
+select tests.as_user('S1');
+select throws_ok($$ update public.arena_profiles set coins = 9999 $$, '42501', null, 'tangani qo''lda o''zgartirib bo''lmaydi');
+select throws_ok($$ update public.arena_sessions set solved_count = 50 $$, '42501', null, 'sessiyani qo''lda o''zgartirib bo''lmaydi');
+select throws_ok($$ insert into public.arena_progress (problem_id, student_id, set_id, course_id, organization_id, solved_at)
+                    values (tests.id('P3'), tests.id('S1'), tests.id('SET'), tests.id('C1'), tests.id('orgA'), now()) $$,
+                 '42501', null, 'yechimni qo''lda yozib bo''lmaydi');
+reset role;
+
+select * from finish();
+rollback;
