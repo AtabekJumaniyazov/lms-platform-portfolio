@@ -64,3 +64,23 @@ export function colorClass(key: string | null | undefined): string {
 
 export const HINT_PRICE = 15;
 export const HINT_FREE_AFTER = 3;
+
+/** Avatar kalitlari -> emoji (doʻkon katalogi bilan bir xil; migratsiyadagi arena_items). */
+export const AVATAR_EMOJI: Record<string, string> = {
+  "avatar-fox": "🦊",
+  "avatar-cat": "🐱",
+  "avatar-panda": "🐼",
+  "avatar-owl": "🦉",
+  "avatar-rocket": "🚀",
+  "avatar-tiger": "🐯",
+  "avatar-robot": "🤖",
+  "avatar-dragon": "🐲",
+  "avatar-brain": "🧠",
+  "avatar-unicorn": "🦄",
+  "avatar-alien": "👾",
+  "avatar-crown": "👑",
+};
+
+export function avatarEmoji(key: string | null | undefined): string {
+  return (key && AVATAR_EMOJI[key]) || "🦊";
+}

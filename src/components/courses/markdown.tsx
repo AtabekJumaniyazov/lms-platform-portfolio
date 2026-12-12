@@ -1,5 +1,8 @@
 import ReactMarkdown, { type Components } from "react-markdown";
+import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import "katex/dist/katex.min.css";
 import { cn } from "@/lib/utils";
 
 const components: Components = {
@@ -25,13 +28,13 @@ const components: Components = {
 };
 
 /**
- * Dars matni (Markdown + GFM: jadval, roʻyxat, kod bloklari). Xom HTML koʻrsatilmaydi —
+ * Dars matni (Markdown + GFM: jadval, roʻyxat, kod bloklari; $formula$ — KaTeX). Xom HTML koʻrsatilmaydi —
  * shuning uchun oʻqituvchi matni orqali skript joylab boʻlmaydi.
  */
 export function Markdown({ children, className }: { children: string; className?: string }) {
   return (
     <div className={cn("lms-prose", className)}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]} components={components}>
         {children}
       </ReactMarkdown>
     </div>

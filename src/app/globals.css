@@ -227,3 +227,71 @@
     margin-right: 0.4em;
   }
 }
+
+/* ---------------------------------------------------------------------
+   Arena: avatar ramkalari, ism ranglari va animatsiyalar
+   --------------------------------------------------------------------- */
+@layer components {
+  .arena-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: var(--muted);
+    line-height: 1;
+    user-select: none;
+  }
+  .arena-frame-none { box-shadow: 0 0 0 2px var(--border); }
+  .arena-frame-bronze { box-shadow: 0 0 0 3px #b0723d, 0 0 0 5px #e7b98a; }
+  .arena-frame-silver { box-shadow: 0 0 0 3px #9aa4b2, 0 0 0 5px #e2e8f0; }
+  .arena-frame-gold { box-shadow: 0 0 0 3px #d4a017, 0 0 10px 3px #facc15aa; }
+  .arena-frame-neon { box-shadow: 0 0 0 3px #22d3ee, 0 0 14px 3px #22d3eeaa; }
+  .arena-frame-fire {
+    box-shadow: 0 0 0 3px #f97316, 0 0 14px 4px #ef4444aa;
+    animation: arena-flicker 1.6s ease-in-out infinite;
+  }
+  .arena-frame-rainbow {
+    background-image: linear-gradient(var(--muted), var(--muted)),
+      conic-gradient(#ef4444, #f59e0b, #22c55e, #06b6d4, #6366f1, #d946ef, #ef4444);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    border: 3px solid transparent;
+  }
+  .arena-color-emerald { color: #059669; }
+  .arena-color-sky { color: #0284c7; }
+  .arena-color-violet { color: #7c3aed; }
+  .arena-color-amber { color: #d97706; }
+  .arena-color-rose { color: #e11d48; }
+  .arena-color-gradient {
+    background: linear-gradient(90deg, #6366f1, #d946ef, #f59e0b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dark .arena-color-emerald { color: #34d399; }
+  .dark .arena-color-sky { color: #38bdf8; }
+  .dark .arena-color-violet { color: #a78bfa; }
+  .dark .arena-color-amber { color: #fbbf24; }
+  .dark .arena-color-rose { color: #fb7185; }
+  .arena-pop { animation: arena-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
+  .arena-shake { animation: arena-shake 0.45s ease-in-out; }
+  .arena-noselect, .arena-noselect * { -webkit-user-select: none; user-select: none; }
+  .arena-noselect .cm-content, .arena-noselect .cm-content * { -webkit-user-select: text; user-select: text; }
+}
+
+@keyframes arena-flicker {
+  0%, 100% { box-shadow: 0 0 0 3px #f97316, 0 0 14px 4px #ef4444aa; }
+  50% { box-shadow: 0 0 0 3px #fb923c, 0 0 20px 6px #f97316aa; }
+}
+@keyframes arena-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes arena-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-frame-fire, .arena-pop, .arena-shake { animation: none; }
+}

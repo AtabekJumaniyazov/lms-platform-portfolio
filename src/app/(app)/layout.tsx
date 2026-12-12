@@ -7,7 +7,9 @@ import { UserMenu } from "@/components/app-shell/user-menu";
 import { PageSkeleton } from "@/components/page";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Skeleton } from "@/components/ui/skeleton";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
+import { getActiveArenaSession } from "@/lib/data/arena";
 import { getPlatformName } from "@/lib/settings/data";
 import { m } from "@/i18n";
 
@@ -25,6 +27,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const [user, platformName] = await Promise.all([requireUser(), getPlatformName()]);
+  // Ochiq arena sessiyasi boʻlsa — oʻquvchi faqat arenada boʻla oladi
+  if (user.role === "student") {
+    const active = await getActiveArenaSession(user.id);
+    if (active) redirect(`/arena/play/${active.set_id}`);
+  }
   const orgLabel = user.role === "super_admin" ? m.profile.platformOwner : user.organizationName;
 
   return (

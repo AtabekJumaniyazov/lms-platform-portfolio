@@ -62,6 +62,22 @@ const LMS_MESSAGES: Record<string, MutationKey> = {
   quiz_finished: "quizFinished",
   quiz_not_gradable: "quizNotGradable",
   quiz_attempt_voided: "quizAttemptVoided",
+  quiz_pool_points: "quizPoolPoints",
+  // Arena
+  arena_gate: "arenaGate",
+  arena_other_session: "arenaOtherSession",
+  arena_set_done: "arenaSetDone",
+  arena_no_session: "arenaNoSession",
+  arena_locked: "arenaLocked",
+  arena_problem_locked: "arenaProblemLocked",
+  arena_busy: "arenaBusy",
+  arena_rate: "arenaRate",
+  arena_no_coins: "arenaNoCoins",
+  arena_owned: "arenaOwned",
+  arena_freeze_max: "arenaFreezeMax",
+  arena_exit_locked: "arenaExitLocked",
+  arena_code_rate: "arenaCodeRate",
+  arena_session_ended: "arenaSessionEnded",
 };
 
 /** Tashqi kalit (FK) cheklovlari: qaysi bogʻliq maʼlumot oʻchirishga xalal bermoqda. */
