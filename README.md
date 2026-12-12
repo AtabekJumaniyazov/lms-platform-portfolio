@@ -7,7 +7,7 @@ topshiriqlar, baholash, dars jadvali va davomat, oylik toʻlovlar, hisobotlar va
 (c) kurslar, modul/mavzu/dars, video va materiallar ✅ · (d) topshiriqlar, tekshirish va baholar jurnali ✅ ·
 (e) hisobotlar, faollik grafiklari, Excel eksport, audit jurnali, platforma sozlamalari, rus va ingliz tillari ✅ ·
 (6) dars jadvali, xonalar va davomat ✅ · (7) oylik toʻlovlar ✅ · (8) onlayn testlar ✅ · (9) Telegram xabarnomalar ✅ ·
-(10) dasturlash arenasi: Beginner va Integer (75 masala) ✅.
+(10) dasturlash arenasi: Beginner va Integer (75 masala) ✅ · (11) Boolean, Boolean2, IF, If2 (164 masala) va tilga ajratilgan testlar ✅.
 
 ## Texnologiyalar
 
@@ -471,3 +471,15 @@ Migratsiyalar (`20261212164621_arena`, `…170630_arena_import`) qoʻllangan. Ha
 Masalalar manbasi — robocontest.uz (Beginner, Integer toʻplamlari; muallif Otabek Aralov Abduxamitovich). Har bir
 masala uchun namuna yechim yozilib, barcha testlar unga solishtirilgan; darslikdagi kod misollari Python, C++,
 Java va JavaScript'da ishga tushirib tekshirilgan.
+
+## 14. 11-bosqich: Boolean, Boolean2, IF, If2 va tilga ajratilgan testlar
+
+Migratsiya `20261212175605_quiz_languages` qoʻllangan.
+
+- **Testda til tanlash:** savollar tillarga ajratilgan (`quiz_questions.language`: python, cpp, java, javascript;
+  boʻsh — umumiy). Oʻquvchi testni boshlashda tilni tanlaydi; urinishga faqat shu til va umumiy savollardan
+  tasodifiy 20 ta tushadi. Har mavzuda har til uchun 100 ta savol (30 umumiy + 70 tilga xos); kod savollari
+  har tilda alohida yozilgan va javoblari dasturni ishga tushirib hisoblangan.
+- **Yangi mavzular:** Boolean (40), Boolean2 (40), IF (53), If2 (31) — darslik, test bazasi, masalalar va
+  yashirin testlar (jami 239 masala, 8920 test). Admin → *Arena* → «Mazmun paketlari» → **Yangilash**.
+- **Tekshiruvchi:** `nocase` — soʻzli javoblarda katta-kichik harf farqlanmaydi (`yes` = `YES`).

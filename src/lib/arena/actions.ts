@@ -190,7 +190,7 @@ export async function submitCodeAction(problemId: string, language: string, sour
       language,
       source,
       tests,
-      { kind: problem.checker === "float" ? "float" : "exact", eps: optNum(problem.eps) },
+      { kind: problem.checker === "float" || problem.checker === "nocase" ? problem.checker : "exact", eps: optNum(problem.eps) },
       { timeLimitMs: num(problem.time_limit_ms) || 2000, memoryKb: num(problem.memory_kb) || 262144 },
       sampleCount,
     );

@@ -57,7 +57,7 @@ export type ProblemDetail = {
   samples: Sample[];
   timeLimitMs: number;
   memoryKb: number;
-  checker: "exact" | "float";
+  checker: "exact" | "float" | "nocase";
   eps: number | null;
   author: string | null;
   source: string | null;
@@ -187,7 +187,7 @@ function parseDetail(value: Json | undefined): ProblemDetail | null {
     samples: list(d.samples).map((s) => ({ input: str(s.input), output: str(s.output) })),
     timeLimitMs: num(d.time_limit_ms) || 2000,
     memoryKb: num(d.memory_kb) || 262144,
-    checker: d.checker === "float" ? "float" : "exact",
+    checker: d.checker === "float" || d.checker === "nocase" ? d.checker : "exact",
     eps: optNum(d.eps),
     author: optStr(d.author),
     source: optStr(d.source),

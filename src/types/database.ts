@@ -2048,6 +2048,7 @@ export type Database = {
           graded_at: string | null
           graded_by: string | null
           id: string
+          language: string | null
           needs_review: boolean
           option_orders: NonNullable<Json>
           organization_id: string
@@ -2073,6 +2074,7 @@ export type Database = {
           graded_at?: string | null
           graded_by?: string | null
           id?: string
+          language?: string | null
           needs_review?: boolean
           option_orders?: NonNullable<Json>
           organization_id: string
@@ -2097,6 +2099,7 @@ export type Database = {
           graded_at?: string | null
           graded_by?: string | null
           id?: string
+          language?: string | null
           needs_review?: boolean
           option_orders?: NonNullable<Json>
           organization_id?: string
@@ -2150,6 +2153,7 @@ export type Database = {
           created_at: string
           id: string
           kind: Database["public"]["Enums"]["quiz_question_kind"]
+          language: string | null
           options: NonNullable<Json>
           organization_id: string
           points: number
@@ -2164,6 +2168,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind: Database["public"]["Enums"]["quiz_question_kind"]
+          language?: string | null
           options?: NonNullable<Json>
           organization_id: string
           points: number
@@ -2177,6 +2182,7 @@ export type Database = {
           created_at?: string
           id?: string
           kind?: Database["public"]["Enums"]["quiz_question_kind"]
+          language?: string | null
           options?: NonNullable<Json>
           organization_id?: string
           points?: number
@@ -2992,7 +2998,10 @@ export type Database = {
         Args: { p_link_id: string; p_muted: string[] }
         Returns: undefined
       }
-      start_quiz: { Args: { p_assignment_id: string }; Returns: string }
+      start_quiz: {
+        Args: { p_assignment_id: string; p_language?: string }
+        Returns: string
+      }
       student_attendance: {
         Args: { p_from: string; p_student_id: string; p_to: string }
         Returns: Json

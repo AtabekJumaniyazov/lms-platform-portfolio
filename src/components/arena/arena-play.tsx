@@ -514,6 +514,7 @@ export function ArenaPlay({
                     mem: Math.round(detail.memoryKb / 1024),
                   })}
                   {detail.checker === "float" && detail.eps ? ` · ${format(a.precision, { eps: detail.eps })}` : ""}
+                  {detail.checker === "nocase" ? ` · ${a.caseInsensitive}` : ""}
                 </p>
               </div>
               <Markdown>{detail.statement}</Markdown>

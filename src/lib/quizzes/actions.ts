@@ -165,12 +165,21 @@ export async function duplicateQuizAction(assignmentId: string): Promise<{ ok: t
 // Oʻquvchi: boshlash, javoblarni saqlash, topshirish
 // =====================================================================
 
-export async function startQuizAction(assignmentId: string): Promise<{ ok: true; attemptId: string } | { ok: false; error: string }> {
+export async function startQuizAction(
+  assignmentId: string,
+  language?: string,
+): Promise<{ ok: true; attemptId: string } | { ok: false; error: string }> {
   await requireRole("student");
   const id = idSchema.safeParse(assignmentId);
   if (!id.success) return { ok: false, error: mu.invalidValue };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("start_quiz", { p_assignment_id: id.data });
+  if (language !== undefined && !["python", "cpp", "java", "javascript"].includes(language)) {
+    return { ok: false, error: mu.invalidValue };
+  }
+  const { data, error } = await supabase.rpc("start_quiz", {
+    p_assignment_id: id.data,
+    ...(language ? { p_language: language } : {}),
+  });
   if (error) return { ok: false, error: dbErrorMessage(error) };
   revalidatePath("/student", "layout");
   return { ok: true, attemptId: data };

@@ -349,5 +349,27 @@ select is((select count(*)::int from public.arena_tests t join public.arena_prob
 select is((select a.max_score from public.assignments a join public.courses c on c.id = a.course_id where c.title = 'Paket kursi'), 1.00::numeric, 'test bali: 1 savol x 1');
 select is((select count(*)::int from public.modules m join public.courses c on c.id = m.course_id where c.title = 'Paket kursi'), 1, 'modul bitta');
 
+-- Testda til tanlash
+insert into public.assignments (id, lesson_id, title, is_published, kind, max_attempts, show_answers, questions_per_attempt)
+values ('60000000-0000-4000-8000-0000000000aa', tests.id('L1'), 'Tilli test', true, 'quiz', 5, 'after_submit', 2);
+select tests.as_user('T_A1');
+select is(public.save_quiz('60000000-0000-4000-8000-0000000000aa', (
+  select jsonb_agg(jsonb_build_object('kind','single','prompt', l || ' ' || i,'points',1,'language', nullif(l, 'umumiy'),
+         'options', '[{"id":"a","text":"ha"},{"id":"b","text":"yo''q"}]'::jsonb, 'answer', '["a"]'::jsonb))
+    from unnest(array['python','python','cpp','cpp','cpp','umumiy']) with ordinality t(l, i))), 2::numeric, 'tilli baza: max = 2 savol');
+select throws_ok($$ select public.save_quiz('60000000-0000-4000-8000-0000000000aa', '[{"kind":"single","prompt":"x","points":1,"language":"ruby","options":[{"id":"a","text":"1"},{"id":"b","text":"2"}],"answer":["a"]}]') $$,
+  'P0001', 'LMS:invalid_input', 'noma''lum til');
+reset role;
+select tests.as_user('S1');
+select is(public.my_quiz('60000000-0000-4000-8000-0000000000aa') -> 'languages', '["cpp", "python"]'::jsonb, 'tillar ro''yxati');
+select throws_ok($$ select public.start_quiz('60000000-0000-4000-8000-0000000000aa') $$, 'P0001', 'LMS:quiz_language', 'til tanlanmasa boshlanmaydi');
+select throws_ok($$ select public.start_quiz('60000000-0000-4000-8000-0000000000aa', 'java') $$, 'P0001', 'LMS:quiz_language', 'bazada yo''q til');
+insert into tests.ids values ('lt', public.start_quiz('60000000-0000-4000-8000-0000000000aa', 'python'));
+reset role;
+select is((select language from public.quiz_attempts where id = tests.v('lt')), 'python', 'urinish tili saqlandi');
+select ok((select bool_and(q.language is null or q.language = 'python') from public.quiz_questions q
+            where q.id = any ((select question_ids from public.quiz_attempts where id = tests.v('lt'))::uuid[])), 'faqat python va umumiy savollar');
+select is((select cardinality(question_ids) from public.quiz_attempts where id = tests.v('lt')), 2, 'urinishda 2 savol');
+
 select * from finish();
 rollback;

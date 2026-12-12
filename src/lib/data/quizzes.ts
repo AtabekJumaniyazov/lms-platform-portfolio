@@ -92,6 +92,8 @@ export type MyQuizAttempt = {
 
 export type MyQuiz = {
   questions: number;
+  /** Savollar tillarga ajratilgan boʻlsa — boshlashda tanlanadigan tillar. */
+  languages: string[];
   used: number;
   openAttempt: string | null;
   canStart: boolean;
@@ -110,6 +112,7 @@ export async function getMyQuiz(assignmentId: string): Promise<MyQuiz | null> {
   const blocked = str(raw.blocked);
   return {
     questions: num(raw.questions),
+    languages: strings(raw.languages),
     used: num(raw.used),
     openAttempt: optStr(raw.open_attempt),
     canStart: raw.can_start === true,

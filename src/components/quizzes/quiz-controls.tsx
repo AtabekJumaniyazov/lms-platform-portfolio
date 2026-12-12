@@ -28,6 +28,8 @@ import {
   type FormState,
 } from "@/lib/quizzes/actions";
 import { format } from "@/lib/utils";
+import { LANGUAGE_LABELS } from "@/lib/arena/languages";
+import { cn } from "@/lib/utils";
 import { m } from "@/i18n";
 
 const q = m.quiz;
@@ -99,24 +101,50 @@ export function StartQuizButton({
   assignmentId,
   resume,
   label,
+  languages = [],
 }: {
   assignmentId: string;
   resume: boolean;
   label: string;
+  /** Savollar tillarga ajratilgan boʻlsa — oʻquvchi tilni tanlaydi. */
+  languages?: string[];
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const choose = !resume && languages.length > 0;
+  const [language, setLanguage] = useState<string | null>(null);
   return (
     <div className="grid gap-2">
       <FormError message={error ?? undefined} />
+      {choose ? (
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 text-sm font-medium">{q.chooseLanguage}</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {languages.map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={language === l}
+                onClick={() => setLanguage(l)}
+                className={cn(
+                  "rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
+                  language === l ? "border-primary bg-primary/10 text-primary" : "hover:bg-muted",
+                )}
+              >
+                {LANGUAGE_LABELS[l as keyof typeof LANGUAGE_LABELS] ?? l}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
       <Button
         size="lg"
-        disabled={pending}
+        disabled={pending || (choose && !language)}
         onClick={() =>
           start(async () => {
             setError(null);
-            const result = await startQuizAction(assignmentId);
+            const result = await startQuizAction(assignmentId, choose && language ? language : undefined);
             if (!result.ok) {
               setError(result.error);
               router.refresh();

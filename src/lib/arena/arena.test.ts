@@ -26,6 +26,12 @@ describe("checker", () => {
     expect(outputsMatch("float", 0.01, "nan", "1.00")).toBe(false);
     expect(outputsMatch("float", 0.01, "Infinity", "1e400")).toBe(false);
   });
+  it("nocase — harf katta-kichikligi farqlanmaydi", () => {
+    expect(outputsMatch("nocase", null, "yes", "YES")).toBe(true);
+    expect(outputsMatch("nocase", null, "Yes no", "YES NO")).toBe(true);
+    expect(outputsMatch("nocase", null, "yes", "no")).toBe(false);
+    expect(outputsMatch("exact", null, "yes", "YES")).toBe(false);
+  });
 });
 
 describe("constraint", () => {

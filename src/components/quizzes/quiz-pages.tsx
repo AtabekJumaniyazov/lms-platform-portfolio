@@ -511,7 +511,12 @@ export async function StudentQuizSection({ assignment, now }: { assignment: Assi
     action = (
       <div className="grid gap-3">
         <p className="text-sm text-muted-foreground">{assignment.timeLimitMinutes ? format(q.startWarningTimed, { minutes: assignment.timeLimitMinutes }) : q.startWarning}</p>
-        <StartQuizButton assignmentId={assignment.id} resume={false} label={quiz.used > 0 ? q.startAgain : q.start} />
+        <StartQuizButton
+          assignmentId={assignment.id}
+          resume={false}
+          label={quiz.used > 0 ? q.startAgain : q.start}
+          languages={quiz.languages}
+        />
       </div>
     );
   } else if (quiz.blocked) {

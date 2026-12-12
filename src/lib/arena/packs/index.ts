@@ -8,7 +8,7 @@ type Pack = {
   key: string;
   version: number;
   course: { title: string; description: string };
-  sets: Array<{ slug: string; title: string; problems: unknown[]; quiz: { questions: unknown[] } }>;
+  sets: Array<{ slug: string; title: string; problems: unknown[]; quiz: { questions: Array<{ language?: string | null }> } }>;
 };
 
 const PACKS: Record<string, Pack> = {
@@ -20,7 +20,7 @@ export function listPacks() {
     key: p.key,
     version: p.version,
     courseTitle: p.course.title,
-    sets: p.sets.map((s) => ({ slug: s.slug, title: s.title, problems: s.problems.length, questions: s.quiz.questions.length })),
+    sets: p.sets.map((s) => ({ slug: s.slug, title: s.title, problems: s.problems.length, questions: s.quiz.questions.filter((q) => !q.language || q.language === "python").length })),
   }));
 }
 

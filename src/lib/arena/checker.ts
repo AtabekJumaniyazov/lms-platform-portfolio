@@ -1,7 +1,7 @@
 // Chiqishni solishtirish: soʻzlar (tokenlar) boʻyicha; "float" rejimida sonlar
 // berilgan aniqlik (eps) bilan solishtiriladi. Boʻsh joy va qatorlar farqi eʼtiborsiz.
 
-export type CheckerKind = "exact" | "float";
+export type CheckerKind = "exact" | "float" | "nocase";
 
 const NUMBER = /^[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?$/;
 
@@ -16,6 +16,7 @@ export function outputsMatch(kind: CheckerKind, eps: number | null, got: string,
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) {
     if (a[i] === b[i]) continue;
+    if (kind === "nocase" && a[i].toLowerCase() === b[i].toLowerCase()) continue;
     if (kind !== "float") return false;
     if (!NUMBER.test(a[i]) || !NUMBER.test(b[i])) return false;
     const x = Number(a[i]);

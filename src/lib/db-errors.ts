@@ -63,6 +63,7 @@ const LMS_MESSAGES: Record<string, MutationKey> = {
   quiz_not_gradable: "quizNotGradable",
   quiz_attempt_voided: "quizAttemptVoided",
   quiz_pool_points: "quizPoolPoints",
+  quiz_language: "quizLanguage",
   // Arena
   arena_gate: "arenaGate",
   arena_other_session: "arenaOtherSession",
