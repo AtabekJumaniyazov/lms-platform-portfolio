@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 import { ConfigError } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -46,19 +47,35 @@ export async function getAppSettings(): Promise<AppSettings | null> {
   };
 }
 
+export const PLATFORM_NAME_TAG = "platform-name";
+
 /**
- * Platforma nomi (brend): menyu, kirish sahifasi va brauzer sarlavhasida. Kirish sahifasida
- * sessiya yoʻq, shuning uchun server kaliti bilan faqat shu bitta maydon oʻqiladi. Soʻrov
- * davomida bir marta; xato yoki kalit boʻlmasa — standart nom.
+ * Bazadagi nom — keshda (soatlab; sozlamalar saqlanganda darhol yangilanadi). Kesh tufayli
+ * sahifa qobigʻi oldindan chizilayotganda (prerender) soʻrov uzilib qolmaydi.
+ * Xato keshlanmasin deb qiymat qaytariladi: null — nom oʻqilmadi.
  */
-export const getPlatformName = cache(async (): Promise<string> => {
+async function cachedPlatformName(): Promise<{ name: string | null; error: string | null }> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(PLATFORM_NAME_TAG);
   try {
     const { data, error } = await createAdminClient().from("app_settings").select("platform_name").maybeSingle();
-    if (error) throw error;
-    return data?.platform_name?.trim() || m.common.appName;
+    if (error) return { name: null, error: error.message };
+    return { name: data?.platform_name?.trim() || null, error: null };
   } catch (error) {
     // Kalit sozlanmagani tizim holati kartasida koʻrsatiladi — bu yerda jim
-    if (!(error instanceof ConfigError)) console.error("platform name:", error instanceof Error ? error.message : error);
-    return m.common.appName;
+    if (error instanceof ConfigError) return { name: null, error: null };
+    return { name: null, error: error instanceof Error ? error.message : String(error) };
   }
+}
+
+/**
+ * Platforma nomi (brend): menyu, kirish sahifasi va brauzer sarlavhasida. Kirish sahifasida
+ * sessiya yoʻq, shuning uchun server kaliti bilan faqat shu bitta maydon oʻqiladi. Xato yoki
+ * kalit boʻlmasa — standart nom (u joriy tilda, shuning uchun keshdan tashqarida tanlanadi).
+ */
+export const getPlatformName = cache(async (): Promise<string> => {
+  const { name, error } = await cachedPlatformName();
+  if (error) console.error("platform name:", error);
+  return name ?? m.common.appName;
 });

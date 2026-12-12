@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { m } from "@/i18n";
 import { requireRole } from "@/lib/auth/session";
+import { PLATFORM_NAME_TAG } from "@/lib/settings/data";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
@@ -50,6 +51,7 @@ export async function updateSettingsAction(_prev: SettingsFormState, formData: F
   if (error) return { error: dbErrorMessage(error) };
   if (data.length === 0) return { error: m.mutations.notFound };
   // Platforma nomi menyu va sarlavhalarda — butun ilova qayta chiziladi
+  updateTag(PLATFORM_NAME_TAG);
   revalidatePath("/", "layout");
   return { ok: true };
 }
