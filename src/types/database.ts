@@ -263,6 +263,69 @@ export type Database = {
           },
         ]
       }
+      charge_adjustments: {
+        Row: {
+          amount: number
+          group_id: string
+          month: string
+          organization_id: string
+          reason: string
+          set_at: string
+          set_by: string | null
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          group_id: string
+          month: string
+          organization_id: string
+          reason: string
+          set_at?: string
+          set_by?: string | null
+          student_id: string
+        }
+        Update: {
+          amount?: number
+          group_id?: string
+          month?: string
+          organization_id?: string
+          reason?: string
+          set_at?: string
+          set_by?: string | null
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "charge_adjustments_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "charge_adjustments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "charge_adjustments_set_by_fkey"
+            columns: ["set_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "charge_adjustments_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       class_sessions: {
         Row: {
           cancel_reason: string | null
@@ -559,6 +622,106 @@ export type Database = {
             columns: ["submission_id"]
             isOneToOne: true
             referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_fees: {
+        Row: {
+          amount: number
+          effective_month: string
+          group_id: string
+          organization_id: string
+          set_at: string
+          set_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          effective_month: string
+          group_id: string
+          organization_id: string
+          set_at?: string
+          set_by?: string | null
+        }
+        Update: {
+          amount?: number
+          effective_month?: string
+          group_id?: string
+          organization_id?: string
+          set_at?: string
+          set_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_fees_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_fees_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_fees_set_by_fkey"
+            columns: ["set_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_member_periods: {
+        Row: {
+          ended_on: string | null
+          group_id: string
+          id: string
+          organization_id: string
+          started_on: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ended_on?: string | null
+          group_id: string
+          id?: string
+          organization_id: string
+          started_on: string
+          student_id: string
+        }
+        Update: {
+          ended_on?: string | null
+          group_id?: string
+          id?: string
+          organization_id?: string
+          started_on?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_member_periods_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_member_periods_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_member_periods_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -929,6 +1092,94 @@ export type Database = {
           },
         ]
       }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          group_id: string
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          note: string | null
+          number: number
+          organization_id: string
+          paid_on: string
+          student_id: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          group_id: string
+          id?: string
+          method: Database["public"]["Enums"]["payment_method"]
+          note?: string | null
+          number?: never
+          organization_id: string
+          paid_on: string
+          student_id: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          group_id?: string
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          note?: string | null
+          number?: never
+          organization_id?: string
+          paid_on?: string
+          student_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_voided_by_fkey"
+            columns: ["voided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -1100,6 +1351,72 @@ export type Database = {
             columns: ["room_id"]
             isOneToOne: false
             referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      student_discounts: {
+        Row: {
+          effective_month: string
+          group_id: string
+          kind: string
+          organization_id: string
+          reason: string | null
+          set_at: string
+          set_by: string | null
+          student_id: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          effective_month: string
+          group_id: string
+          kind: string
+          organization_id: string
+          reason?: string | null
+          set_at?: string
+          set_by?: string | null
+          student_id: string
+          value: number
+        }
+        Update: {
+          effective_month?: string
+          group_id?: string
+          kind?: string
+          organization_id?: string
+          reason?: string | null
+          set_at?: string
+          set_by?: string | null
+          student_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_discounts_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_discounts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_discounts_set_by_fkey"
+            columns: ["set_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_discounts_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1463,12 +1780,33 @@ export type Database = {
           total_users: number
         }[]
       }
+      payment_list: {
+        Args: {
+          p_from: string
+          p_group_id?: string
+          p_include_voided?: boolean
+          p_to: string
+        }
+        Returns: Json
+      }
+      payment_receipt: { Args: { p_payment_id: string }; Returns: Json }
       platform_stats: { Args: { p_days?: number }; Returns: Json }
       record_lesson_progress: {
         Args: {
           p_duration_seconds?: number
           p_lesson_id: string
           p_position_seconds?: number
+        }
+        Returns: Json
+      }
+      record_payment: {
+        Args: {
+          p_amount: number
+          p_group_id: string
+          p_method: Database["public"]["Enums"]["payment_method"]
+          p_note?: string
+          p_paid_on: string
+          p_student_id: string
         }
         Returns: Json
       }
@@ -1508,6 +1846,16 @@ export type Database = {
         Returns: Json
       }
       session_detail: { Args: { p_session_id: string }; Returns: Json }
+      set_charge_adjustment: {
+        Args: {
+          p_amount: number
+          p_group_id: string
+          p_month: string
+          p_reason: string
+          p_student_id: string
+        }
+        Returns: undefined
+      }
       set_course_groups: {
         Args: { p_course_id: string; p_group_ids: string[] }
         Returns: undefined
@@ -1516,11 +1864,27 @@ export type Database = {
         Args: { p_course_id: string; p_teacher_ids: string[] }
         Returns: undefined
       }
+      set_group_fee: {
+        Args: { p_amount: number; p_from_month: string; p_group_id: string }
+        Returns: undefined
+      }
+      set_student_discount: {
+        Args: {
+          p_from_month: string
+          p_group_id: string
+          p_kind: string
+          p_reason: string
+          p_student_id: string
+          p_value: number
+        }
+        Returns: undefined
+      }
       student_attendance: {
         Args: { p_from: string; p_student_id: string; p_to: string }
         Returns: Json
       }
       student_report: { Args: { p_student_id: string }; Returns: Json }
+      student_tuition: { Args: { p_student_id: string }; Returns: Json }
       submission_inbox: {
         Args: {
           p_assignment_id?: string
@@ -1559,6 +1923,12 @@ export type Database = {
         }
         Returns: Json
       }
+      tuition_debtors: { Args: { p_group_id?: string }; Returns: Json }
+      tuition_month: {
+        Args: { p_group_id?: string; p_month: string }
+        Returns: Json
+      }
+      tuition_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       update_class_session: {
         Args: {
           p_date: string
@@ -1569,6 +1939,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      void_payment: {
+        Args: { p_payment_id: string; p_reason: string }
+        Returns: undefined
+      }
     }
     Enums: {
       attendance_status: "present" | "late" | "absent" | "excused"
@@ -1577,6 +1951,7 @@ export type Database = {
       group_member_role: "teacher" | "student"
       material_kind: "file" | "link"
       org_status: "active" | "suspended"
+      payment_method: "cash" | "card" | "transfer"
       session_status: "scheduled" | "cancelled"
       submission_status: "submitted" | "graded" | "needs_revision"
       user_role: "super_admin" | "admin" | "teacher" | "student"
@@ -1715,6 +2090,7 @@ export const Constants = {
       group_member_role: ["teacher", "student"],
       material_kind: ["file", "link"],
       org_status: ["active", "suspended"],
+      payment_method: ["cash", "card", "transfer"],
       session_status: ["scheduled", "cancelled"],
       submission_status: ["submitted", "graded", "needs_revision"],
       user_role: ["super_admin", "admin", "teacher", "student"],

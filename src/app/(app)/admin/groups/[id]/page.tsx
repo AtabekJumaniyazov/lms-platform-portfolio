@@ -4,6 +4,7 @@ import { ChevronLeftIcon, GraduationCapIcon, UsersIcon } from "lucide-react";
 import { AddMembersButton, GroupHeaderActions } from "@/components/groups/group-dialogs";
 import { GroupMembersCard } from "@/components/groups/group-members";
 import { PageHeader } from "@/components/page";
+import { GroupFeeCard } from "@/components/payments/fee-card";
 import { GroupScheduleCard, ScheduleLink, SessionListCard } from "@/components/schedule/schedule-cards";
 import { AddSessionButton } from "@/components/schedule/session-dialogs";
 import { Button } from "@/components/ui/button";
@@ -80,6 +81,8 @@ export default async function AdminGroupPage({ params }: PageProps<"/admin/group
           />
         </div>
       </div>
+
+      <GroupFeeCard group={{ id: group.id, name: group.name, students: group.students }} today={today} />
 
       <div className="grid gap-6 xl:grid-cols-3">
         <GroupScheduleCard groupId={group.id} slots={slots} today={today} manage={{ rooms }} />

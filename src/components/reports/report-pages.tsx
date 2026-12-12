@@ -11,6 +11,7 @@ import {
   PercentIcon,
   UserCheckIcon,
   UsersRoundIcon,
+  WalletIcon,
 } from "lucide-react";
 import { DeadlineLabel, LateBadge, SubmissionStatusBadge } from "@/components/assignments/assignment-badges";
 import { BackLink, Notice } from "@/components/courses/lesson-reader";
@@ -18,6 +19,7 @@ import { ExportButton } from "@/components/export-button";
 import { ListToolbar } from "@/components/list-toolbar";
 import { EmptyState, PageHeader, StatCard, StatGrid, StatusBadge, formatDate, formatDateTime } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { SessionUser } from "@/lib/auth/session";
@@ -697,11 +699,14 @@ export async function StudentReportPage({
   basePath,
   reviewPath,
   studentId,
+  paymentsHref,
 }: {
   basePath: string;
   /** Ishni ochish uchun, masalan /teacher/submissions */
   reviewPath: string;
   studentId: string;
+  /** Admin: oʻquvchining toʻlov kartasi. */
+  paymentsHref?: string;
 }) {
   const s = m.reports.student;
   const now = await requestTime();
@@ -732,7 +737,18 @@ export async function StudentReportPage({
         <PageHeader
           title={student.fullName}
           description={[`@${student.username}`, ...report.groups.map((g) => g.name)].join(" · ")}
-          actions={<ExportButton href={`/exports/reports/student/${student.id}`} />}
+          actions={
+            <>
+              {paymentsHref ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={paymentsHref}>
+                    <WalletIcon /> {m.payments.card}
+                  </Link>
+                </Button>
+              ) : null}
+              <ExportButton href={`/exports/reports/student/${student.id}`} />
+            </>
+          }
         />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           {student.status !== "active" ? <StatusBadge status={student.status} /> : null}

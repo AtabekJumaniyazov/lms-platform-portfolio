@@ -1,12 +1,12 @@
 # LMS — oʻquv markazlari uchun platforma
 
 Bir nechta oʻquv markazi (multi-tenant) uchun oʻquv boshqaruv tizimi: kurslar, darslar,
-topshiriqlar, baholash, dars jadvali va davomat, hisobotlar va audit. Interfeys — oʻzbek (lotin), rus va ingliz tillarida.
+topshiriqlar, baholash, dars jadvali va davomat, oylik toʻlovlar, hisobotlar va audit. Interfeys — oʻzbek (lotin), rus va ingliz tillarida.
 
 **Holat:** (a) loyiha, autentifikatsiya va rollar ✅ · (b) foydalanuvchilar, guruhlar va oʻquv markazlari ✅ ·
 (c) kurslar, modul/mavzu/dars, video va materiallar ✅ · (d) topshiriqlar, tekshirish va baholar jurnali ✅ ·
 (e) hisobotlar, faollik grafiklari, Excel eksport, audit jurnali, platforma sozlamalari, rus va ingliz tillari ✅ ·
-(6) dars jadvali, xonalar va davomat ✅. Keyingi bosqichlar: oylik toʻlovlar, onlayn testlar, Telegram xabarnomalar.
+(6) dars jadvali, xonalar va davomat ✅ · (7) oylik toʻlovlar ✅. Keyingi bosqichlar: onlayn testlar, Telegram xabarnomalar.
 
 ## Texnologiyalar
 
@@ -39,6 +39,8 @@ src/
       admin/schedule[/rooms], teacher/schedule  haftalik dars jadvali, xonalar (admin)
       admin|teacher/sessions/[id]               mashgʻulot: davomat, koʻchirish/bekor qilish (admin)
       student/schedule                          oʻquvchi: jadvali va oylik davomati
+      admin/payments[/debtors|/journal|/students/id|/receipts/id]  toʻlovlar: oylik hisob, qarzdorlar, jurnal, karta, kvitansiya
+      student/payments[/receipts/id]            oʻquvchi: oylik hisoblari, toʻlovlari va kvitansiyalari
       admin/audit, platform/audit               audit jurnali (admin — oʻz markazi, super admin — hammasi)
       platform/settings                         platforma sozlamalari (faqat super admin)
     exports/            Excel (.xlsx) yuklab olish: foydalanuvchilar, baholar jurnali, hisobotlar, davomat jurnali, audit
@@ -53,6 +55,7 @@ src/
     users/              hisob yaratish/tiklash xizmati (Auth Admin API), login taklifi, vaqtinchalik parol
     courses/            kurs amallari (server actions), YouTube havolasi, fayl yoʻllari, Storage tozalash
     assignments/        topshiriq, javob va baholash amallari; muddat/ball hisoblari
+    payments/           toʻlov amallari va summa yordamchilari
     schedule/           jadval va davomat amallari, sana (Toshkent) yordamchilari, davomat jurnali hisoblari
     data/               roʻyxat va hisobot soʻrovlari (RLS orqali), filtrlar va sahifalash
     exports/            Excel varaqlari va javob (oʻz XLSX yozuvchimiz — lib/xlsx.ts)
@@ -108,6 +111,10 @@ supabase/
   oʻqituvchi — faqat oʻz guruhida, mashgʻulot kuni va keyingi *N* kun ichida (sozlamalarda, standart 3);
   admin — cheklovsiz. Kelajakdagi yoki bekor qilingan mashgʻulotga belgi qoʻyilmaydi; oʻtgan kun davomatining
   har bir oʻzgarishi audit jurnaliga yoziladi. Oʻquvchi faqat oʻz belgilarini koʻradi. Sanalar — Toshkent vaqti.
+- **Toʻlovlar:** narx, chegirma, tuzatish va toʻlovni faqat markaz admini kiritadi — faqat RPC orqali (jadvallarga
+  toʻgʻridan-toʻgʻri yozish yopiq). Oʻtgan oylar narxi oʻzgarmaydi; toʻlov oʻchirilmaydi, sababi bilan bekor
+  qilinadi; hammasi audit jurnalida. Oylik hisob bazada hisoblanadi (narx tarixi, chegirma, aʼzolik davrlari va
+  mashgʻulotlar soni). Oʻquvchi faqat oʻz hisobini, oʻqituvchi faqat guruhidagi qarzdorlarni summasiz koʻradi.
 
 ## 1. Supabase sozlash
 
@@ -357,3 +364,36 @@ allaqachon qoʻllangan — qoʻshimcha sozlash kerak emas. Pastdagi misollar dem
 
 **Izolyatsiya:** admin boshqa markaz xonasi/jadvalini koʻrmaydi; oʻqituvchi faqat oʻz guruhlariga davomat qoʻyadi;
 oʻquvchi boshqalarning davomatini koʻrmaydi va `/admin/schedule` ni ochsa oʻz sahifasiga qaytariladi.
+
+## 10. 7-bosqichni sinash (oylik toʻlovlar)
+
+Migratsiyalar (`20261212041522_payments`, `…041541_payments_audit`) qoʻllangan. Mavjud oʻquvchilar uchun guruhga
+qoʻshilgan kunidan boshlab aʼzolik davri avtomatik yaratildi.
+
+**Markaz admini** (`demo.admin`):
+1. *Guruhlar* → **Python-1** → **Oylik toʻlov** kartasi → **Narxni oʻzgartirish**: 500 000, joriy oydan.
+   Oʻtgan oyni tanlab boʻlmaydi — oʻtgan hisoblar oʻzgarmaydi.
+2. Shu kartada oʻquvchiga **Chegirma**: 10% (sabab bilan) yoki qatʼiy summa. Jadvalda joriy oy holati koʻrinadi.
+3. Menyu → **Toʻlovlar** → **Oylik hisob**: har bir oʻquvchi × guruh uchun hisob (chegirma va “oyning 47%” kabi
+   ulush belgilari bilan), toʻlangan, holat, balans; guruh, holat va oy filtrlari; yuqorida jami koʻrsatkichlar.
+4. **Toʻlov qabul qilish** (sahifa tepasida yoki qatordagi *Toʻlov*): summa, sana, usul (naqd/karta/oʻtkazma).
+   Xabardagi **Kvitansiya** — chop etsa boʻladigan sahifa. Toʻlov eng eski qarzga yoziladi; masalan 700 000
+   toʻlansa, 500 000 bitta oyni yopadi, 200 000 keyingisiga oʻtadi; ortiqchasi “Oldindan …” boʻlib koʻrinadi.
+5. Qatordagi ✎ — **oylik hisobni tuzatish** (yangi summa + sabab; “Qoʻlda” belgisi). *Avtomatik hisobga qaytarish* —
+   tuzatishni olib tashlaydi.
+6. **Qarzdorlar**: jami qarz, necha oy toʻlanmagan, oxirgi toʻlov sanasi. **Toʻlovlar jurnali**: oy boʻyicha barcha
+   toʻlovlar → **Bekor qilish** (sabab majburiy): toʻlov oʻchmaydi, “Bekor qilingan” boʻlib qoladi va hisobdan chiqadi.
+7. Oʻquvchi ismini bosing → **Toʻlov kartasi**: guruhlar boʻyicha oylar, balans, barcha toʻlovlar. Hisobotlardagi
+   oʻquvchi kartasida ham **Toʻlov kartasi** tugmasi bor.
+8. Har sahifada **Excel**. Bosh sahifada — shu oy tushumi va jami qarz. *Audit jurnali* → toifa **Toʻlovlar**.
+9. **Oy oʻrtasida qoʻshilish:** yangi oʻquvchini guruhga qoʻshing — joriy oy uchun hisob qolgan mashgʻulotlar ulushiga
+   qarab chiqadi (jadval boʻlmasa — qolgan kunlar ulushi). Guruhdan chiqarilsa, keyingi oylarga hisob chiqmaydi.
+
+**Oʻqituvchi** (`demo.ustoz1`): guruh sahifasida **Toʻlov qarzdorlari** — faqat ism va necha oy, summalarsiz.
+Toʻlovlar boʻlimi yoʻq.
+
+**Oʻquvchi** (`demo.oquvchi1`): menyu → **Toʻlovlarim** — oylik hisoblari, balansi, toʻlovlari va kvitansiyasi.
+Bekor qilingan toʻlovlar va boshqalarning maʼlumoti koʻrinmaydi.
+
+**Izolyatsiya:** boshqa markaz admini toʻlovni koʻrmaydi va bekor qila olmaydi; toʻlovi bor guruhni oʻchirib
+boʻlmaydi; `/admin/payments` ni ochgan oʻqituvchi/oʻquvchi oʻz sahifasiga qaytariladi, `/exports/payments` — 403.

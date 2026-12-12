@@ -25,6 +25,7 @@ export const AUDIT_CATEGORIES = [
   "courses",
   "grades",
   "schedule",
+  "payments",
   "organizations",
   "settings",
 ] as const;

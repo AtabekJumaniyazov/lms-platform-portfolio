@@ -1,7 +1,8 @@
 // Audit jurnali yozuvlarini oʻqiladigan matnga aylantirish (sahifa va Excel uchun umumiy).
 import { isRole } from "@/lib/auth/roles";
+import { formatMoney, isPaymentMethod } from "@/lib/payments/money";
 import { isAttendanceStatus } from "@/lib/schedule/attendance";
-import { formatDay, weekdayName } from "@/lib/schedule/format";
+import { formatDay, formatMonth, weekdayName } from "@/lib/schedule/format";
 import { format } from "@/lib/utils";
 import { m } from "@/i18n";
 import type { Json } from "@/types/database";
@@ -42,7 +43,11 @@ const HIDDEN_FIELDS = new Set([
 ]);
 
 /** Kalendar sanasi maydonlari ("YYYY-MM-DD"). */
-const DATE_FIELDS = new Set(["valid_from", "valid_until", "session_date"]);
+const DATE_FIELDS = new Set(["valid_from", "valid_until", "session_date", "paid_on"]);
+/** Oy boshi sanasi ("YYYY-MM-01") — oy nomi bilan koʻrsatiladi. */
+const MONTH_FIELDS = new Set(["effective_month", "month"]);
+/** Pul summalari (soʻm). */
+const MONEY_FIELDS = new Set(["amount", "old_amount", "computed"]);
 
 /** Yaratish, oʻchirish va bekor qilish yozuvlarida koʻrsatiladigan qiymatlar. */
 const FACT_FIELDS: Record<string, string[]> = {
@@ -51,6 +56,12 @@ const FACT_FIELDS: Record<string, string[]> = {
   "class_sessions.insert": ["session_date", "starts_at", "ends_at", "room"],
   "class_sessions.cancel": ["reason"],
   "class_sessions.cancel_day": ["reason"],
+  "group_fees.set": ["old_amount", "amount", "effective_month"],
+  "student_discounts.set": ["discount", "effective_month", "reason"],
+  "charge_adjustments.set": ["month", "computed", "amount", "reason"],
+  "charge_adjustments.delete": ["month", "amount"],
+  "payments.insert": ["number", "amount", "paid_on", "method"],
+  "payments.void": ["number", "amount", "reason"],
 };
 
 const MAX_VALUE_LENGTH = 80;
@@ -83,6 +94,9 @@ export function auditValue(field: string, value: Json | undefined): string | nul
     if (Number.isInteger(day) && day >= 1 && day <= 7) return weekdayName(day);
   }
   if (DATE_FIELDS.has(field) && typeof value === "string") return formatDay(value);
+  if (MONTH_FIELDS.has(field) && typeof value === "string" && /^\d{4}-\d{2}/.test(value)) return formatMonth(value.slice(0, 7));
+  if (MONEY_FIELDS.has(field) && typeof value === "number") return formatMoney(value);
+  if (field === "method" && isPaymentMethod(value)) return m.payments.methods[value];
   if (typeof value === "boolean") return value ? m.audit.values.yes : m.audit.values.no;
   if (typeof value === "number") return String(value);
   if (Array.isArray(value)) return truncate(value.map((item) => String(item)).join(", "));

@@ -11,5 +11,5 @@ export default async function AdminStudentReportRoute({ params }: PageProps<"/ad
   await requireRole("admin");
   const { id } = await params;
   if (!idSchema.safeParse(id).success) notFound();
-  return <StudentReportPage basePath="/admin/reports" reviewPath="/admin/submissions" studentId={id} />;
+  return <StudentReportPage basePath="/admin/reports" reviewPath="/admin/submissions" studentId={id} paymentsHref={`/admin/payments/students/${id}`} />;
 }

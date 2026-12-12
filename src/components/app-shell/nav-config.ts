@@ -12,6 +12,7 @@ import {
   UserIcon,
   UsersIcon,
   UsersRoundIcon,
+  WalletIcon,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/lib/auth/roles";
@@ -43,6 +44,7 @@ const nav = (): Record<Role, NavItem[]> => ({
     { href: "/admin/users", label: n.users, icon: UsersIcon },
     { href: "/admin/groups", label: n.groups, icon: UsersRoundIcon },
     { href: "/admin/schedule", label: n.schedule, icon: CalendarDaysIcon, also: ["/admin/sessions"] },
+    { href: "/admin/payments", label: n.payments, icon: WalletIcon },
     { href: "/admin/courses", label: n.courses, icon: BookOpenIcon },
     { href: "/admin/submissions", label: n.submissions, icon: ClipboardCheckIcon },
     { href: "/admin/gradebook", label: n.gradebook, icon: TableIcon },
@@ -64,6 +66,7 @@ const nav = (): Record<Role, NavItem[]> => ({
     { href: "/student/courses", label: n.myCourses, icon: BookOpenIcon },
     { href: "/student/assignments", label: n.myAssignments, icon: ClipboardCheckIcon },
     { href: "/student/grades", label: n.myGrades, icon: BarChart3Icon },
+    { href: "/student/payments", label: n.myPayments, icon: WalletIcon },
   ],
 });
 

@@ -4,7 +4,9 @@ import { gradeTotal, percent } from "@/lib/assignments/status";
 import type { AuditRow } from "@/lib/data/audit";
 import { cellKey, type Gradebook, type GradebookStudent } from "@/lib/data/assignments";
 import type { Activity, CourseReport, GroupReport, StudentReport } from "@/lib/data/reports";
+import type { Debtor, PaymentRow, TuitionMonth } from "@/lib/data/payments";
 import type { AttendanceJournal } from "@/lib/data/schedule";
+import { chargeStatus } from "@/lib/payments/money";
 import type { AttendanceCounts } from "@/lib/schedule/attendance";
 import type { JournalRow } from "@/lib/schedule/journal";
 import type { UserListRow } from "@/lib/data/users";
@@ -338,6 +340,95 @@ export function auditSheet(rows: AuditRow[], options: { organization: boolean })
       ...(options.organization ? [row.organizationName ?? ""] : []),
       auditChanges(row.action, row.details).map(formatAuditChange).join("; "),
       row.ip ?? "",
+    ]),
+  };
+}
+
+// ---------------------------------------------------------------------
+// Toʻlovlar (summalar — soʻm, son formatida)
+// ---------------------------------------------------------------------
+export function tuitionMonthSheet(data: TuitionMonth): Sheet {
+  const c = col();
+  const p = m.payments;
+  return {
+    name: m.exports.sheets.payments,
+    columns: [
+      { header: c.fullName, width: 28 },
+      { header: c.username, format: "text" },
+      { header: c.group, width: 20 },
+      { header: c.fee, format: "number" },
+      { header: c.discount },
+      { header: c.charged, format: "number" },
+      { header: c.paidAmount, format: "number" },
+      { header: c.status },
+      { header: c.balance, format: "number" },
+      { header: c.adjustReason, width: 24 },
+    ],
+    rows: data.rows.map((r) => [
+      r.fullName,
+      r.username,
+      r.groupName,
+      r.fee,
+      r.discountKind && r.discountValue > 0 ? (r.discountKind === "percent" ? `${r.discountValue}%` : r.discountValue) : "",
+      r.amount,
+      r.paid,
+      p.status[chargeStatus({ amount: r.amount, paid: r.paid, month: data.month, currentMonth: data.currentMonth })],
+      r.balance,
+      r.adjusted ? (r.adjustReason ?? "") : "",
+    ]),
+  };
+}
+
+export function debtorsSheet(rows: Debtor[]): Sheet {
+  const c = col();
+  return {
+    name: m.exports.sheets.debtors,
+    columns: [
+      { header: c.fullName, width: 28 },
+      { header: c.username, format: "text" },
+      { header: c.group, width: 20 },
+      { header: c.debt, format: "number" },
+      { header: c.monthsUnpaid, format: "number" },
+      { header: c.lastPaid, format: "date" },
+    ],
+    rows: rows.map((r) => [
+      r.fullName,
+      r.username,
+      r.groupName,
+      r.debt ?? 0,
+      r.months,
+      r.lastPaidOn ? `${r.lastPaidOn}T00:00:00+05:00` : null,
+    ]),
+  };
+}
+
+export function paymentsSheet(rows: PaymentRow[]): Sheet {
+  const c = col();
+  return {
+    name: m.exports.sheets.payments,
+    columns: [
+      { header: c.receiptNumber, format: "number" },
+      { header: c.date, format: "date" },
+      { header: c.fullName, width: 28 },
+      { header: c.username, format: "text" },
+      { header: c.group, width: 20 },
+      { header: c.amount, format: "number" },
+      { header: c.paymentMethod },
+      { header: c.details, width: 24 },
+      { header: c.voided },
+      { header: c.actor, width: 22 },
+    ],
+    rows: rows.map((r) => [
+      r.number,
+      `${r.paidOn}T00:00:00+05:00`,
+      r.fullName,
+      r.username,
+      r.groupName,
+      r.amount,
+      m.payments.methods[r.method],
+      r.note ?? "",
+      r.voided ? `${m.exports.yes}${r.voidReason ? `: ${r.voidReason}` : ""}` : "",
+      r.createdBy ?? "",
     ]),
   };
 }

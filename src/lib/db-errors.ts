@@ -50,6 +50,8 @@ const LMS_MESSAGES: Record<string, MutationKey> = {
   attendance_locked: "attendanceLocked",
   not_a_group_student: "notAGroupStudent",
   room_in_use: "roomInUse",
+  // Toʻlovlar
+  payment_voided: "paymentVoided",
 };
 
 /** Tashqi kalit (FK) cheklovlari: qaysi bogʻliq maʼlumot oʻchirishga xalal bermoqda. */
@@ -57,6 +59,8 @@ const FOREIGN_KEY_MESSAGES: Record<string, MutationKey> = {
   profiles_organization_id_fkey: "orgHasUsers",
   submissions_assignment_id_fkey: "hasSubmissions",
   schedule_slots_room_id_fkey: "roomInUse",
+  payments_group_id_fkey: "hasPayments",
+  payments_student_id_fkey: "hasPayments",
 };
 
 /** Takrorlanmas (unique) cheklovlar nomi -> xabar. */

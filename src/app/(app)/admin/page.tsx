@@ -7,6 +7,8 @@ import {
   PercentIcon,
   UsersIcon,
   UsersRoundIcon,
+  WalletIcon,
+  BanknoteIcon,
 } from "lucide-react";
 import { GroupsCard } from "@/components/groups-card";
 import { PageHeader, StatCard, StatGrid } from "@/components/page";
@@ -16,7 +18,9 @@ import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
 import { getVisibleGroups } from "@/lib/data/groups";
 import { getActivity } from "@/lib/data/reports";
+import { getTuitionOverview } from "@/lib/data/payments";
 import { getAttendanceOverview, getSessions } from "@/lib/data/schedule";
+import { formatMoney } from "@/lib/payments/money";
 import { requestTime } from "@/lib/request";
 import { attendanceRate } from "@/lib/schedule/attendance";
 import { tashkentToday } from "@/lib/schedule/dates";
@@ -46,7 +50,7 @@ export default async function AdminDashboardPage() {
     console.error(`dashboard ${label}:`, error);
     return fallback;
   };
-  const [teachers, students, courses, groups, activity, overview, todaySessions] = await Promise.all([
+  const [teachers, students, courses, groups, activity, overview, todaySessions, tuition] = await Promise.all([
     countProfiles("teacher"),
     countProfiles("student"),
     supabase.from("courses").select("id", { count: "exact", head: true }).eq("organization_id", orgId),
@@ -58,6 +62,7 @@ export default async function AdminDashboardPage() {
     }),
     getAttendanceOverview(today).catch(optional("attendance", null)),
     getSessions({ from: today, to: today }).catch(optional("sessions", [])),
+    getTuitionOverview().catch(optional("tuition", null)),
   ]);
   const d = m.dashboard;
   const rate = overview ? attendanceRate(overview.counts) : null;
@@ -66,7 +71,7 @@ export default async function AdminDashboardPage() {
     <div className="space-y-8">
       <PageHeader title={format(d.greeting, { name: user.fullName })} description={user.organizationName ?? d.adminTitle} />
 
-      <StatGrid className="xl:grid-cols-3">
+      <StatGrid>
         <StatCard label={d.stats.teachers} value={teachers.count ?? 0} icon={UsersIcon} />
         <StatCard label={d.stats.students} value={students.count ?? 0} icon={GraduationCapIcon} />
         <StatCard label={d.stats.groups} value={groups.length} icon={UsersRoundIcon} />
@@ -82,6 +87,18 @@ export default async function AdminDashboardPage() {
           value={rate === null ? m.common.none : `${rate}%`}
           icon={PercentIcon}
           hint={overview && overview.unmarked > 0 ? format(d.stats.attendanceRateHint, { count: overview.unmarked }) : undefined}
+        />
+        <StatCard
+          label={d.stats.collected}
+          value={formatMoney(tuition?.collected ?? 0)}
+          icon={BanknoteIcon}
+          hint={tuition ? format(d.stats.collectedHint, { amount: formatMoney(tuition.charged) }) : undefined}
+        />
+        <StatCard
+          label={d.stats.debt}
+          value={formatMoney(tuition?.debt ?? 0)}
+          icon={WalletIcon}
+          hint={tuition ? format(d.stats.debtHint, { count: tuition.debtors }) : undefined}
         />
       </StatGrid>
 

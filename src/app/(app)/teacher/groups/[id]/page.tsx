@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ChevronLeftIcon, GraduationCapIcon, UsersIcon } from "lucide-react";
 import { GroupMembersCard } from "@/components/groups/group-members";
 import { PageHeader } from "@/components/page";
+import { TeacherDebtorsCard } from "@/components/payments/payments-pages";
 import { GroupScheduleCard, ScheduleLink, SessionListCard } from "@/components/schedule/schedule-cards";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
@@ -44,6 +45,9 @@ export default async function TeacherGroupPage({ params }: PageProps<"/teacher/g
         </div>
         <div className="xl:col-span-3">
           <GroupMembersCard title={g.students} icon={GraduationCapIcon} members={group.students} emptyText={g.noStudents} />
+          <div className="mt-6">
+            <TeacherDebtorsCard groupId={group.id} />
+          </div>
         </div>
       </div>
 
