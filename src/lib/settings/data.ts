@@ -52,21 +52,23 @@ export const PLATFORM_NAME_TAG = "platform-name";
 /**
  * Bazadagi nom — keshda (soatlab; sozlamalar saqlanganda darhol yangilanadi). Kesh tufayli
  * sahifa qobigʻi oldindan chizilayotganda (prerender) soʻrov uzilib qolmaydi.
- * Xato keshlanmasin deb qiymat qaytariladi: null — nom oʻqilmadi.
+ * Baza xatosi tashlanadi — tashlangan xato keshlanmaydi, keyingi soʻrov qayta urinadi.
+ * null — kalit sozlanmagan (tizim holati kartasida koʻrsatiladi) yoki nom boʻsh.
  */
-async function cachedPlatformName(): Promise<{ name: string | null; error: string | null }> {
+async function cachedPlatformName(): Promise<string | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(PLATFORM_NAME_TAG);
+  let client;
   try {
-    const { data, error } = await createAdminClient().from("app_settings").select("platform_name").maybeSingle();
-    if (error) return { name: null, error: error.message };
-    return { name: data?.platform_name?.trim() || null, error: null };
+    client = createAdminClient();
   } catch (error) {
-    // Kalit sozlanmagani tizim holati kartasida koʻrsatiladi — bu yerda jim
-    if (error instanceof ConfigError) return { name: null, error: null };
-    return { name: null, error: error instanceof Error ? error.message : String(error) };
+    if (error instanceof ConfigError) return null;
+    throw error;
   }
+  const { data, error } = await client.from("app_settings").select("platform_name").maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.platform_name?.trim() || null;
 }
 
 /**
@@ -75,7 +77,10 @@ async function cachedPlatformName(): Promise<{ name: string | null; error: strin
  * kalit boʻlmasa — standart nom (u joriy tilda, shuning uchun keshdan tashqarida tanlanadi).
  */
 export const getPlatformName = cache(async (): Promise<string> => {
-  const { name, error } = await cachedPlatformName();
-  if (error) console.error("platform name:", error);
-  return name ?? m.common.appName;
+  try {
+    return (await cachedPlatformName()) ?? m.common.appName;
+  } catch (error) {
+    console.error("platform name:", error instanceof Error ? error.message : error);
+    return m.common.appName;
+  }
 });
