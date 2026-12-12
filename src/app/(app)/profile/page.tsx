@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { KeyRoundIcon } from "lucide-react";
 import { PageHeader, RoleBadge, StatusBadge, formatDateTime } from "@/components/page";
+import { ProfileTelegramCard } from "@/components/telegram/telegram-pages";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -52,6 +53,7 @@ export default async function ProfilePage() {
           </CardContent>
         </Card>
 
+        <div className="space-y-6">
         <Card className="h-fit">
           <CardHeader>
             <CardTitle>{p.security}</CardTitle>
@@ -65,6 +67,8 @@ export default async function ProfilePage() {
             </Button>
           </CardContent>
         </Card>
+        {user.role === "super_admin" ? null : <ProfileTelegramCard user={user} />}
+        </div>
       </div>
     </div>
   );

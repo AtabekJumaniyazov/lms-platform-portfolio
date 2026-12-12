@@ -9,6 +9,7 @@ import { MB, fileExtension } from "@/lib/courses/files";
 import { getUploadLimits } from "@/lib/data/courses";
 import { dbErrorMessage, type DbErrorLike } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
+import { kickTelegram } from "@/lib/telegram/dispatch";
 import { format } from "@/lib/utils";
 import {
   assignmentSchema,
@@ -42,6 +43,8 @@ const notFound = () => ({ ok: false, error: mu.notFound }) as const;
 
 function refresh(user: SessionUser) {
   revalidatePath(homeForRole(user.role), "layout");
+  // Davomat, baho, toʻlov, jadval va nashr hodisalari Telegram navbatiga tushgan boʻlsa — yuboriladi
+  kickTelegram();
 }
 
 function fail(error: DbErrorLike): { ok: false; error: string } {

@@ -6,6 +6,7 @@ import { homeForRole } from "@/lib/auth/roles";
 import { requireRole, type SessionUser } from "@/lib/auth/session";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
+import { kickTelegram } from "@/lib/telegram/dispatch";
 import { line } from "@/lib/validation/assignments";
 import { fieldErrors } from "@/lib/validation/auth";
 import {
@@ -30,6 +31,8 @@ const STAFF = ["admin", "teacher"] as const;
 
 function refresh(user: SessionUser) {
   revalidatePath(homeForRole(user.role), "layout");
+  // Davomat, baho, toʻlov, jadval va nashr hodisalari Telegram navbatiga tushgan boʻlsa — yuboriladi
+  kickTelegram();
 }
 
 // =====================================================================
@@ -205,6 +208,7 @@ export async function submitQuizAction(attemptId: string, answers: Answers): Pro
   const { error } = await supabase.rpc("submit_quiz", { p_attempt_id: id.data, p_answers: parsed.data });
   if (error) return { ok: false, error: dbErrorMessage(error) };
   revalidatePath("/student", "layout");
+  kickTelegram();
   return { ok: true };
 }
 

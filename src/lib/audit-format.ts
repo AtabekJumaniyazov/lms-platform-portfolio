@@ -63,6 +63,9 @@ const FACT_FIELDS: Record<string, string[]> = {
   "payments.insert": ["number", "amount", "paid_on", "method"],
   "payments.void": ["number", "amount", "reason"],
   "quiz_attempts.void": ["attempt_no", "score", "reason"],
+  "telegram_links.insert": ["kind", "tg_username"],
+  "telegram_links.delete": ["kind", "tg_username", "via"],
+  "announcements.insert": ["body", "audience", "recipients"],
 };
 
 const MAX_VALUE_LENGTH = 80;
@@ -85,6 +88,8 @@ function enumLabel(field: string, value: string): string {
     return (m.statuses as unknown as Dict)[value] ?? (m.courses.status as unknown as Dict)[value] ?? value;
   }
   if (field === "decision") return (m.assignments.status as unknown as Dict)[value] ?? value;
+  if (field === "kind") return (m.telegram.web.kinds as unknown as Dict)[value] ?? (m.quiz.kinds as unknown as Dict)[value] ?? value;
+  if (field === "audience") return (m.telegram.web.audiences as unknown as Dict)[value] ?? value;
   return value;
 }
 
@@ -100,7 +105,7 @@ export function auditValue(field: string, value: Json | undefined): string | nul
   if (field === "method" && isPaymentMethod(value)) return m.payments.methods[value];
   if (typeof value === "boolean") return value ? m.audit.values.yes : m.audit.values.no;
   if (typeof value === "number") return String(value);
-  if (Array.isArray(value)) return truncate(value.map((item) => String(item)).join(", "));
+  if (Array.isArray(value)) return truncate(value.map((item) => enumLabel(field, String(item))).join(", "));
   if (typeof value === "object") return truncate(JSON.stringify(value));
   return truncate(enumLabel(field, value));
 }

@@ -17,6 +17,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcements: {
+        Row: {
+          audience: string[]
+          author_id: string | null
+          body: string
+          created_at: string
+          group_ids: string[]
+          id: string
+          organization_id: string
+          recipients: number
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string[]
+          author_id?: string | null
+          body: string
+          created_at?: string
+          group_ids?: string[]
+          id?: string
+          organization_id: string
+          recipients?: number
+        }
+        Update: {
+          audience?: string[]
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          group_ids?: string[]
+          id?: string
+          organization_id?: string
+          recipients?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           allowed_extensions: string[]
@@ -1707,6 +1756,71 @@ export type Database = {
           },
         ]
       }
+      telegram_links: {
+        Row: {
+          chat_id: number
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          language: string
+          muted: string[]
+          organization_id: string | null
+          profile_id: string
+          tg_name: string | null
+          tg_username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          language?: string
+          muted?: string[]
+          organization_id?: string | null
+          profile_id: string
+          tg_name?: string | null
+          tg_username?: string | null
+        }
+        Update: {
+          chat_id?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          language?: string
+          muted?: string[]
+          organization_id?: string | null
+          profile_id?: string
+          tg_name?: string | null
+          tg_username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_links_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "telegram_links_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "telegram_links_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       topics: {
         Row: {
           course_id: string
@@ -1801,6 +1915,7 @@ export type Database = {
         Args: { p_full_name: string; p_user_id: string }
         Returns: undefined
       }
+      announcement_list: { Args: Record<PropertyKey, never>; Returns: Json }
       assert_can_create_user: {
         Args: {
           p_organization_id: string
@@ -1867,12 +1982,17 @@ export type Database = {
         }
         Returns: string
       }
+      create_telegram_code: {
+        Args: { p_kind: string; p_student_id?: string }
+        Returns: string
+      }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
       delete_class_session: {
         Args: { p_session_id: string }
         Returns: undefined
       }
       delete_schedule_slot: { Args: { p_slot_id: string }; Returns: undefined }
+      delete_telegram_link: { Args: { p_link_id: string }; Returns: undefined }
       duplicate_quiz: { Args: { p_assignment_id: string }; Returns: string }
       ensure_sessions: {
         Args: { p_from: string; p_group_id?: string; p_to: string }
@@ -2038,6 +2158,10 @@ export type Database = {
         }
         Returns: Json
       }
+      send_announcement: {
+        Args: { p_audience: string[]; p_body: string; p_group_ids: string[] }
+        Returns: Json
+      }
       session_detail: { Args: { p_session_id: string }; Returns: Json }
       set_charge_adjustment: {
         Args: {
@@ -2070,6 +2194,10 @@ export type Database = {
           p_student_id: string
           p_value: number
         }
+        Returns: undefined
+      }
+      set_telegram_muted: {
+        Args: { p_link_id: string; p_muted: string[] }
         Returns: undefined
       }
       start_quiz: { Args: { p_assignment_id: string }; Returns: string }
@@ -2121,6 +2249,33 @@ export type Database = {
         Args: { p_answers?: Json; p_attempt_id: string }
         Returns: Json
       }
+      telegram_chat: { Args: { p_chat_id: number }; Returns: Json }
+      telegram_claim: { Args: { p_limit?: number }; Returns: Json }
+      telegram_daily: { Args: { p_force?: boolean }; Returns: Json }
+      telegram_overview: { Args: { p_search?: string }; Returns: Json }
+      telegram_redeem: {
+        Args: {
+          p_chat_id: number
+          p_code: string
+          p_language: string
+          p_name: string
+          p_username: string
+        }
+        Returns: Json
+      }
+      telegram_report: {
+        Args: { p_blocked: number[]; p_failed: Json; p_sent: number[] }
+        Returns: undefined
+      }
+      telegram_set_language: {
+        Args: { p_chat_id: number; p_language: string }
+        Returns: number
+      }
+      telegram_toggle: {
+        Args: { p_category: string; p_chat_id: number; p_link_id: string }
+        Returns: boolean
+      }
+      telegram_unlink_chat: { Args: { p_chat_id: number }; Returns: number }
       tuition_debtors: { Args: { p_group_id?: string }; Returns: Json }
       tuition_month: {
         Args: { p_group_id?: string; p_month: string }

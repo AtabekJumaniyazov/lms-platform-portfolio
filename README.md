@@ -6,7 +6,7 @@ topshiriqlar, baholash, dars jadvali va davomat, oylik toʻlovlar, hisobotlar va
 **Holat:** (a) loyiha, autentifikatsiya va rollar ✅ · (b) foydalanuvchilar, guruhlar va oʻquv markazlari ✅ ·
 (c) kurslar, modul/mavzu/dars, video va materiallar ✅ · (d) topshiriqlar, tekshirish va baholar jurnali ✅ ·
 (e) hisobotlar, faollik grafiklari, Excel eksport, audit jurnali, platforma sozlamalari, rus va ingliz tillari ✅ ·
-(6) dars jadvali, xonalar va davomat ✅ · (7) oylik toʻlovlar ✅ · (8) onlayn testlar ✅. Keyingi bosqich: Telegram xabarnomalar.
+(6) dars jadvali, xonalar va davomat ✅ · (7) oylik toʻlovlar ✅ · (8) onlayn testlar ✅ · (9) Telegram xabarnomalar ✅.
 
 ## Texnologiyalar
 
@@ -424,4 +424,27 @@ test davomida umuman yuborilmaydi.
 
 **Tekshiruvlar:** ochilishdan oldin / yopilgandan keyin / urinishlar tugaganda boshlab boʻlmaydi; boshqa guruh
 oʻqituvchisi natijani koʻrmaydi; oʻquvchi `quiz_questions` jadvalini oʻqiy olmaydi (RLS).
+
+## 12. 9-bosqich: Telegram xabarnomalar
+
+Migratsiyalar (`20261212091234_telegram`, `…091254_telegram_audit`) qoʻllangan. Bot tokeni hech qachon
+bazaga yoki gitga yozilmaydi — faqat Vercel muhit oʻzgaruvchilarida.
+
+**Sozlash (bir marta):**
+1. Telegram'da **@BotFather** → `/newbot` → nom va `..._bot` bilan tugaydigan username. Bergan tokenni nusxalang.
+2. Vercel → loyiha → *Settings → Environment Variables*: `TELEGRAM_BOT_TOKEN` = token (Sensitive);
+   `CRON_SECRET` = kamida 16 belgili tasodifiy satr (Sensitive). Saqlang → *Deployments* → oxirgisi → **Redeploy**.
+3. Super admin → *Sozlamalar* → **Telegram bot** kartasi: token ✓, bot nomi → **Webhookni oʻrnatish** → webhook ✓.
+4. Kunlik ishlar (muddat eslatmasi, oyning 5-kuni qarz eslatmasi, oʻqituvchi/admin xulosasi) har kuni
+   08:00 da (Toshkent) `vercel.json` dagi Cron orqali ishlaydi.
+
+**Ulanish:** har kim *Profil* → **Telegram'ni ulash** → bot ochiladi → **Start**. Oʻquvchi profilida —
+**Ota-ona uchun havola** (7 kun, bir martalik); admin ham *Telegram → Ulanishlar*da istalgan oʻquvchi uchun
+havola oladi. Botda: `/settings` — xabar turlari, `/lang` — til, `/stop` — uzish. Oʻquvchi ota-ona ulanishini
+uza olmaydi va jimlata olmaydi (faqat ota-onaning oʻzi yoki admin).
+
+**Xabarlar:** davomat (kelmadi/kechikdi), baho va qayta ishlash, yangi topshiriq/test, toʻlov, dars bekor
+qilindi/koʻchirildi/tiklandi — darhol; muddat, qarz, oʻqituvchi va admin xulosalari — har kuni ertalab.
+Admin: *Telegram → Eʼlonlar* — butun markaz yoki guruhlar; oʻquvchi/ota-ona/oʻqituvchi; yetkazilganlar soni.
+Audit jurnalida — **Telegram** toifasi.
 

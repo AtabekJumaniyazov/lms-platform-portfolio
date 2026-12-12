@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { PageHeader, formatDateTime } from "@/components/page";
 import { SettingsForm } from "@/components/settings/settings-form";
+import { TelegramStatusCard } from "@/components/telegram/telegram-pages";
 import { requireRole } from "@/lib/auth/session";
 import { getAppSettings } from "@/lib/settings/data";
 import { format } from "@/lib/utils";
@@ -37,6 +38,7 @@ export default async function PlatformSettingsRoute() {
           attendanceEditDays: String(settings.attendanceEditDays),
         }}
       />
+      <TelegramStatusCard />
     </div>
   );
 }

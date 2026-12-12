@@ -12,6 +12,7 @@ import {
   UserIcon,
   UsersIcon,
   UsersRoundIcon,
+  SendIcon,
   WalletIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -49,6 +50,7 @@ const nav = (): Record<Role, NavItem[]> => ({
     { href: "/admin/submissions", label: n.submissions, icon: ClipboardCheckIcon },
     { href: "/admin/gradebook", label: n.gradebook, icon: TableIcon },
     { href: "/admin/reports", label: n.reports, icon: BarChart3Icon },
+    { href: "/admin/telegram", label: n.telegram, icon: SendIcon },
     { href: "/admin/audit", label: n.auditLog, icon: ScrollTextIcon },
   ],
   teacher: [

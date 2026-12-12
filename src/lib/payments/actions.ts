@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth/session";
 import { num, obj } from "@/lib/data/json";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
+import { kickTelegram } from "@/lib/telegram/dispatch";
 import { fieldErrors } from "@/lib/validation/auth";
 import { adjustmentSchema, discountSchema, feeSchema, paymentSchema, voidSchema } from "@/lib/validation/payments";
 import { idSchema } from "@/lib/validation/users";
@@ -19,6 +20,8 @@ const mu = m.mutations;
 
 function refresh() {
   revalidatePath("/admin", "layout");
+  // Davomat, baho, toʻlov, jadval va nashr hodisalari Telegram navbatiga tushgan boʻlsa — yuboriladi
+  kickTelegram();
 }
 
 const field = (formData: FormData, name: string) => formData.get(name) ?? undefined;

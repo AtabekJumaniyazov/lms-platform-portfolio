@@ -10,6 +10,7 @@ import { requireRole, type SessionUser } from "@/lib/auth/session";
 import { getUploadLimits } from "@/lib/data/courses";
 import { dbErrorMessage, type DbErrorLike } from "@/lib/db-errors";
 import { createClient } from "@/lib/supabase/server";
+import { kickTelegram } from "@/lib/telegram/dispatch";
 import { format } from "@/lib/utils";
 import { fieldErrors } from "@/lib/validation/auth";
 import {
@@ -56,6 +57,8 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 function refresh(user: SessionUser) {
   revalidatePath(homeForRole(user.role), "layout");
+  // Davomat, baho, toʻlov, jadval va nashr hodisalari Telegram navbatiga tushgan boʻlsa — yuboriladi
+  kickTelegram();
 }
 
 function fail(error: DbErrorLike): { ok: false; error: string } {
