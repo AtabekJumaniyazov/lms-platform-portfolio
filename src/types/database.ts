@@ -120,6 +120,729 @@ export type Database = {
           },
         ]
       }
+      arena_badges: {
+        Row: {
+          badge: string
+          earned_at: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          badge: string
+          earned_at?: string
+          student_id: string
+        }
+        Update: {
+          badge?: string
+          earned_at?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_badges_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_group_codes: {
+        Row: {
+          code_hash: string
+          group_id: string
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code_hash: string
+          group_id: string
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          code_hash?: string
+          group_id?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_group_codes_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: true
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_group_codes_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_items: {
+        Row: {
+          data: NonNullable<Json>
+          key: string
+          kind: string
+          position: number
+          price: number
+        }
+        ComputedFields: never
+        Insert: {
+          data?: NonNullable<Json>
+          key: string
+          kind: string
+          position?: number
+          price: number
+        }
+        Update: {
+          data?: NonNullable<Json>
+          key?: string
+          kind?: string
+          position?: number
+          price?: number
+        }
+        Relationships: []
+      }
+      arena_ledger: {
+        Row: {
+          coin_delta: number
+          course_id: string | null
+          created_at: string
+          created_by: string | null
+          id: number
+          note: string | null
+          organization_id: string
+          reason: string
+          ref: string | null
+          student_id: string
+          xp_delta: number
+        }
+        ComputedFields: never
+        Insert: {
+          coin_delta?: number
+          course_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          note?: string | null
+          organization_id: string
+          reason: string
+          ref?: string | null
+          student_id: string
+          xp_delta?: number
+        }
+        Update: {
+          coin_delta?: number
+          course_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          note?: string | null
+          organization_id?: string
+          reason?: string
+          ref?: string | null
+          student_id?: string
+          xp_delta?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_ledger_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_ledger_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_problems: {
+        Row: {
+          author: string | null
+          checker: string
+          code: string
+          coins: number
+          constraint_rule: Json | null
+          course_id: string
+          created_at: string
+          eps: number | null
+          hint: string | null
+          id: string
+          input_spec: string | null
+          memory_kb: number
+          note: string | null
+          organization_id: string
+          output_spec: string | null
+          position: number
+          samples: NonNullable<Json>
+          set_id: string
+          source: string | null
+          statement: string
+          time_limit_ms: number
+          title: string
+          updated_at: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          author?: string | null
+          checker?: string
+          code: string
+          coins?: number
+          constraint_rule?: Json | null
+          course_id: string
+          created_at?: string
+          eps?: number | null
+          hint?: string | null
+          id?: string
+          input_spec?: string | null
+          memory_kb?: number
+          note?: string | null
+          organization_id: string
+          output_spec?: string | null
+          position: number
+          samples?: NonNullable<Json>
+          set_id: string
+          source?: string | null
+          statement: string
+          time_limit_ms?: number
+          title: string
+          updated_at?: string
+          xp?: number
+        }
+        Update: {
+          author?: string | null
+          checker?: string
+          code?: string
+          coins?: number
+          constraint_rule?: Json | null
+          course_id?: string
+          created_at?: string
+          eps?: number | null
+          hint?: string | null
+          id?: string
+          input_spec?: string | null
+          memory_kb?: number
+          note?: string | null
+          organization_id?: string
+          output_spec?: string | null
+          position?: number
+          samples?: NonNullable<Json>
+          set_id?: string
+          source?: string | null
+          statement?: string
+          time_limit_ms?: number
+          title?: string
+          updated_at?: string
+          xp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_problems_set_id_fkey"
+            columns: ["set_id"]
+            isOneToOne: false
+            referencedRelation: "arena_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_profiles: {
+        Row: {
+          avatar: string
+          best_streak: number
+          coins: number
+          frame: string
+          freezes: number
+          last_active_date: string | null
+          last_run_at: string | null
+          last_submit_at: string | null
+          name_color: string
+          organization_id: string
+          streak: number
+          student_id: string
+          updated_at: string
+          xp: number
+        }
+        ComputedFields: never
+        Insert: {
+          avatar?: string
+          best_streak?: number
+          coins?: number
+          frame?: string
+          freezes?: number
+          last_active_date?: string | null
+          last_run_at?: string | null
+          last_submit_at?: string | null
+          name_color?: string
+          organization_id: string
+          streak?: number
+          student_id: string
+          updated_at?: string
+          xp?: number
+        }
+        Update: {
+          avatar?: string
+          best_streak?: number
+          coins?: number
+          frame?: string
+          freezes?: number
+          last_active_date?: string | null
+          last_run_at?: string | null
+          last_submit_at?: string | null
+          name_color?: string
+          organization_id?: string
+          streak?: number
+          student_id?: string
+          updated_at?: string
+          xp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_profiles_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_progress: {
+        Row: {
+          attempts: number
+          course_id: string
+          failed_attempts: number
+          hint_paid: boolean
+          hint_unlocked_at: string | null
+          organization_id: string
+          problem_id: string
+          set_id: string
+          solved_at: string | null
+          solved_language: string | null
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          course_id: string
+          failed_attempts?: number
+          hint_paid?: boolean
+          hint_unlocked_at?: string | null
+          organization_id: string
+          problem_id: string
+          set_id: string
+          solved_at?: string | null
+          solved_language?: string | null
+          student_id: string
+        }
+        Update: {
+          attempts?: number
+          course_id?: string
+          failed_attempts?: number
+          hint_paid?: boolean
+          hint_unlocked_at?: string | null
+          organization_id?: string
+          problem_id?: string
+          set_id?: string
+          solved_at?: string | null
+          solved_language?: string | null
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_progress_problem_id_fkey"
+            columns: ["problem_id"]
+            isOneToOne: false
+            referencedRelation: "arena_problems"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_progress_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_purchases: {
+        Row: {
+          created_at: string
+          item_key: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          item_key: string
+          student_id: string
+        }
+        Update: {
+          created_at?: string
+          item_key?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_purchases_item_key_fkey"
+            columns: ["item_key"]
+            isOneToOne: false
+            referencedRelation: "arena_items"
+            referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "arena_purchases_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_sessions: {
+        Row: {
+          code_fail_at: string | null
+          code_fails: number
+          course_id: string
+          ended_at: string | null
+          ended_by: string | null
+          exit_reason: string | null
+          goal: number
+          id: string
+          last_seen_at: string
+          locked_at: string | null
+          organization_id: string
+          set_id: string
+          solved_count: number
+          started_at: string
+          strikes: number
+          student_id: string
+          violations: number
+        }
+        ComputedFields: never
+        Insert: {
+          code_fail_at?: string | null
+          code_fails?: number
+          course_id: string
+          ended_at?: string | null
+          ended_by?: string | null
+          exit_reason?: string | null
+          goal: number
+          id?: string
+          last_seen_at?: string
+          locked_at?: string | null
+          organization_id: string
+          set_id: string
+          solved_count?: number
+          started_at?: string
+          strikes?: number
+          student_id: string
+          violations?: number
+        }
+        Update: {
+          code_fail_at?: string | null
+          code_fails?: number
+          course_id?: string
+          ended_at?: string | null
+          ended_by?: string | null
+          exit_reason?: string | null
+          goal?: number
+          id?: string
+          last_seen_at?: string
+          locked_at?: string | null
+          organization_id?: string
+          set_id?: string
+          solved_count?: number
+          started_at?: string
+          strikes?: number
+          student_id?: string
+          violations?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_sessions_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_sessions_set_id_fkey"
+            columns: ["set_id"]
+            isOneToOne: false
+            referencedRelation: "arena_sets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_sessions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_sets: {
+        Row: {
+          course_id: string
+          created_at: string
+          description: string | null
+          id: string
+          is_published: boolean
+          lesson_id: string | null
+          lock_after_violations: number
+          organization_id: string
+          position: number
+          quiz_assignment_id: string | null
+          quiz_pass_percent: number
+          session_goal: number
+          slug: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_published?: boolean
+          lesson_id?: string | null
+          lock_after_violations?: number
+          organization_id: string
+          position?: number
+          quiz_assignment_id?: string | null
+          quiz_pass_percent?: number
+          session_goal?: number
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_published?: boolean
+          lesson_id?: string | null
+          lock_after_violations?: number
+          organization_id?: string
+          position?: number
+          quiz_assignment_id?: string | null
+          quiz_pass_percent?: number
+          session_goal?: number
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_sets_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_sets_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_sets_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_sets_quiz_assignment_id_fkey"
+            columns: ["quiz_assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_submissions: {
+        Row: {
+          coins_awarded: number
+          course_id: string
+          created_at: string
+          failed_test: number | null
+          id: string
+          judged_at: string | null
+          language: string
+          memory_kb: number | null
+          message: string | null
+          organization_id: string
+          passed: number | null
+          problem_id: string
+          session_id: string | null
+          set_id: string
+          source: string
+          status: string
+          student_id: string
+          time_ms: number | null
+          total: number | null
+          xp_awarded: number
+        }
+        ComputedFields: never
+        Insert: {
+          coins_awarded?: number
+          course_id: string
+          created_at?: string
+          failed_test?: number | null
+          id?: string
+          judged_at?: string | null
+          language: string
+          memory_kb?: number | null
+          message?: string | null
+          organization_id: string
+          passed?: number | null
+          problem_id: string
+          session_id?: string | null
+          set_id: string
+          source: string
+          status?: string
+          student_id: string
+          time_ms?: number | null
+          total?: number | null
+          xp_awarded?: number
+        }
+        Update: {
+          coins_awarded?: number
+          course_id?: string
+          created_at?: string
+          failed_test?: number | null
+          id?: string
+          judged_at?: string | null
+          language?: string
+          memory_kb?: number | null
+          message?: string | null
+          organization_id?: string
+          passed?: number | null
+          problem_id?: string
+          session_id?: string | null
+          set_id?: string
+          source?: string
+          status?: string
+          student_id?: string
+          time_ms?: number | null
+          total?: number | null
+          xp_awarded?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_submissions_problem_id_fkey"
+            columns: ["problem_id"]
+            isOneToOne: false
+            referencedRelation: "arena_problems"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_submissions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "arena_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "arena_submissions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_tests: {
+        Row: {
+          id: string
+          input: string
+          output: string
+          position: number
+          problem_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          input: string
+          output: string
+          position: number
+          problem_id: string
+        }
+        Update: {
+          id?: string
+          input?: string
+          output?: string
+          position?: number
+          problem_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_tests_problem_id_fkey"
+            columns: ["problem_id"]
+            isOneToOne: false
+            referencedRelation: "arena_problems"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_violations: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: number
+          kind: string
+          locked: boolean
+          session_id: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: never
+          kind: string
+          locked?: boolean
+          session_id: string
+          student_id: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: never
+          kind?: string
+          locked?: boolean
+          session_id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_violations_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "arena_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assignments: {
         Row: {
           allow_files: boolean
@@ -142,6 +865,7 @@ export type Database = {
           opens_at: string | null
           organization_id: string
           position: number
+          questions_per_attempt: number | null
           show_answers: string
           shuffle_options: boolean
           shuffle_questions: boolean
@@ -171,6 +895,7 @@ export type Database = {
           opens_at?: string | null
           organization_id: string
           position?: number
+          questions_per_attempt?: number | null
           show_answers?: string
           shuffle_options?: boolean
           shuffle_questions?: boolean
@@ -199,6 +924,7 @@ export type Database = {
           opens_at?: string | null
           organization_id?: string
           position?: number
+          questions_per_attempt?: number | null
           show_answers?: string
           shuffle_options?: boolean
           shuffle_questions?: boolean
@@ -1916,6 +2642,70 @@ export type Database = {
         Returns: undefined
       }
       announcement_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      arena_award: {
+        Args: {
+          p_coins: number
+          p_course_id: string
+          p_note: string
+          p_student_id: string
+        }
+        Returns: undefined
+      }
+      arena_begin_run: { Args: { p_problem_id: string }; Returns: undefined }
+      arena_begin_submission: {
+        Args: { p_language: string; p_problem_id: string; p_source: string }
+        Returns: string
+      }
+      arena_buy: { Args: { p_item_key: string }; Returns: Json }
+      arena_equip: { Args: { p_item_key: string }; Returns: undefined }
+      arena_exit: {
+        Args: { p_code?: string; p_session_id: string }
+        Returns: string
+      }
+      arena_finish_submission: {
+        Args: {
+          p_failed_test?: number
+          p_memory_kb?: number
+          p_message?: string
+          p_passed: number
+          p_status: string
+          p_submission_id: string
+          p_time_ms?: number
+          p_total: number
+        }
+        Returns: Json
+      }
+      arena_group_codes_status: { Args: { p_course_id: string }; Returns: Json }
+      arena_judge_payload: { Args: { p_submission_id: string }; Returns: Json }
+      arena_leaderboard: {
+        Args: { p_course_id: string; p_group_id?: string; p_period?: string }
+        Returns: Json
+      }
+      arena_matrix: {
+        Args: { p_group_id?: string; p_set_id: string }
+        Returns: Json
+      }
+      arena_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      arena_set_group_code: {
+        Args: { p_code: string; p_group_id: string }
+        Returns: undefined
+      }
+      arena_set_view: { Args: { p_set_id: string }; Returns: Json }
+      arena_staff_session: {
+        Args: { p_action: string; p_session_id: string }
+        Returns: undefined
+      }
+      arena_staff_sets: { Args: Record<PropertyKey, never>; Returns: Json }
+      arena_start_session: { Args: { p_set_id: string }; Returns: string }
+      arena_unlock: {
+        Args: { p_code: string; p_session_id: string }
+        Returns: boolean
+      }
+      arena_unlock_hint: { Args: { p_problem_id: string }; Returns: string }
+      arena_violation: {
+        Args: { p_kind: string; p_session_id: string }
+        Returns: Json
+      }
       assert_can_create_user: {
         Args: {
           p_organization_id: string
