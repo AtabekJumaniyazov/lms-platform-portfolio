@@ -319,8 +319,10 @@ allaqachon qoʻllangan — qoʻshimcha sozlash kerak emas. Pastdagi misollar dem
 **Markaz admini** (`demo.admin`):
 1. Menyu → **Jadval** → **Xonalar** yorligʻi → **Xona qoʻshish**: masalan “101-xona” (sigʻim 15) va “102-xona”.
    Bir xil nomli ikkinchi xona qoʻshib boʻlmaydi.
-2. *Guruhlar* → **Python-1** → pastda **Haftalik jadval** → **Kun qoʻshish**: Dushanba 14:00–15:30, 101-xona;
-   yana Chorshanba 14:00–15:30. Saqlangach *Yaqin mashgʻulotlar* roʻyxatida keyingi 14 kun chiqadi.
+2. *Guruhlar* → **Python-1** → pastda **Haftalik jadval** → **Kun qoʻshish**: Dushanba 14:00–15:30, 101-xona,
+   *Qaysi sanadan* — 2 hafta oldingi sana (oʻtgan mashgʻulotlar ham yaratiladi); yana **bugungi hafta kuni**
+   (masalan Shanba 10:00–11:30) — davomatni bugun sinash uchun. Saqlangach *Yaqin mashgʻulotlar* (14 kun) va
+   *Oxirgi mashgʻulotlar* roʻyxatlari toʻladi.
 3. **Toʻqnashuv:** **Web-1** ga Dushanba 14:30–16:00, 101-xona qoʻshing → saqlanmaydi: “«101-xona» shu vaqtda band —
    «Python-1» guruhining mashgʻuloti (Dushanba, 14:00–15:30)”. Boshqa xona tanlasangiz — saqlanadi.
    Agar Web-1 ga `demo.ustoz1` ni ham qoʻshsangiz, xonasiz ham saqlanmaydi: “oʻqituvchi shu vaqtda «Python-1»
