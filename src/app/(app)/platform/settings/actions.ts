@@ -22,6 +22,7 @@ const FIELDS = [
   "loginMaxFailures",
   "loginLockMinutes",
   "loginIpMaxFailures",
+  "attendanceEditDays",
 ] as const;
 
 export async function updateSettingsAction(_prev: SettingsFormState, formData: FormData): Promise<SettingsFormState> {
@@ -42,6 +43,7 @@ export async function updateSettingsAction(_prev: SettingsFormState, formData: F
       login_max_failures: d.loginMaxFailures,
       login_lock_minutes: d.loginLockMinutes,
       login_ip_max_failures: d.loginIpMaxFailures,
+      attendance_edit_days: d.attendanceEditDays,
     })
     .eq("id", true)
     .select("id");

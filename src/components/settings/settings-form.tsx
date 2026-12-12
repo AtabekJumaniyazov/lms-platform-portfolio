@@ -21,6 +21,7 @@ export type SettingsValues = {
   loginMaxFailures: string;
   loginLockMinutes: string;
   loginIpMaxFailures: string;
+  attendanceEditDays: string;
 };
 
 type Field = keyof SettingsValues;
@@ -145,6 +146,22 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
               {number("loginIpMaxFailures", 10, 1000)}
             </FormField>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{s.attendance}</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-5">
+          <FormField
+            id="settings-attendanceEditDays"
+            label={s.attendanceEditDays}
+            error={fe.attendanceEditDays}
+            hint={s.attendanceEditDaysHint}
+          >
+            {number("attendanceEditDays", 0, 30)}
+          </FormField>
         </CardContent>
       </Card>
 

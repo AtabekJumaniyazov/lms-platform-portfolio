@@ -1,6 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangleIcon, BarChart3Icon, BookOpenIcon, ClipboardListIcon, UsersRoundIcon } from "lucide-react";
+import {
+  AlertTriangleIcon,
+  BarChart3Icon,
+  BookOpenIcon,
+  CalendarCheckIcon,
+  CalendarDaysIcon,
+  CalendarXIcon,
+  ClipboardListIcon,
+  PercentIcon,
+  UserCheckIcon,
+  UsersRoundIcon,
+} from "lucide-react";
 import { DeadlineLabel, LateBadge, SubmissionStatusBadge } from "@/components/assignments/assignment-badges";
 import { BackLink, Notice } from "@/components/courses/lesson-reader";
 import { ExportButton } from "@/components/export-button";
@@ -24,17 +35,24 @@ import {
   getStudentReport,
   type GroupReport,
 } from "@/lib/data/reports";
+import { getAttendanceJournal } from "@/lib/data/schedule";
+import { ATTENDANCE_STATUSES, addCounts, attendanceRate, emptyCounts, markedTotal } from "@/lib/schedule/attendance";
 import { requestTime } from "@/lib/request";
+import { monthOf, monthParamOr, monthRange, tashkentToday } from "@/lib/schedule/dates";
+import { formatMonth } from "@/lib/schedule/format";
+import { journalRows, journalSummary } from "@/lib/schedule/journal";
 import { cn, format } from "@/lib/utils";
 import { m } from "@/i18n";
+import { AttendanceJournalTable } from "@/components/schedule/journal-table";
+import { MonthNav } from "@/components/schedule/week";
 import { ActivityCard, ActivitySection } from "./activity";
 import { Meter } from "./meter";
 
 // Hisobot sahifalari: admin (/admin/reports) va oʻqituvchi (/teacher/reports) uchun umumiy.
 // Kim nimani koʻrishini RLS hal qiladi: admin — oʻz markazi, oʻqituvchi — oʻz guruhlari.
 
-type ReportTab = "groups" | "courses" | "activity";
-const TABS: ReportTab[] = ["groups", "courses", "activity"];
+type ReportTab = "groups" | "courses" | "activity" | "attendance";
+const TABS: ReportTab[] = ["groups", "courses", "attendance", "activity"];
 
 const pct = (value: number | null) => (value === null ? m.common.none : `${value}%`);
 
@@ -43,6 +61,7 @@ function ReportTabs({ basePath, active, carry }: { basePath: string; active: Rep
     groups: basePath,
     courses: `${basePath}/courses`,
     activity: `${basePath}/activity`,
+    attendance: `${basePath}/attendance`,
   };
   return (
     <nav aria-label={m.reports.tabsLabel} className="flex gap-1 overflow-x-auto border-b">
@@ -225,6 +244,7 @@ function GroupReportTable({
           <TableHead className="min-w-40">{g.lessons}</TableHead>
           <TableHead>{g.work}</TableHead>
           <TableHead className="text-right">{g.score}</TableHead>
+          <TableHead className="text-right">{g.attendance}</TableHead>
           <TableHead className="text-right">{g.lastActivity}</TableHead>
         </TableRow>
       </TableHeader>
@@ -270,6 +290,21 @@ function GroupReportTable({
                   <span className="font-semibold">{s.scorePercent}%</span>
                   <span className="block text-xs text-muted-foreground">
                     {formatScore(s.earned)} / {formatScore(s.possible)}
+                  </span>
+                </>
+              ) : (
+                <span className="text-muted-foreground">{m.common.none}</span>
+              )}
+            </TableCell>
+            <TableCell className="text-right whitespace-nowrap tabular-nums">
+              {s.attendanceRate !== null ? (
+                <>
+                  <span className="font-semibold">{s.attendanceRate}%</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {format(g.attendanceHint, {
+                      attended: s.attendance.present + s.attendance.late,
+                      total: s.attendance.present + s.attendance.late + s.attendance.absent,
+                    })}
                   </span>
                 </>
               ) : (
@@ -544,6 +579,118 @@ export async function ActivityReportPage({
 }
 
 // ---------------------------------------------------------------------
+// Davomat jurnali (guruh × oy)
+// ---------------------------------------------------------------------
+export async function AttendanceReportPage({
+  user,
+  basePath,
+  params,
+}: {
+  user: SessionUser;
+  basePath: string;
+  params: SearchParams;
+}) {
+  const r = m.reports;
+  const ra = r.attendance;
+  const filters = parseReportFilters(params);
+  const groups = await getGroupOptions();
+  if (groups.length === 0) {
+    return (
+      <div className="space-y-6">
+        <ReportsHeader basePath={basePath} active="attendance" carry={{}} />
+        <Card>
+          <EmptyState icon={UsersRoundIcon} text={user.role === "teacher" ? r.group.emptyTeacher : r.group.empty} />
+        </Card>
+      </div>
+    );
+  }
+
+  const group = groups.find((x) => x.id === filters.group) ?? groups[0];
+  const today = tashkentToday(await requestTime());
+  const currentMonth = monthOf(today);
+  const month = monthParamOr(params.month, today);
+  const { from, to } = monthRange(month);
+  const journal = await getAttendanceJournal(group.id, from, to);
+  if (!journal) notFound();
+  const rows = journalRows(journal);
+  const summary = journalSummary(journal, rows, today);
+  const monthQuery = month === currentMonth ? "" : month;
+  const rolePath = user.role === "admin" ? "/admin" : "/teacher";
+
+  return (
+    <div className="space-y-6">
+      <ReportsHeader
+        basePath={basePath}
+        active="attendance"
+        carry={{ group: group.id }}
+        exportHref={`/exports/reports/attendance${buildQuery({ group: group.id, month })}`}
+      />
+
+      <Card className="gap-3 py-4">
+        <CardContent className="flex flex-col gap-3 px-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+          <ListToolbar
+            keep={{ month: monthQuery }}
+            selects={[
+              {
+                name: "group",
+                label: r.filters.group,
+                value: group.id,
+                options: groups.map((x) => ({ value: x.id, label: x.name })),
+              },
+            ]}
+          />
+          <MonthNav
+            pathname={`${basePath}/attendance`}
+            month={month}
+            currentMonth={currentMonth}
+            query={{ group: group.id }}
+            labels={{ prev: ra.prevMonth, next: ra.nextMonth, nav: r.filters.month }}
+          />
+        </CardContent>
+      </Card>
+
+      <StatGrid>
+        <StatCard label={ra.avgRate} value={pct(summary.rate)} icon={PercentIcon} hint={ra.avgRateHint} />
+        <StatCard
+          label={ra.held}
+          value={summary.held}
+          icon={CalendarCheckIcon}
+          hint={format(ra.heldHint, { cancelled: summary.cancelled })}
+        />
+        <StatCard label={ra.unmarked} value={summary.unmarked} icon={AlertTriangleIcon} hint={ra.unmarkedHint} />
+        <StatCard label={ra.absences} value={summary.counts.absent} icon={CalendarXIcon} hint={ra.absencesHint} />
+      </StatGrid>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            {journal.group.name} · {formatMonth(month)}
+          </CardTitle>
+          <CardDescription>
+            {format(ra.sessions, { count: journal.sessions.length })} · {m.attendance.legend}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="px-2 sm:px-3">
+          {journal.sessions.length === 0 ? (
+            <EmptyState icon={CalendarDaysIcon} text={ra.empty} />
+          ) : journal.students.length === 0 ? (
+            <EmptyState icon={UsersRoundIcon} text={r.group.noStudents} />
+          ) : (
+            <AttendanceJournalTable
+              journal={journal}
+              rows={rows}
+              today={today}
+              sessionHrefBase={`${rolePath}/sessions`}
+              studentHrefBase={`${basePath}/students`}
+            />
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------
 // Oʻquvchi kartasi
 // ---------------------------------------------------------------------
 export async function StudentReportPage({
@@ -574,6 +721,8 @@ export async function StudentReportPage({
     (a) => a.status === "not_submitted" && a.dueAt !== null && Date.parse(a.dueAt) < now,
   ).length;
   const courseTitles = new Map(report.courses.map((c) => [c.id, c.title]));
+  const attendanceTotals = report.attendance.reduce((total, a) => addCounts(total, a.counts), emptyCounts());
+  const attendedTotal = attendanceTotals.present + attendanceTotals.late;
   const { student } = report;
 
   return (
@@ -596,7 +745,7 @@ export async function StudentReportPage({
         </div>
       </div>
 
-      <StatGrid>
+      <StatGrid className="xl:grid-cols-5">
         <StatCard
           label={s.progress}
           value={pct(lessonsTotal > 0 ? percent(lessonsCompleted, lessonsTotal) : null)}
@@ -616,6 +765,12 @@ export async function StudentReportPage({
           hint={format(s.submittedHint, { total: report.assignments.length })}
         />
         <StatCard label={s.missing} value={missing} icon={AlertTriangleIcon} hint={s.missingHint} />
+        <StatCard
+          label={s.attendanceStat}
+          value={pct(attendanceRate(attendanceTotals))}
+          icon={UserCheckIcon}
+          hint={format(s.attendanceStatHint, { attended: attendedTotal, total: attendedTotal + attendanceTotals.absent })}
+        />
       </StatGrid>
 
       <Card>
@@ -655,6 +810,50 @@ export async function StudentReportPage({
                       ) : (
                         <span className="text-muted-foreground">{m.common.none}</span>
                       )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{s.attendanceTitle}</CardTitle>
+          <CardDescription>{m.reports.attendance.avgRateHint}</CardDescription>
+        </CardHeader>
+        <CardContent className="px-2 sm:px-3">
+          {report.attendance.every((a) => markedTotal(a.counts) === 0) ? (
+            <EmptyState icon={CalendarDaysIcon} text={s.attendanceEmpty} />
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>{s.attendanceGroup}</TableHead>
+                  {ATTENDANCE_STATUSES.map((status) => (
+                    <TableHead key={status} className="text-right">
+                      {m.attendance.statuses[status]}
+                    </TableHead>
+                  ))}
+                  <TableHead className="min-w-36 text-right">{s.attendanceRate}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {report.attendance.map((a) => (
+                  <TableRow key={a.groupId}>
+                    <TableCell className="max-w-[18rem] truncate font-medium">{a.groupName}</TableCell>
+                    {ATTENDANCE_STATUSES.map((status) => (
+                      <TableCell key={status} className="text-right tabular-nums">
+                        {a.counts[status]}
+                      </TableCell>
+                    ))}
+                    <TableCell>
+                      <div className="flex items-center justify-end gap-2">
+                        <Meter value={a.rate} className="w-20" />
+                        <span className="w-10 text-right font-semibold tabular-nums">{pct(a.rate)}</span>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}

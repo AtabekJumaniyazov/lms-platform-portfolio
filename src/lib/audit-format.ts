@@ -1,10 +1,18 @@
 // Audit jurnali yozuvlarini oʻqiladigan matnga aylantirish (sahifa va Excel uchun umumiy).
 import { isRole } from "@/lib/auth/roles";
+import { isAttendanceStatus } from "@/lib/schedule/attendance";
+import { formatDay, weekdayName } from "@/lib/schedule/format";
 import { format } from "@/lib/utils";
 import { m } from "@/i18n";
 import type { Json } from "@/types/database";
 
-export type AuditChange = { field: string; from: string | null; to: string | null };
+export type AuditChange = {
+  field: string;
+  from: string | null;
+  to: string | null;
+  /** Oʻzgarish emas, bitta qiymat (masalan bekor qilish sababi): "Sabab: …". */
+  only?: boolean;
+};
 
 // Texnik maydonlar (ID, vaqt belgilari) koʻrsatilmaydi — ular foydalanuvchiga maʼno bermaydi
 const HIDDEN_FIELDS = new Set([
@@ -26,7 +34,24 @@ const HIDDEN_FIELDS = new Set([
   "user_id",
   "teacher_id",
   "cover_path",
+  "room_id",
+  "slot_id",
+  "session_id",
+  "marked_by",
+  "occurrence_date",
 ]);
+
+/** Kalendar sanasi maydonlari ("YYYY-MM-DD"). */
+const DATE_FIELDS = new Set(["valid_from", "valid_until", "session_date"]);
+
+/** Yaratish, oʻchirish va bekor qilish yozuvlarida koʻrsatiladigan qiymatlar. */
+const FACT_FIELDS: Record<string, string[]> = {
+  "schedule_slots.insert": ["weekday", "starts_at", "ends_at", "room", "valid_from", "valid_until"],
+  "schedule_slots.delete": ["weekday", "starts_at", "ends_at", "room"],
+  "class_sessions.insert": ["session_date", "starts_at", "ends_at", "room"],
+  "class_sessions.cancel": ["reason"],
+  "class_sessions.cancel_day": ["reason"],
+};
 
 const MAX_VALUE_LENGTH = 80;
 
@@ -53,6 +78,11 @@ function enumLabel(field: string, value: string): string {
 
 export function auditValue(field: string, value: Json | undefined): string | null {
   if (value === null || value === undefined || value === "") return null;
+  if (field === "weekday" && (typeof value === "number" || typeof value === "string")) {
+    const day = Number(value);
+    if (Number.isInteger(day) && day >= 1 && day <= 7) return weekdayName(day);
+  }
+  if (DATE_FIELDS.has(field) && typeof value === "string") return formatDay(value);
   if (typeof value === "boolean") return value ? m.audit.values.yes : m.audit.values.no;
   if (typeof value === "number") return String(value);
   if (Array.isArray(value)) return truncate(value.map((item) => String(item)).join(", "));
@@ -75,6 +105,22 @@ export function auditChanges(action: string, details: Json): AuditChange[] {
   if (action === "auth.username_changed") {
     return [{ field: auditFieldLabel("username"), from: auditValue("username", details.from), to: auditValue("username", details.to) }];
   }
+  if (action === "attendance.late_edit") {
+    // O'tgan kun davomati: kimning belgisi qanday o'zgardi
+    const items = Array.isArray(details.changes) ? details.changes : [];
+    return items.filter(isRecord).map((item) => ({
+      field: typeof item.student === "string" ? item.student : m.common.none,
+      from: attendanceLabel(item.old),
+      to: attendanceLabel(item.new),
+    }));
+  }
+  const facts = FACT_FIELDS[action];
+  if (facts) {
+    return facts.flatMap((field) => {
+      const value = auditValue(field, details[field]);
+      return value === null ? [] : [{ field: auditFieldLabel(field), from: null, to: value, only: true }];
+    });
+  }
   if (!action.endsWith(".update")) return [];
   const changes: AuditChange[] = [];
   for (const [field, change] of Object.entries(details)) {
@@ -84,7 +130,12 @@ export function auditChanges(action: string, details: Json): AuditChange[] {
   return changes;
 }
 
+function attendanceLabel(value: Json | undefined): string | null {
+  return typeof value === "string" && isAttendanceStatus(value) ? m.attendance.statuses[value] : null;
+}
+
 export function formatAuditChange(change: AuditChange): string {
+  if (change.only) return `${change.field}: ${change.to ?? m.common.none}`;
   return `${change.field}: ${change.from ?? m.common.none} → ${change.to ?? m.common.none}`;
 }
 

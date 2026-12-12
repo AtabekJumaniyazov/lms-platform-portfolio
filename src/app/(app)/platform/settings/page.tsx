@@ -34,6 +34,7 @@ export default async function PlatformSettingsRoute() {
           loginMaxFailures: String(settings.loginMaxFailures),
           loginLockMinutes: String(settings.loginLockMinutes),
           loginIpMaxFailures: String(settings.loginIpMaxFailures),
+          attendanceEditDays: String(settings.attendanceEditDays),
         }}
       />
     </div>

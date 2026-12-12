@@ -7,17 +7,18 @@ import { cn } from "@/lib/utils";
 import { m } from "@/i18n";
 import { navForRole } from "./nav-config";
 
-function isActive(pathname: string, href: string): boolean {
+function isActive(pathname: string, href: string, also: string[] = []): boolean {
   // Boʻlim bosh sahifasi (/admin) faqat aynan oʻzida faol boʻladi
   const isSectionRoot = href.split("/").length === 2;
-  return isSectionRoot ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  if (isSectionRoot) return pathname === href;
+  return [href, ...also].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
 export function NavLinks({ role, onNavigate }: { role: Role; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <nav aria-label={m.common.menu} className="grid gap-0.5">
-      {navForRole(role).map(({ href, label, icon: Icon, soon }) =>
+      {navForRole(role).map(({ href, label, icon: Icon, soon, also }) =>
         soon ? (
           <span
             key={href}
@@ -35,7 +36,7 @@ export function NavLinks({ role, onNavigate }: { role: Role; onNavigate?: () => 
             key={href}
             href={href}
             onClick={onNavigate}
-            aria-current={isActive(pathname, href) ? "page" : undefined}
+            aria-current={isActive(pathname, href, also) ? "page" : undefined}
             className={cn(
               "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground transition-colors",
               "hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",

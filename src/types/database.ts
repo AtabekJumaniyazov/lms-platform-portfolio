@@ -20,6 +20,7 @@ export type Database = {
       app_settings: {
         Row: {
           allowed_extensions: string[]
+          attendance_edit_days: number
           id: boolean
           login_ip_max_failures: number
           login_lock_minutes: number
@@ -31,8 +32,10 @@ export type Database = {
           updated_by: string | null
           video_complete_ratio: number
         }
+        ComputedFields: never
         Insert: {
           allowed_extensions?: string[]
+          attendance_edit_days?: number
           id?: boolean
           login_ip_max_failures?: number
           login_lock_minutes?: number
@@ -46,6 +49,7 @@ export type Database = {
         }
         Update: {
           allowed_extensions?: string[]
+          attendance_edit_days?: number
           id?: boolean
           login_ip_max_failures?: number
           login_lock_minutes?: number
@@ -89,6 +93,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           allow_files?: boolean
           allow_late_submissions?: boolean
@@ -148,6 +153,62 @@ export type Database = {
           },
         ]
       }
+      attendance: {
+        Row: {
+          group_id: string
+          marked_at: string
+          marked_by: string | null
+          note: string | null
+          organization_id: string
+          session_id: string
+          status: Database["public"]["Enums"]["attendance_status"]
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          group_id: string
+          marked_at?: string
+          marked_by?: string | null
+          note?: string | null
+          organization_id: string
+          session_id: string
+          status: Database["public"]["Enums"]["attendance_status"]
+          student_id: string
+        }
+        Update: {
+          group_id?: string
+          marked_at?: string
+          marked_by?: string | null
+          note?: string | null
+          organization_id?: string
+          session_id?: string
+          status?: Database["public"]["Enums"]["attendance_status"]
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_marked_by_fkey"
+            columns: ["marked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "class_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendance_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -155,7 +216,7 @@ export type Database = {
           actor_role: Database["public"]["Enums"]["user_role"] | null
           actor_username: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           entity_id: string | null
           entity_type: string | null
           id: number
@@ -163,13 +224,14 @@ export type Database = {
           organization_id: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           actor_role?: Database["public"]["Enums"]["user_role"] | null
           actor_username?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity_id?: string | null
           entity_type?: string | null
           id?: never
@@ -183,7 +245,7 @@ export type Database = {
           actor_role?: Database["public"]["Enums"]["user_role"] | null
           actor_username?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity_id?: string | null
           entity_type?: string | null
           id?: never
@@ -201,6 +263,96 @@ export type Database = {
           },
         ]
       }
+      class_sessions: {
+        Row: {
+          cancel_reason: string | null
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          group_id: string
+          id: string
+          is_extra: boolean
+          is_modified: boolean
+          occurrence_date: string | null
+          organization_id: string
+          room_id: string | null
+          session_date: string
+          slot_id: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["session_status"]
+          topic: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_reason?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          group_id: string
+          id?: string
+          is_extra?: boolean
+          is_modified?: boolean
+          occurrence_date?: string | null
+          organization_id: string
+          room_id?: string | null
+          session_date: string
+          slot_id?: string | null
+          starts_at: string
+          status?: Database["public"]["Enums"]["session_status"]
+          topic?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cancel_reason?: string | null
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          group_id?: string
+          id?: string
+          is_extra?: boolean
+          is_modified?: boolean
+          occurrence_date?: string | null
+          organization_id?: string
+          room_id?: string | null
+          session_date?: string
+          slot_id?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["session_status"]
+          topic?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_sessions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_sessions_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_sessions_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_sessions_slot_id_fkey"
+            columns: ["slot_id"]
+            isOneToOne: false
+            referencedRelation: "schedule_slots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_groups: {
         Row: {
           added_at: string
@@ -209,6 +361,7 @@ export type Database = {
           group_id: string
           organization_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           added_by?: string | null
@@ -255,6 +408,7 @@ export type Database = {
           organization_id: string
           teacher_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           added_by?: string | null
@@ -306,6 +460,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cover_path?: string | null
           created_at?: string
@@ -362,6 +517,7 @@ export type Database = {
           submission_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id: string
           course_id: string
@@ -416,6 +572,7 @@ export type Database = {
           organization_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           added_by?: string | null
@@ -466,6 +623,7 @@ export type Database = {
           organization_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -519,6 +677,7 @@ export type Database = {
           updated_at: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -582,6 +741,7 @@ export type Database = {
           video_duration_seconds: number | null
           video_position_seconds: number
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           course_id: string
@@ -638,6 +798,7 @@ export type Database = {
           video_provider: Database["public"]["Enums"]["video_provider"]
           youtube_video_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           course_id: string
@@ -698,6 +859,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -738,6 +900,7 @@ export type Database = {
           status: Database["public"]["Enums"]["org_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -781,6 +944,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -826,6 +990,120 @@ export type Database = {
           },
         ]
       }
+      rooms: {
+        Row: {
+          capacity: number | null
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          organization_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          capacity?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rooms_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rooms_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      schedule_slots: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          group_id: string
+          id: string
+          organization_id: string
+          room_id: string | null
+          starts_at: string
+          updated_at: string
+          valid_from: string
+          valid_until: string | null
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          group_id: string
+          id?: string
+          organization_id: string
+          room_id?: string | null
+          starts_at: string
+          updated_at?: string
+          valid_from: string
+          valid_until?: string | null
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          group_id?: string
+          id?: string
+          organization_id?: string
+          room_id?: string | null
+          starts_at?: string
+          updated_at?: string
+          valid_from?: string
+          valid_until?: string | null
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schedule_slots_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "schedule_slots_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "schedule_slots_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       submission_files: {
         Row: {
           assignment_id: string
@@ -840,6 +1118,7 @@ export type Database = {
           student_id: string
           submission_id: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id: string
           course_id: string
@@ -890,6 +1169,7 @@ export type Database = {
           text_content: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id: string
           attempt_no?: number
@@ -945,6 +1225,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -992,6 +1273,16 @@ export type Database = {
         }
         Returns: Json
       }
+      add_class_session: {
+        Args: {
+          p_date: string
+          p_ends_at: string
+          p_group_id: string
+          p_room_id?: string
+          p_starts_at: string
+        }
+        Returns: string
+      }
       add_outline_item: {
         Args: {
           p_description?: string
@@ -1023,21 +1314,22 @@ export type Database = {
         }
         Returns: undefined
       }
+      assert_can_manage_user: {
+        Args: { p_user_id: string }
+        Returns: Database["public"]["Enums"]["user_role"]
+      }
       assignment_stats: {
         Args: { p_course_id: string }
         Returns: {
           assignment_id: string
-          average_score: number | null
+          average_score: number
           graded: number
           needs_revision: number
           pending: number
           students: number
         }[]
       }
-      assert_can_manage_user: {
-        Args: { p_user_id: string }
-        Returns: Database["public"]["Enums"]["user_role"]
-      }
+      attendance_overview: { Args: { p_days?: number }; Returns: Json }
       audit_log_search: {
         Args: {
           p_category?: string
@@ -1050,6 +1342,11 @@ export type Database = {
         }
         Returns: Json
       }
+      cancel_class_session: {
+        Args: { p_reason?: string; p_session_id: string }
+        Returns: undefined
+      }
+      cancel_day: { Args: { p_date: string; p_reason?: string }; Returns: Json }
       complete_lesson: { Args: { p_lesson_id: string }; Returns: undefined }
       course_content_counts: {
         Args: Record<PropertyKey, never>
@@ -1077,6 +1374,15 @@ export type Database = {
         Returns: string
       }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
+      delete_class_session: {
+        Args: { p_session_id: string }
+        Returns: undefined
+      }
+      delete_schedule_slot: { Args: { p_slot_id: string }; Returns: undefined }
+      ensure_sessions: {
+        Args: { p_from: string; p_group_id?: string; p_to: string }
+        Returns: undefined
+      }
       grade_submission: {
         Args: {
           p_decision: Database["public"]["Enums"]["grade_decision"]
@@ -1085,6 +1391,10 @@ export type Database = {
           p_submission_id: string
         }
         Returns: string
+      }
+      group_attendance: {
+        Args: { p_from: string; p_group_id: string; p_to: string }
+        Returns: Json
       }
       group_report: {
         Args: { p_course_id?: string; p_group_id: string }
@@ -1116,19 +1426,19 @@ export type Database = {
         Returns: {
           allow_late_submissions: boolean
           assignment_id: string
-          attempt_no: number | null
+          attempt_no: number
           course_id: string
           course_title: string
-          due_at: string | null
-          graded_at: string | null
-          is_late: boolean | null
+          due_at: string
+          graded_at: string
+          is_late: boolean
           lesson_id: string
           lesson_title: string
           max_score: number
-          score: number | null
-          status: Database["public"]["Enums"]["submission_status"] | null
-          submission_id: string | null
-          submitted_at: string | null
+          score: number
+          status: Database["public"]["Enums"]["submission_status"]
+          submission_id: string
+          submitted_at: string
           title: string
         }[]
       }
@@ -1137,8 +1447,8 @@ export type Database = {
         Returns: {
           completed_lessons: number
           course_id: string
-          last_viewed_at: string | null
-          next_lesson_id: string | null
+          last_viewed_at: string
+          next_lesson_id: string
           total_lessons: number
         }[]
       }
@@ -1166,6 +1476,38 @@ export type Database = {
         Args: { p_ids: string[]; p_kind: string; p_parent_id: string }
         Returns: undefined
       }
+      restore_class_session: {
+        Args: { p_session_id: string }
+        Returns: undefined
+      }
+      save_attendance: {
+        Args: { p_marks: Json; p_session_id: string; p_topic?: string }
+        Returns: Json
+      }
+      save_schedule_slot: {
+        Args: {
+          p_ends_at: string
+          p_group_id: string
+          p_room_id?: string
+          p_slot_id: string
+          p_starts_at: string
+          p_valid_from?: string
+          p_valid_until?: string
+          p_weekday: number
+        }
+        Returns: string
+      }
+      schedule_sessions: {
+        Args: {
+          p_from: string
+          p_group_id?: string
+          p_room_id?: string
+          p_teacher_id?: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      session_detail: { Args: { p_session_id: string }; Returns: Json }
       set_course_groups: {
         Args: { p_course_id: string; p_group_ids: string[] }
         Returns: undefined
@@ -1173,6 +1515,10 @@ export type Database = {
       set_course_teachers: {
         Args: { p_course_id: string; p_teacher_ids: string[] }
         Returns: undefined
+      }
+      student_attendance: {
+        Args: { p_from: string; p_student_id: string; p_to: string }
+        Returns: Json
       }
       student_report: { Args: { p_student_id: string }; Returns: Json }
       submission_inbox: {
@@ -1190,12 +1536,12 @@ export type Database = {
           attempt_no: number
           course_id: string
           course_title: string
-          due_at: string | null
-          graded_at: string | null
+          due_at: string
+          graded_at: string
           is_late: boolean
           lesson_title: string
           max_score: number
-          score: number | null
+          score: number
           status: Database["public"]["Enums"]["submission_status"]
           student_id: string
           student_name: string
@@ -1213,13 +1559,25 @@ export type Database = {
         }
         Returns: Json
       }
+      update_class_session: {
+        Args: {
+          p_date: string
+          p_ends_at: string
+          p_room_id?: string
+          p_session_id: string
+          p_starts_at: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
+      attendance_status: "present" | "late" | "absent" | "excused"
       course_status: "draft" | "published"
       grade_decision: "graded" | "needs_revision"
       group_member_role: "teacher" | "student"
       material_kind: "file" | "link"
       org_status: "active" | "suspended"
+      session_status: "scheduled" | "cancelled"
       submission_status: "submitted" | "graded" | "needs_revision"
       user_role: "super_admin" | "admin" | "teacher" | "student"
       user_status: "active" | "blocked" | "archived"
@@ -1231,21 +1589,133 @@ export type Database = {
   }
 }
 
-type PublicSchema = Database["public"]
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-export type Tables<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Row"]
-export type TablesInsert<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Insert"]
-export type TablesUpdate<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Update"]
-export type Enums<T extends keyof PublicSchema["Enums"]> = PublicSchema["Enums"][T]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
 
 export const Constants = {
   public: {
     Enums: {
+      attendance_status: ["present", "late", "absent", "excused"],
       course_status: ["draft", "published"],
       grade_decision: ["graded", "needs_revision"],
       group_member_role: ["teacher", "student"],
       material_kind: ["file", "link"],
       org_status: ["active", "suspended"],
+      session_status: ["scheduled", "cancelled"],
       submission_status: ["submitted", "graded", "needs_revision"],
       user_role: ["super_admin", "admin", "teacher", "student"],
       user_status: ["active", "blocked", "archived"],

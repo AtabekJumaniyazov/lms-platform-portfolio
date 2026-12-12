@@ -1,23 +1,16 @@
 import "server-only";
 import type { StudentStatus, SubmissionStatus } from "@/lib/assignments/status";
 import { percent } from "@/lib/assignments/status";
+import { attendanceRate, type AttendanceCounts } from "@/lib/schedule/attendance";
 import { createClient } from "@/lib/supabase/server";
+import { list, num, obj, optNum, optStr, str } from "./json";
 import type { ActivityPeriod } from "./report-periods";
-import type { Enums, Json } from "@/types/database";
+import type { Enums } from "@/types/database";
 
 // Hisobotlar: barcha soʻrovlar foydalanuvchi sessiyasi bilan — kim nimani koʻrishini RLS
 // hal qiladi (admin — oʻz markazi, oʻqituvchi — oʻz guruhlari, super admin — hammasi).
 
-type Raw = Record<string, Json | undefined>;
 const DAY_MS = 86_400_000;
-
-const num = (value: Json | undefined): number => (typeof value === "number" ? value : Number(value ?? 0) || 0);
-const str = (value: Json | undefined): string => (typeof value === "string" ? value : "");
-const optStr = (value: Json | undefined): string | null => (typeof value === "string" ? value : null);
-const optNum = (value: Json | undefined): number | null =>
-  value === null || value === undefined ? null : Number.isFinite(Number(value)) ? Number(value) : null;
-const list = (value: Json | undefined): Raw[] => (Array.isArray(value) ? (value as Raw[]) : []);
-const obj = (value: Json | undefined): Raw => (value && typeof value === "object" && !Array.isArray(value) ? (value as Raw) : {});
 
 function latest(...dates: (string | null)[]): string | null {
   return dates.filter((d): d is string => d !== null).sort().at(-1) ?? null;
@@ -56,6 +49,10 @@ export type GroupReportStudent = {
   lastActivityAt: string | null;
   /** Eʼtibor kerak: 2+ topshiriq muddati oʻtib topshirilmagan yoki 7 kundan beri faollik yoʻq. */
   atRisk: boolean;
+  /** Shu guruhdagi davomat belgilari (bekor qilingan mashgʻulotlarsiz). */
+  attendance: AttendanceCounts;
+  /** Davomat, % (belgi boʻlmasa — null). */
+  attendanceRate: number | null;
 };
 
 export type GroupReport = {
@@ -104,6 +101,12 @@ export async function getGroupReport(groupId: string, courseId: string | null, n
     const possible = num(s.possible);
     const missing = num(s.missing);
     const lastActivityAt = latest(optStr(s.last_viewed_at), optStr(s.last_submitted_at));
+    const attendance: AttendanceCounts = {
+      present: num(s.att_present),
+      late: num(s.att_late),
+      absent: num(s.att_absent),
+      excused: num(s.att_excused),
+    };
     return {
       id: str(s.id),
       fullName: str(s.full_name),
@@ -122,6 +125,8 @@ export async function getGroupReport(groupId: string, courseId: string | null, n
       scorePercent: possible > 0 ? percent(earned, possible) : null,
       lastActivityAt,
       atRisk: isAtRisk({ status, missing, lessonsTotal, lastActivityAt, now }),
+      attendance,
+      attendanceRate: attendanceRate(attendance),
     };
   });
   const active = students.filter((s) => s.status === "active");
@@ -252,6 +257,13 @@ export type StudentReportAssignment = {
   gradedAt: string | null;
 };
 
+export type StudentReportAttendance = {
+  groupId: string;
+  groupName: string;
+  counts: AttendanceCounts;
+  rate: number | null;
+};
+
 export type StudentReport = {
   student: {
     id: string;
@@ -262,6 +274,8 @@ export type StudentReport = {
     createdAt: string;
   };
   groups: { id: string; name: string }[];
+  /** Guruhlar boʻyicha davomat (bekor qilingan mashgʻulotlarsiz). */
+  attendance: StudentReportAttendance[];
   courses: StudentReportCourse[];
   assignments: StudentReportAssignment[];
 };
@@ -283,6 +297,15 @@ export async function getStudentReport(studentId: string): Promise<StudentReport
       createdAt: str(st.created_at),
     },
     groups: list(raw.groups).map((g) => ({ id: str(g.id), name: str(g.name) })),
+    attendance: list(raw.attendance).map((a) => {
+      const counts: AttendanceCounts = {
+        present: num(a.present),
+        late: num(a.late),
+        absent: num(a.absent),
+        excused: num(a.excused),
+      };
+      return { groupId: str(a.group_id), groupName: str(a.group_name), counts, rate: attendanceRate(counts) };
+    }),
     courses: list(raw.courses).map((c) => {
       const lessonsTotal = num(c.lessons_total);
       const lessonsCompleted = num(c.lessons_completed);

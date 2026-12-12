@@ -2,6 +2,7 @@ import {
   BarChart3Icon,
   BookOpenIcon,
   Building2Icon,
+  CalendarDaysIcon,
   ClipboardCheckIcon,
   LayoutDashboardIcon,
   ScrollTextIcon,
@@ -22,6 +23,8 @@ export type NavItem = {
   icon: LucideIcon;
   /** Keyingi bosqichda qoʻshiladi — menyuda faol emas. */
   soon?: boolean;
+  /** Shu boʻlimga tegishli boshqa yoʻllar (masalan jadval uchun mashgʻulot sahifalari). */
+  also?: string[];
 };
 
 const n = m.nav;
@@ -39,6 +42,7 @@ const nav = (): Record<Role, NavItem[]> => ({
     { href: "/admin", label: n.dashboard, icon: LayoutDashboardIcon },
     { href: "/admin/users", label: n.users, icon: UsersIcon },
     { href: "/admin/groups", label: n.groups, icon: UsersRoundIcon },
+    { href: "/admin/schedule", label: n.schedule, icon: CalendarDaysIcon, also: ["/admin/sessions"] },
     { href: "/admin/courses", label: n.courses, icon: BookOpenIcon },
     { href: "/admin/submissions", label: n.submissions, icon: ClipboardCheckIcon },
     { href: "/admin/gradebook", label: n.gradebook, icon: TableIcon },
@@ -48,6 +52,7 @@ const nav = (): Record<Role, NavItem[]> => ({
   teacher: [
     { href: "/teacher", label: n.dashboard, icon: LayoutDashboardIcon },
     { href: "/teacher/groups", label: n.myGroups, icon: UsersRoundIcon },
+    { href: "/teacher/schedule", label: n.schedule, icon: CalendarDaysIcon, also: ["/teacher/sessions"] },
     { href: "/teacher/courses", label: n.courses, icon: BookOpenIcon },
     { href: "/teacher/submissions", label: n.submissions, icon: ClipboardCheckIcon },
     { href: "/teacher/gradebook", label: n.gradebook, icon: TableIcon },
@@ -55,6 +60,7 @@ const nav = (): Record<Role, NavItem[]> => ({
   ],
   student: [
     { href: "/student", label: n.dashboard, icon: LayoutDashboardIcon },
+    { href: "/student/schedule", label: n.schedule, icon: CalendarDaysIcon },
     { href: "/student/courses", label: n.myCourses, icon: BookOpenIcon },
     { href: "/student/assignments", label: n.myAssignments, icon: ClipboardCheckIcon },
     { href: "/student/grades", label: n.myGrades, icon: BarChart3Icon },

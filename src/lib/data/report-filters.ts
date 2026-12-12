@@ -18,7 +18,16 @@ export function parseReportFilters(params: SearchParams): ReportFilters {
   };
 }
 
-export const AUDIT_CATEGORIES = ["all", "users", "groups", "courses", "grades", "organizations", "settings"] as const;
+export const AUDIT_CATEGORIES = [
+  "all",
+  "users",
+  "groups",
+  "courses",
+  "grades",
+  "schedule",
+  "organizations",
+  "settings",
+] as const;
 export type AuditCategory = (typeof AUDIT_CATEGORIES)[number];
 
 export type AuditFilters = {

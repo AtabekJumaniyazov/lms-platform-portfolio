@@ -1,5 +1,6 @@
 import { m, type Messages } from "@/i18n";
 import { extractLmsCode } from "@/lib/auth/errors";
+import { scheduleConflictMessage } from "@/lib/schedule/format";
 
 export type DbErrorLike = { code?: string; message?: string; details?: string | null } | null | undefined;
 
@@ -41,12 +42,21 @@ const LMS_MESSAGES: Record<string, MutationKey> = {
   score_required: "scoreRequired",
   score_out_of_range: "scoreOutOfRange",
   feedback_too_long: "feedbackTooLong",
+  // Jadval va davomat
+  schedule_conflict: "scheduleConflict",
+  session_has_attendance: "sessionHasAttendance",
+  session_cancelled: "sessionCancelled",
+  session_in_future: "sessionInFuture",
+  attendance_locked: "attendanceLocked",
+  not_a_group_student: "notAGroupStudent",
+  room_in_use: "roomInUse",
 };
 
 /** Tashqi kalit (FK) cheklovlari: qaysi bogʻliq maʼlumot oʻchirishga xalal bermoqda. */
 const FOREIGN_KEY_MESSAGES: Record<string, MutationKey> = {
   profiles_organization_id_fkey: "orgHasUsers",
   submissions_assignment_id_fkey: "hasSubmissions",
+  schedule_slots_room_id_fkey: "roomInUse",
 };
 
 /** Takrorlanmas (unique) cheklovlar nomi -> xabar. */
@@ -55,6 +65,7 @@ const UNIQUE_MESSAGES: Record<string, MutationKey> = {
   groups_org_name_key: "groupNameTaken",
   organizations_code_key: "orgCodeTaken",
   group_members_pkey: "alreadyMember",
+  rooms_org_name_key: "roomNameTaken",
 };
 
 /** Bazaning qaysi cheklovi buzilganini aniqlaydi (masalan "profiles_username_key"). */
@@ -71,6 +82,8 @@ export function violatedConstraint(error: DbErrorLike): string | null {
 export function dbErrorMessage(error: DbErrorLike, fallback: string = mu.unknown): string {
   if (!error) return fallback;
   const lms = extractLmsCode(error.message);
+  // Toʻqnashuvda baza qaysi guruh/xona bilan ekanini DETAIL'da yuboradi
+  if (lms === "schedule_conflict") return scheduleConflictMessage(error.details) ?? mu.scheduleConflict;
   if (lms && lms in LMS_MESSAGES) return mu[LMS_MESSAGES[lms]];
 
   switch (error.code) {

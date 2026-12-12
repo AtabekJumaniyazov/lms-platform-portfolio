@@ -3,12 +3,15 @@ import { PendingReviewsCard } from "@/components/assignments/dashboard-cards";
 import { GroupsCard } from "@/components/groups-card";
 import { PageHeader, StatCard, StatGrid } from "@/components/page";
 import { ActivityCard } from "@/components/reports/activity";
+import { ScheduleLink, SessionListCard } from "@/components/schedule/schedule-cards";
 import { requireRole } from "@/lib/auth/session";
 import { getPendingReviews } from "@/lib/data/assignments";
 import { listCourses } from "@/lib/data/courses";
 import { getVisibleGroups } from "@/lib/data/groups";
 import { getActivity } from "@/lib/data/reports";
+import { getSessions } from "@/lib/data/schedule";
 import { requestTime } from "@/lib/request";
+import { tashkentToday } from "@/lib/schedule/dates";
 import { format } from "@/lib/utils";
 import { m } from "@/i18n";
 import { localizedMetadata } from "@/i18n/metadata";
@@ -18,7 +21,8 @@ export const generateMetadata = localizedMetadata(() => ({ title: m.dashboard.te
 export default async function TeacherDashboardPage() {
   const user = await requireRole("teacher");
   const now = await requestTime();
-  const [groups, courses, pending, activity] = await Promise.all([
+  const today = tashkentToday(now);
+  const [groups, courses, pending, activity, todaySessions] = await Promise.all([
     getVisibleGroups(),
     listCourses(user),
     getPendingReviews(5),
@@ -26,6 +30,11 @@ export default async function TeacherDashboardPage() {
     getActivity({ period: 30, now }).catch((error: unknown) => {
       console.error("dashboard activity:", error);
       return null;
+    }),
+    // Jadval kartasi qoʻshimcha: xato boʻlsa bosh sahifa baribir ochiladi
+    getSessions({ from: today, to: today }).catch((error: unknown) => {
+      console.error("dashboard sessions:", error);
+      return [];
     }),
   ]);
   const studentTotal = new Set(groups.flatMap((g) => g.studentIds)).size;
@@ -51,9 +60,18 @@ export default async function TeacherDashboardPage() {
       </StatGrid>
 
       <div className="grid gap-6 lg:grid-cols-2">
+        <SessionListCard
+          title={d.today.title}
+          sessions={todaySessions}
+          today={today}
+          hrefBase="/teacher/sessions"
+          emptyText={d.today.empty}
+          action={<ScheduleLink href="/teacher/schedule" />}
+        />
         <PendingReviewsCard rows={pending.rows} total={pending.total} basePath="/teacher/submissions" />
-        <GroupsCard rows={groups} emptyText={d.groupsTable.emptyTeacher} hrefBase="/teacher/groups" />
       </div>
+
+      <GroupsCard rows={groups} emptyText={d.groupsTable.emptyTeacher} hrefBase="/teacher/groups" />
 
       {activity ? <ActivityCard activity={activity} href="/teacher/reports/activity" /> : null}
     </div>

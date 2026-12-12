@@ -39,6 +39,7 @@ export const settingsSchema = z.object({
   loginMaxFailures: intRange(3, 20),
   loginLockMinutes: intRange(1, 1440),
   loginIpMaxFailures: intRange(10, 1000),
+  attendanceEditDays: intRange(0, 30),
 });
 
 export type SettingsInput = z.infer<typeof settingsSchema>;

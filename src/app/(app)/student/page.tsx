@@ -3,6 +3,7 @@ import { BookOpenIcon, ChevronRightIcon, ClipboardListIcon, UsersIcon, UsersRoun
 import { UpcomingAssignmentsCard } from "@/components/assignments/dashboard-cards";
 import { ProgressBar } from "@/components/courses/course-badges";
 import { GroupsCard } from "@/components/groups-card";
+import { ScheduleLink, SessionListCard } from "@/components/schedule/schedule-cards";
 import { EmptyState, PageHeader, StatCard, StatGrid } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,6 +13,8 @@ import { requestTime } from "@/lib/request";
 import { getMyAssignments } from "@/lib/data/assignments";
 import { listStudentCourses } from "@/lib/data/courses";
 import { getVisibleGroups } from "@/lib/data/groups";
+import { getSessions } from "@/lib/data/schedule";
+import { addDays, tashkentToday } from "@/lib/schedule/dates";
 import { format } from "@/lib/utils";
 import { m } from "@/i18n";
 import { localizedMetadata } from "@/i18n/metadata";
@@ -20,11 +23,17 @@ export const generateMetadata = localizedMetadata(() => ({ title: m.dashboard.st
 
 export default async function StudentDashboardPage() {
   const user = await requireRole("student");
-  const [groups, courses, assignments, now] = await Promise.all([
+  const now = await requestTime();
+  const today = tashkentToday(now);
+  const [groups, courses, assignments, nextSessions] = await Promise.all([
     getVisibleGroups(),
     listStudentCourses(),
     getMyAssignments(),
-    requestTime(),
+    // Jadval kartasi qoʻshimcha: xato boʻlsa bosh sahifa baribir ochiladi
+    getSessions({ from: today, to: addDays(today, 6) }).catch((error: unknown) => {
+      console.error("dashboard sessions:", error);
+      return [];
+    }),
   ]);
   const teacherCount = new Set(groups.flatMap((g) => g.teachers)).size;
   const todo = assignments
@@ -99,7 +108,19 @@ export default async function StudentDashboardPage() {
         </Card>
         <UpcomingAssignmentsCard items={todo.slice(0, 5)} now={now} />
       </div>
-      <GroupsCard rows={groups} emptyText={d.groupsTable.emptyStudent} showStudents={false} />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <SessionListCard
+          title={d.nextSessions.title}
+          sessions={nextSessions.slice(0, 6)}
+          today={today}
+          hrefBase={null}
+          emptyText={d.nextSessions.empty}
+          showDate
+          audience="student"
+          action={<ScheduleLink href="/student/schedule" label={d.nextSessions.schedule} />}
+        />
+        <GroupsCard rows={groups} emptyText={d.groupsTable.emptyStudent} showStudents={false} />
+      </div>
     </div>
   );
 }

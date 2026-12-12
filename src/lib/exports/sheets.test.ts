@@ -4,8 +4,36 @@ import { buildWorkbook } from "@/lib/xlsx";
 
 vi.mock("server-only", () => ({}));
 
-const { activitySheet, auditSheet, courseReportSheets, gradebookSheet, groupReportSheet, studentReportSheets, usersSheet } =
-  await import("./sheets");
+const {
+  activitySheet,
+  attendanceJournalSheet,
+  auditSheet,
+  courseReportSheets,
+  gradebookSheet,
+  groupReportSheet,
+  studentReportSheets,
+  usersSheet,
+} = await import("./sheets");
+const { journalRows } = await import("@/lib/schedule/journal");
+
+const journal = {
+  group: { id: "g1", name: "Python-1" },
+  sessions: [
+    { id: "x1", date: "2026-12-07", startsAt: "14:00", endsAt: "15:30", status: "scheduled" as const, topic: "Kirish", isExtra: false, cancelReason: null },
+    { id: "x2", date: "2026-12-09", startsAt: "14:00", endsAt: "15:30", status: "cancelled" as const, topic: null, isExtra: false, cancelReason: "Bayram" },
+    { id: "x3", date: "2026-12-11", startsAt: "16:00", endsAt: "17:00", status: "scheduled" as const, topic: null, isExtra: true, cancelReason: null },
+  ],
+  students: [
+    { id: "s1", fullName: "Valiyev Ali", username: "ali", status: "active" as const, member: true },
+    { id: "s2", fullName: "Karimova Laylo", username: "laylo", status: "active" as const, member: false },
+  ],
+  marks: new Map([
+    ["x1:s1", { status: "present" as const, note: null }],
+    ["x2:s1", { status: "absent" as const, note: null }],
+    ["x3:s1", { status: "late" as const, note: "10 daqiqa" }],
+    ["x1:s2", { status: "absent" as const, note: null }],
+  ]),
+};
 
 const student = {
   id: "s1",
@@ -25,6 +53,8 @@ const student = {
   scorePercent: 85,
   lastActivityAt: "2026-12-08T05:00:00Z",
   atRisk: true,
+  attendance: { present: 6, late: 1, absent: 1, excused: 2 },
+  attendanceRate: 88,
 };
 
 describe("Excel varaqlari", () => {
@@ -99,6 +129,9 @@ describe("Excel varaqlari", () => {
       ...studentReportSheets({
         student: { id: "s1", fullName: "Valiyev Ali", username: "ali", status: "active", lastLoginAt: null, createdAt: "2026-12-01T00:00:00Z" },
         groups: [{ id: "g1", name: "Python-1" }],
+        attendance: [
+          { groupId: "g1", groupName: "Python-1", counts: { present: 6, late: 1, absent: 1, excused: 2 }, rate: 88 },
+        ],
         courses: [
           {
             id: "c1",
@@ -161,6 +194,7 @@ describe("Excel varaqlari", () => {
         ],
         { organization: true },
       ),
+      attendanceJournalSheet(journal, journalRows(journal)),
     ];
 
     for (const sheet of sheets) {
@@ -168,7 +202,15 @@ describe("Excel varaqlari", () => {
       for (const row of sheet.rows) expect(row.length, sheet.name).toBe(sheet.columns.length);
     }
     expect(sheets[1].rows[0]).toEqual(["Valiyev Ali", "ali", "Python-1", 8.5, "Tekshirilmoqda", 8.5, 10, 85]);
-    expect(sheets.at(-1)!.rows[0][6]).toBe("Holat: Faol → Bloklangan");
+    expect(sheets.at(-2)!.rows[0][6]).toBe("Holat: Faol → Bloklangan");
+    // Jurnal: bekor qilingan mashgʻulot — "—" va hisobga olinmaydi
+    expect(sheets.at(-1)!.columns.map((c) => c.header).slice(2, 5)).toEqual([
+      "07.12 14:00",
+      "09.12 14:00 (bekor)",
+      "11.12 16:00",
+    ]);
+    expect(sheets.at(-1)!.rows[0]).toEqual(["Valiyev Ali", "ali", "Keldi", "—", "Kechikdi", 1, 1, 0, 0, 100]);
+    expect(sheets.at(-1)!.rows[1]).toEqual(["Karimova Laylo", "laylo", "Kelmadi", "—", "", 0, 0, 1, 0, 0]);
 
     const bytes = buildWorkbook(sheets, { title: "Test" });
     expect(bytes.byteLength).toBeGreaterThan(1000);

@@ -1,11 +1,12 @@
 # LMS — oʻquv markazlari uchun platforma
 
 Bir nechta oʻquv markazi (multi-tenant) uchun oʻquv boshqaruv tizimi: kurslar, darslar,
-topshiriqlar, baholash, hisobotlar va audit. Interfeys — oʻzbek (lotin), rus va ingliz tillarida.
+topshiriqlar, baholash, dars jadvali va davomat, hisobotlar va audit. Interfeys — oʻzbek (lotin), rus va ingliz tillarida.
 
 **Holat:** (a) loyiha, autentifikatsiya va rollar ✅ · (b) foydalanuvchilar, guruhlar va oʻquv markazlari ✅ ·
 (c) kurslar, modul/mavzu/dars, video va materiallar ✅ · (d) topshiriqlar, tekshirish va baholar jurnali ✅ ·
-(e) hisobotlar, faollik grafiklari, Excel eksport, audit jurnali, platforma sozlamalari, rus va ingliz tillari ✅.
+(e) hisobotlar, faollik grafiklari, Excel eksport, audit jurnali, platforma sozlamalari, rus va ingliz tillari ✅ ·
+(6) dars jadvali, xonalar va davomat ✅. Keyingi bosqichlar: oylik toʻlovlar, onlayn testlar, Telegram xabarnomalar.
 
 ## Texnologiyalar
 
@@ -34,10 +35,13 @@ src/
       student/assignments[/id], student/grades  oʻquvchi: topshiriqlar, javob yuborish, baholar
       teacher|admin/submissions[/id]            tekshirish roʻyxati va baholash sahifasi
       teacher|admin/gradebook                   baholar jurnali (kurs × topshiriq)
-      teacher|admin/reports[/courses|/activity|/students/id]  hisobotlar: guruh, kurs, faollik, oʻquvchi kartasi
+      teacher|admin/reports[/courses|/attendance|/activity|/students/id]  hisobotlar: guruh, kurs, davomat jurnali, faollik, oʻquvchi kartasi
+      admin/schedule[/rooms], teacher/schedule  haftalik dars jadvali, xonalar (admin)
+      admin|teacher/sessions/[id]               mashgʻulot: davomat, koʻchirish/bekor qilish (admin)
+      student/schedule                          oʻquvchi: jadvali va oylik davomati
       admin/audit, platform/audit               audit jurnali (admin — oʻz markazi, super admin — hammasi)
       platform/settings                         platforma sozlamalari (faqat super admin)
-    exports/            Excel (.xlsx) yuklab olish: foydalanuvchilar, baholar jurnali, hisobotlar, audit
+    exports/            Excel (.xlsx) yuklab olish: foydalanuvchilar, baholar jurnali, hisobotlar, davomat jurnali, audit
     materials/[id]      dars materialini yuklab olish (RLS -> qisqa muddatli imzolangan havola)
     submissions/files/[id]  oʻquvchi ishidagi faylni yuklab olish (xuddi shunday)
   components/           UI komponentlar (ui/ — asosiy, app-shell/ — menyu, users/, groups/, reports/ — grafiklar)
@@ -49,6 +53,7 @@ src/
     users/              hisob yaratish/tiklash xizmati (Auth Admin API), login taklifi, vaqtinchalik parol
     courses/            kurs amallari (server actions), YouTube havolasi, fayl yoʻllari, Storage tozalash
     assignments/        topshiriq, javob va baholash amallari; muddat/ball hisoblari
+    schedule/           jadval va davomat amallari, sana (Toshkent) yordamchilari, davomat jurnali hisoblari
     data/               roʻyxat va hisobot soʻrovlari (RLS orqali), filtrlar va sahifalash
     exports/            Excel varaqlari va javob (oʻz XLSX yozuvchimiz — lib/xlsx.ts)
     settings/           platforma sozlamalari va nomi
@@ -96,7 +101,13 @@ supabase/
   serverda yasaladi (rol tekshiruvi + RLS). Foydalanuvchilar roʻyxatida parollar yoʻq.
 - **Audit jurnali** faqat baza triggerlari va server tomonidan yoziladi (foydalanuvchi oʻzgartira olmaydi);
   admin — oʻz markazi yozuvlari, super admin — hammasi. Texnik maydonlar (ID, vaqt belgilari) koʻrsatilmaydi.
-- **Platforma sozlamalari** (nom, fayl limitlari, login cheklovi) — faqat super admin (RLS), har oʻzgarish auditda.
+- **Platforma sozlamalari** (nom, fayl limitlari, login cheklovi, davomat muddati) — faqat super admin (RLS),
+  har oʻzgarish auditda.
+- **Jadval va davomat:** xona, haftalik jadval va mashgʻulotlarni faqat markaz admini boshqaradi — faqat RPC
+  funksiyalar orqali, xona/guruh/oʻqituvchi toʻqnashuvi bazada tekshiriladi. Davomatni `save_attendance` qabul qiladi:
+  oʻqituvchi — faqat oʻz guruhida, mashgʻulot kuni va keyingi *N* kun ichida (sozlamalarda, standart 3);
+  admin — cheklovsiz. Kelajakdagi yoki bekor qilingan mashgʻulotga belgi qoʻyilmaydi; oʻtgan kun davomatining
+  har bir oʻzgarishi audit jurnaliga yoziladi. Oʻquvchi faqat oʻz belgilarini koʻradi. Sanalar — Toshkent vaqti.
 
 ## 1. Supabase sozlash
 
@@ -299,3 +310,48 @@ Baza testlari (pgTAP, Supabase CLI bilan lokal stack'da): `supabase test db`.
 
 **Izolyatsiya:** admin boshqa markaz hisoboti va auditini koʻrmaydi, oʻqituvchi — boshqa guruhlarnikini;
 oʻquvchi `/admin/reports` ni ochsa oʻz sahifasiga qaytariladi, `/exports/...` havolalari unga 403 qaytaradi.
+
+## 9. 6-bosqichni sinash (dars jadvali va davomat)
+
+Migratsiyalar (`20261209051621_schedule_core`, `…054918_schedule_rpc`, `…055008_schedule_reports`) loyihaga
+allaqachon qoʻllangan — qoʻshimcha sozlash kerak emas. Pastdagi misollar demo maʼlumotlar bilan.
+
+**Markaz admini** (`demo.admin`):
+1. Menyu → **Jadval** → **Xonalar** yorligʻi → **Xona qoʻshish**: masalan “101-xona” (sigʻim 15) va “102-xona”.
+   Bir xil nomli ikkinchi xona qoʻshib boʻlmaydi.
+2. *Guruhlar* → **Python-1** → pastda **Haftalik jadval** → **Kun qoʻshish**: Dushanba 14:00–15:30, 101-xona;
+   yana Chorshanba 14:00–15:30. Saqlangach *Yaqin mashgʻulotlar* roʻyxatida keyingi 14 kun chiqadi.
+3. **Toʻqnashuv:** **Web-1** ga Dushanba 14:30–16:00, 101-xona qoʻshing → saqlanmaydi: “«101-xona» shu vaqtda band —
+   «Python-1» guruhining mashgʻuloti (Dushanba, 14:00–15:30)”. Boshqa xona tanlasangiz — saqlanadi.
+   Agar Web-1 ga `demo.ustoz1` ni ham qoʻshsangiz, xonasiz ham saqlanmaydi: “oʻqituvchi shu vaqtda «Python-1»
+   guruhida dars beradi”.
+4. **Jadval** sahifasi: hafta koʻrinishi (‹ › va *Bu hafta*), guruh / xona / oʻqituvchi filtrlari. Mashgʻulotni
+   bosing → mashgʻulot sahifasi:
+   - **Koʻchirish** — boshqa sana/vaqt/xona (toʻqnashuv tekshiriladi), jadvalda “Koʻchirilgan” belgisi;
+   - **Bekor qilish** (sabab bilan) va **Tiklash**;
+   - sarlavhadagi **Qoʻshimcha mashgʻulot** — jadvaldan tashqari dars (faqat shunisini **Oʻchirish** mumkin).
+5. **Dam olish kuni** → sana va sabab → shu kundagi markazning barcha mashgʻulotlari bekor qilinadi (davomat
+   belgilanganlari oʻzgarmaydi, natija xabarda).
+6. Bugungi mashgʻulotda **Davomat**: *Hammasi keldi* → kerakli oʻquvchilarni *Kelmadi / Kechikdi / Sababli* ga
+   oʻzgartiring, ixtiyoriy izoh (💬) va mavzu → **Davomatni saqlash**. Admin oʻtgan istalgan mashgʻulotni ham
+   tuzata oladi; ertangi mashgʻulotga belgi qoʻyib boʻlmaydi.
+7. *Hisobotlar* → **Davomat**: guruh × oy jurnali (+ keldi, K kechikdi, Y kelmadi, S sababli; bekor qilingan
+   ustun “–”), oʻquvchi boʻyicha jami va foiz, pastda har mashgʻulotda kelganlar soni; yuqorida oʻrtacha davomat,
+   oʻtgan, belgilanmagan va kelmaganlar. **Excel** — shu jadval.
+8. *Hisobotlar → Guruhlar* jadvalida **Davomat** ustuni; oʻquvchi kartasida guruhlar boʻyicha davomat.
+   Bosh sahifada — *Bugungi mashgʻulotlar* va 30 kunlik davomat foizi.
+9. *Audit jurnali* → toifa **Jadval va davomat**: xona, jadval, koʻchirish, bekor qilish, dam olish kuni va
+   oʻtgan kun davomatining oʻzgarishi (“Ali: Kelmadi → Sababli”).
+
+**Oʻqituvchi** (`demo.ustoz1`):
+10. Bosh sahifa → *Bugungi mashgʻulotlar* → mashgʻulotni oching → davomat qoʻying. **Jadval** — faqat oʻz guruhlari
+    (koʻchirish/bekor qilish tugmalari yoʻq).
+11. 3 kundan eski mashgʻulot davomatini oʻzgartirib boʻlmaydi — “muddati tugagan” xabari (super admin
+    *Sozlamalar → Davomat* da 0–30 kun qilib oʻzgartiradi). Boshqa guruh mashgʻulotini URL orqali ochib boʻlmaydi.
+
+**Oʻquvchi** (`demo.oquvchi1`):
+12. Menyu → **Jadval**: haftalik mashgʻulotlari (bekor qilingani belgilangan) va **Davomatim** — oy boʻyicha foiz,
+    kelgan/kelmagan/sababli soni va har bir mashgʻulotdagi belgi. Bosh sahifada — *Keyingi mashgʻulotlar*.
+
+**Izolyatsiya:** admin boshqa markaz xonasi/jadvalini koʻrmaydi; oʻqituvchi faqat oʻz guruhlariga davomat qoʻyadi;
+oʻquvchi boshqalarning davomatini koʻrmaydi va `/admin/schedule` ni ochsa oʻz sahifasiga qaytariladi.

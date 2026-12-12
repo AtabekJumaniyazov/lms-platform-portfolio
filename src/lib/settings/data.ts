@@ -14,6 +14,8 @@ export type AppSettings = {
   loginMaxFailures: number;
   loginLockMinutes: number;
   loginIpMaxFailures: number;
+  /** Oʻqituvchi davomatni mashgʻulotdan keyin necha kun ichida oʻzgartira oladi. */
+  attendanceEditDays: number;
   updatedAt: string;
   updatedBy: string | null;
 };
@@ -24,7 +26,7 @@ export async function getAppSettings(): Promise<AppSettings | null> {
   const { data, error } = await supabase
     .from("app_settings")
     .select(
-      "platform_name, max_upload_mb, max_video_upload_mb, allowed_extensions, video_complete_ratio, login_max_failures, login_lock_minutes, login_ip_max_failures, updated_at, updater:profiles!app_settings_updated_by_fkey(full_name)",
+      "platform_name, max_upload_mb, max_video_upload_mb, allowed_extensions, video_complete_ratio, login_max_failures, login_lock_minutes, login_ip_max_failures, attendance_edit_days, updated_at, updater:profiles!app_settings_updated_by_fkey(full_name)",
     )
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -38,6 +40,7 @@ export async function getAppSettings(): Promise<AppSettings | null> {
     loginMaxFailures: data.login_max_failures,
     loginLockMinutes: data.login_lock_minutes,
     loginIpMaxFailures: data.login_ip_max_failures,
+    attendanceEditDays: data.attendance_edit_days,
     updatedAt: data.updated_at,
     updatedBy: data.updater?.full_name ?? null,
   };

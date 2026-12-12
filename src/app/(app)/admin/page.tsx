@@ -1,13 +1,25 @@
 import Link from "next/link";
-import { BookOpenIcon, ChevronRightIcon, GraduationCapIcon, UsersIcon, UsersRoundIcon } from "lucide-react";
+import {
+  BookOpenIcon,
+  CalendarDaysIcon,
+  ChevronRightIcon,
+  GraduationCapIcon,
+  PercentIcon,
+  UsersIcon,
+  UsersRoundIcon,
+} from "lucide-react";
 import { GroupsCard } from "@/components/groups-card";
 import { PageHeader, StatCard, StatGrid } from "@/components/page";
 import { ActivityCard } from "@/components/reports/activity";
+import { ScheduleLink, SessionListCard } from "@/components/schedule/schedule-cards";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
 import { getVisibleGroups } from "@/lib/data/groups";
 import { getActivity } from "@/lib/data/reports";
+import { getAttendanceOverview, getSessions } from "@/lib/data/schedule";
 import { requestTime } from "@/lib/request";
+import { attendanceRate } from "@/lib/schedule/attendance";
+import { tashkentToday } from "@/lib/schedule/dates";
 import { createClient } from "@/lib/supabase/server";
 import { format } from "@/lib/utils";
 import { m } from "@/i18n";
@@ -28,7 +40,13 @@ export default async function AdminDashboardPage() {
       .eq("status", "active");
 
   const now = await requestTime();
-  const [teachers, students, courses, groups, activity] = await Promise.all([
+  const today = tashkentToday(now);
+  // Jadval kartalari qoʻshimcha: xato boʻlsa bosh sahifa baribir ochiladi
+  const optional = <T,>(label: string, fallback: T) => (error: unknown) => {
+    console.error(`dashboard ${label}:`, error);
+    return fallback;
+  };
+  const [teachers, students, courses, groups, activity, overview, todaySessions] = await Promise.all([
     countProfiles("teacher"),
     countProfiles("student"),
     supabase.from("courses").select("id", { count: "exact", head: true }).eq("organization_id", orgId),
@@ -38,34 +56,59 @@ export default async function AdminDashboardPage() {
       console.error("dashboard activity:", error);
       return null;
     }),
+    getAttendanceOverview(today).catch(optional("attendance", null)),
+    getSessions({ from: today, to: today }).catch(optional("sessions", [])),
   ]);
   const d = m.dashboard;
+  const rate = overview ? attendanceRate(overview.counts) : null;
 
   return (
     <div className="space-y-8">
       <PageHeader title={format(d.greeting, { name: user.fullName })} description={user.organizationName ?? d.adminTitle} />
 
-      <StatGrid>
+      <StatGrid className="xl:grid-cols-3">
         <StatCard label={d.stats.teachers} value={teachers.count ?? 0} icon={UsersIcon} />
         <StatCard label={d.stats.students} value={students.count ?? 0} icon={GraduationCapIcon} />
         <StatCard label={d.stats.groups} value={groups.length} icon={UsersRoundIcon} />
         <StatCard label={d.stats.courses} value={courses.count ?? 0} icon={BookOpenIcon} />
+        <StatCard
+          label={d.stats.sessionsToday}
+          value={overview?.today ?? 0}
+          icon={CalendarDaysIcon}
+          hint={overview && overview.todayCancelled > 0 ? format(d.stats.sessionsTodayHint, { count: overview.todayCancelled }) : undefined}
+        />
+        <StatCard
+          label={d.stats.attendanceRate}
+          value={rate === null ? m.common.none : `${rate}%`}
+          icon={PercentIcon}
+          hint={overview && overview.unmarked > 0 ? format(d.stats.attendanceRateHint, { count: overview.unmarked }) : undefined}
+        />
       </StatGrid>
 
-      {activity ? <ActivityCard activity={activity} href="/admin/reports/activity" /> : null}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <SessionListCard
+          title={d.today.title}
+          sessions={todaySessions}
+          today={today}
+          hrefBase="/admin/sessions"
+          emptyText={d.today.empty}
+          action={<ScheduleLink href="/admin/schedule" />}
+        />
+        <GroupsCard
+          rows={groups}
+          emptyText={m.groups.empty}
+          hrefBase="/admin/groups"
+          action={
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/admin/groups">
+                {d.viewAll} <ChevronRightIcon />
+              </Link>
+            </Button>
+          }
+        />
+      </div>
 
-      <GroupsCard
-        rows={groups}
-        emptyText={m.groups.empty}
-        hrefBase="/admin/groups"
-        action={
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/admin/groups">
-              {d.viewAll} <ChevronRightIcon />
-            </Link>
-          </Button>
-        }
-      />
+      {activity ? <ActivityCard activity={activity} href="/admin/reports/activity" /> : null}
     </div>
   );
 }

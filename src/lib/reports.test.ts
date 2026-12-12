@@ -84,6 +84,7 @@ describe("platforma sozlamalari", () => {
     loginMaxFailures: "5",
     loginLockMinutes: "15",
     loginIpMaxFailures: "50",
+    attendanceEditDays: "3",
   };
 
   it("fayl turlari normallashtiriladi", () => {
@@ -98,7 +99,9 @@ describe("platforma sozlamalari", () => {
       maxUploadMb: 50,
       allowedExtensions: ["pdf", "docx", "py", "zip"],
       videoCompletePercent: 90,
+      attendanceEditDays: 3,
     });
+    expect(settingsSchema.parse({ ...valid, attendanceEditDays: "0" }).attendanceEditDays).toBe(0);
   });
 
   it("chegaradan tashqari va notoʻgʻri qiymatlar rad etiladi", () => {
@@ -109,11 +112,19 @@ describe("platforma sozlamalari", () => {
       videoCompletePercent: "49",
       loginMaxFailures: "2.5",
       allowedExtensions: "pdf, exe!",
+      attendanceEditDays: "31",
     });
     expect(result.success).toBe(false);
     const fields = new Set(result.error?.issues.map((issue) => String(issue.path[0])));
     expect(fields).toEqual(
-      new Set(["platformName", "maxUploadMb", "videoCompletePercent", "loginMaxFailures", "allowedExtensions"]),
+      new Set([
+        "platformName",
+        "maxUploadMb",
+        "videoCompletePercent",
+        "loginMaxFailures",
+        "allowedExtensions",
+        "attendanceEditDays",
+      ]),
     );
   });
 });

@@ -4,10 +4,15 @@ import { ChevronLeftIcon, GraduationCapIcon, UsersIcon } from "lucide-react";
 import { AddMembersButton, GroupHeaderActions } from "@/components/groups/group-dialogs";
 import { GroupMembersCard } from "@/components/groups/group-members";
 import { PageHeader } from "@/components/page";
+import { GroupScheduleCard, ScheduleLink, SessionListCard } from "@/components/schedule/schedule-cards";
+import { AddSessionButton } from "@/components/schedule/session-dialogs";
 import { Button } from "@/components/ui/button";
 import { BulkCreateButton, CreateUserButton } from "@/components/users/user-dialogs";
 import { requireRole } from "@/lib/auth/session";
 import { getGroupDetail, getGroupOptions } from "@/lib/data/groups";
+import { getGroupSessionLists, getGroupSlots, getRoomOptions } from "@/lib/data/schedule";
+import { requestTime } from "@/lib/request";
+import { tashkentToday } from "@/lib/schedule/dates";
 import { idSchema } from "@/lib/validation/users";
 import { m } from "@/i18n";
 import { localizedMetadata } from "@/i18n/metadata";
@@ -18,9 +23,16 @@ export default async function AdminGroupPage({ params }: PageProps<"/admin/group
   await requireRole("admin");
   const { id } = await params;
   if (!idSchema.safeParse(id).success) notFound();
-  const [group, groups] = await Promise.all([getGroupDetail(id), getGroupOptions()]);
+  const [group, groups, now] = await Promise.all([getGroupDetail(id), getGroupOptions(), requestTime()]);
   if (!group) notFound();
+  const today = tashkentToday(now);
+  const [slots, rooms, sessions] = await Promise.all([
+    getGroupSlots(group.id),
+    getRoomOptions(),
+    getGroupSessionLists(group.id, today),
+  ]);
   const g = m.groups;
+  const up = m.schedule.upcoming;
 
   return (
     <div className="space-y-6">
@@ -40,6 +52,12 @@ export default async function AdminGroupPage({ params }: PageProps<"/admin/group
         <AddMembersButton groupId={group.id} />
         <CreateUserButton variant="member" groups={groups} defaultGroupId={group.id} label={m.users.add} />
         <BulkCreateButton groups={groups} defaultGroupId={group.id} />
+        <AddSessionButton
+          groups={[{ id: group.id, name: group.name }]}
+          rooms={rooms}
+          today={today}
+          defaultGroupId={group.id}
+        />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-5">
@@ -61,6 +79,29 @@ export default async function AdminGroupPage({ params }: PageProps<"/admin/group
             manage={{ groupId: group.id, groupName: group.name }}
           />
         </div>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <GroupScheduleCard groupId={group.id} slots={slots} today={today} manage={{ rooms }} />
+        <SessionListCard
+          title={up.title}
+          description={up.description}
+          sessions={sessions.upcoming}
+          today={today}
+          hrefBase="/admin/sessions"
+          emptyText={up.empty}
+          showDate
+          action={<ScheduleLink href={`/admin/schedule?group=${group.id}`} />}
+        />
+        <SessionListCard
+          title={up.recentTitle}
+          sessions={sessions.recent}
+          today={today}
+          hrefBase="/admin/sessions"
+          emptyText={up.recentEmpty}
+          showDate
+          action={<ScheduleLink href={`/admin/reports/attendance?group=${group.id}`} label={m.reports.tabs.attendance} />}
+        />
       </div>
     </div>
   );

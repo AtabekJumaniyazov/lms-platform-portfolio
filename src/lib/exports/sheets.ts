@@ -4,6 +4,9 @@ import { gradeTotal, percent } from "@/lib/assignments/status";
 import type { AuditRow } from "@/lib/data/audit";
 import { cellKey, type Gradebook, type GradebookStudent } from "@/lib/data/assignments";
 import type { Activity, CourseReport, GroupReport, StudentReport } from "@/lib/data/reports";
+import type { AttendanceJournal } from "@/lib/data/schedule";
+import type { AttendanceCounts } from "@/lib/schedule/attendance";
+import type { JournalRow } from "@/lib/schedule/journal";
 import type { UserListRow } from "@/lib/data/users";
 import type { Sheet } from "@/lib/xlsx";
 import { m } from "@/i18n";
@@ -13,6 +16,26 @@ import { m } from "@/i18n";
 
 const col = () => m.exports.columns;
 const yesNo = (value: boolean) => (value ? m.exports.yes : m.exports.no);
+
+/** Davomat ustunlari: keldi, kechikdi, kelmadi, sababli, foiz. */
+function attendanceColumns(): Sheet["columns"] {
+  const c = col();
+  return [
+    { header: c.present, format: "number" },
+    { header: c.lateArrival, format: "number" },
+    { header: c.absent, format: "number" },
+    { header: c.excused, format: "number" },
+    { header: c.attendanceRate, format: "percent" },
+  ];
+}
+
+const attendanceCells = (counts: AttendanceCounts, rate: number | null) => [
+  counts.present,
+  counts.late,
+  counts.absent,
+  counts.excused,
+  rate,
+];
 
 export function usersSheet(rows: UserListRow[], options: { organization: boolean; groups: boolean }): Sheet {
   const c = col();
@@ -97,6 +120,7 @@ export function groupReportSheet(report: GroupReport, students: GroupReport["stu
       { header: c.lastActivity, format: "datetime" },
       { header: c.lastLogin, format: "datetime" },
       { header: c.atRisk },
+      ...attendanceColumns(),
     ],
     rows: students.map((s) => [
       s.fullName,
@@ -115,6 +139,7 @@ export function groupReportSheet(report: GroupReport, students: GroupReport["stu
       s.lastActivityAt,
       s.lastLoginAt,
       yesNo(s.atRisk),
+      ...attendanceCells(s.attendance, s.attendanceRate),
     ]),
   };
 }
@@ -228,7 +253,41 @@ export function studentReportSheets(report: StudentReport): Sheet[] {
         a.gradedAt,
       ]),
     },
+    {
+      name: m.exports.sheets.attendance,
+      columns: [{ header: c.group, width: 26 }, ...attendanceColumns()],
+      rows: report.attendance.map((a) => [a.groupName, ...attendanceCells(a.counts, a.rate)]),
+    },
   ];
+}
+
+/** Davomat jurnali: oʻquvchilar × mashgʻulotlar (bekor qilingani — "—"). */
+export function attendanceJournalSheet(journal: AttendanceJournal, rows: JournalRow[]): Sheet {
+  const c = col();
+  const statuses = m.attendance.statuses;
+  const cancelled = m.reports.attendance.cancelledShort;
+  return {
+    name: journal.group.name || m.exports.sheets.attendance,
+    columns: [
+      { header: c.fullName, width: 28 },
+      { header: c.username, format: "text" },
+      ...journal.sessions.map((session) => ({
+        // "15.12 14:00" — kalendar sanasi, vaqt zonasiz
+        header: `${session.date.slice(8, 10)}.${session.date.slice(5, 7)} ${session.startsAt}${
+          session.status === "cancelled" ? ` (${cancelled})` : ""
+        }`,
+      })),
+      ...attendanceColumns(),
+    ],
+    rows: rows.map((row) => [
+      row.student.fullName,
+      row.student.username,
+      ...row.marks.map((mark, index) =>
+        journal.sessions[index].status === "cancelled" ? "—" : mark ? statuses[mark.status] : "",
+      ),
+      ...attendanceCells(row.counts, row.rate),
+    ]),
+  };
 }
 
 export function activitySheet(activity: Activity): Sheet {

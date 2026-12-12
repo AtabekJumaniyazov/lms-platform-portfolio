@@ -3,9 +3,13 @@ import { notFound } from "next/navigation";
 import { ChevronLeftIcon, GraduationCapIcon, UsersIcon } from "lucide-react";
 import { GroupMembersCard } from "@/components/groups/group-members";
 import { PageHeader } from "@/components/page";
+import { GroupScheduleCard, ScheduleLink, SessionListCard } from "@/components/schedule/schedule-cards";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
 import { getGroupDetail } from "@/lib/data/groups";
+import { getGroupSessionLists, getGroupSlots } from "@/lib/data/schedule";
+import { requestTime } from "@/lib/request";
+import { tashkentToday } from "@/lib/schedule/dates";
 import { idSchema } from "@/lib/validation/users";
 import { m } from "@/i18n";
 import { localizedMetadata } from "@/i18n/metadata";
@@ -17,9 +21,12 @@ export default async function TeacherGroupPage({ params }: PageProps<"/teacher/g
   await requireRole("teacher");
   const { id } = await params;
   if (!idSchema.safeParse(id).success) notFound();
-  const group = await getGroupDetail(id);
+  const [group, now] = await Promise.all([getGroupDetail(id), requestTime()]);
   if (!group) notFound();
+  const today = tashkentToday(now);
+  const [slots, sessions] = await Promise.all([getGroupSlots(group.id), getGroupSessionLists(group.id, today)]);
   const g = m.groups;
+  const up = m.schedule.upcoming;
 
   return (
     <div className="space-y-6">
@@ -38,6 +45,29 @@ export default async function TeacherGroupPage({ params }: PageProps<"/teacher/g
         <div className="xl:col-span-3">
           <GroupMembersCard title={g.students} icon={GraduationCapIcon} members={group.students} emptyText={g.noStudents} />
         </div>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <GroupScheduleCard groupId={group.id} slots={slots} today={today} />
+        <SessionListCard
+          title={up.title}
+          description={up.description}
+          sessions={sessions.upcoming}
+          today={today}
+          hrefBase="/teacher/sessions"
+          emptyText={up.empty}
+          showDate
+          action={<ScheduleLink href={`/teacher/schedule?group=${group.id}`} />}
+        />
+        <SessionListCard
+          title={up.recentTitle}
+          sessions={sessions.recent}
+          today={today}
+          hrefBase="/teacher/sessions"
+          emptyText={up.recentEmpty}
+          showDate
+          action={<ScheduleLink href={`/teacher/reports/attendance?group=${group.id}`} label={m.reports.tabs.attendance} />}
+        />
       </div>
     </div>
   );
