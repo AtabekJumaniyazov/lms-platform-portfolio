@@ -9,6 +9,7 @@ import {
   EyeIcon,
   EyeOffIcon,
   InboxIcon,
+  ListChecksIcon,
   MoreHorizontalIcon,
   PencilIcon,
   PlusIcon,
@@ -39,6 +40,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { CreateQuizButton } from "@/components/quizzes/quiz-controls";
 import { FormError, PendingLabel } from "@/components/users/user-dialogs";
 import {
   deleteAssignmentAction,
@@ -82,6 +84,7 @@ export function AssignmentsEditor({
   stats,
   limits,
   reviewPath,
+  quizPath,
   now,
 }: {
   lessonId: string;
@@ -91,6 +94,8 @@ export function AssignmentsEditor({
   limits: AssignmentLimits;
   /** Tekshirish sahifasi, masalan /teacher/submissions */
   reviewPath: string;
+  /** Test muharriri, masalan /teacher/quizzes */
+  quizPath: string;
   now: number;
 }) {
   const [dialog, setDialog] = useState<DialogState>(null);
@@ -124,9 +129,12 @@ export function AssignmentsEditor({
           </CardTitle>
           <CardDescription>{a.cardHint}</CardDescription>
         </div>
-        <Button size="sm" onClick={() => setDialog({ type: "add" })}>
-          <PlusIcon /> {a.add}
-        </Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <CreateQuizButton lessonId={lessonId} editBase={quizPath} />
+          <Button size="sm" onClick={() => setDialog({ type: "add" })}>
+            <PlusIcon /> {a.add}
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="grid gap-3">
         {!lessonPublished && assignments.some((x) => x.isPublished) ? (
@@ -138,18 +146,27 @@ export function AssignmentsEditor({
           <ul className={cn("divide-y rounded-lg border transition-opacity", pending && "opacity-60")} aria-busy={pending}>
             {assignments.map((assignment, index) => {
               const stat = stats[assignment.id];
+              const quiz = assignment.kind === "quiz";
+              const Icon = quiz ? ListChecksIcon : ClipboardListIcon;
               return (
                 <li key={assignment.id} className="flex items-start gap-3 py-2.5 pr-1.5 pl-3">
-                  <ClipboardListIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setDialog({ type: "edit", assignment })}
-                        className="truncate text-left text-sm font-medium hover:underline"
-                      >
-                        {assignment.title}
-                      </button>
+                      {quiz ? (
+                        <Link href={`${quizPath}/${assignment.id}`} className="truncate text-sm font-medium hover:underline">
+                          {assignment.title}
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setDialog({ type: "edit", assignment })}
+                          className="truncate text-left text-sm font-medium hover:underline"
+                        >
+                          {assignment.title}
+                        </button>
+                      )}
+                      {quiz ? <Badge variant="secondary">{m.quiz.badge}</Badge> : null}
                       <Badge variant={assignment.isPublished ? "success" : "outline"}>
                         {assignment.isPublished ? m.courses.status.published : m.courses.status.draft}
                       </Badge>
@@ -166,10 +183,10 @@ export function AssignmentsEditor({
                             <span>· {format(a.averageScore, { score: formatScore(stat.averageScore) })}</span>
                           ) : null}
                           <Link
-                            href={`${reviewPath}?assignment=${assignment.id}&status=all`}
+                            href={quiz ? `${quizPath}/${assignment.id}/results` : `${reviewPath}?assignment=${assignment.id}&status=all`}
                             className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                           >
-                            <InboxIcon className="size-3.5" aria-hidden /> {a.viewSubmissions}
+                            <InboxIcon className="size-3.5" aria-hidden /> {quiz ? m.quiz.results : a.viewSubmissions}
                           </Link>
                         </>
                       ) : (
@@ -190,9 +207,24 @@ export function AssignmentsEditor({
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => setDialog({ type: "edit", assignment })}>
-                        <PencilIcon /> {m.common.edit}
-                      </DropdownMenuItem>
+                      {quiz ? (
+                        <>
+                          <DropdownMenuItem asChild>
+                            <Link href={`${quizPath}/${assignment.id}`}>
+                              <PencilIcon /> {m.common.edit}
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href={`${quizPath}/${assignment.id}/results`}>
+                              <InboxIcon /> {m.quiz.results}
+                            </Link>
+                          </DropdownMenuItem>
+                        </>
+                      ) : (
+                        <DropdownMenuItem onSelect={() => setDialog({ type: "edit", assignment })}>
+                          <PencilIcon /> {m.common.edit}
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem onSelect={() => togglePublished(assignment)}>
                         {assignment.isPublished ? <EyeOffIcon /> : <EyeIcon />}
                         {assignment.isPublished ? a.unpublish : a.publish}
@@ -496,7 +528,7 @@ function AssignmentForm({
   );
 }
 
-function CheckRow({
+export function CheckRow({
   name,
   checked,
   onChange,

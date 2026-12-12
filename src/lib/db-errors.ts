@@ -52,12 +52,23 @@ const LMS_MESSAGES: Record<string, MutationKey> = {
   room_in_use: "roomInUse",
   // Toʻlovlar
   payment_voided: "paymentVoided",
+  // Testlar
+  quiz_use_attempts: "quizUseAttempts",
+  quiz_kind_locked: "quizKindLocked",
+  quiz_locked: "quizLocked",
+  quiz_not_open: "quizNotOpen",
+  quiz_closed: "quizClosed",
+  quiz_no_attempts: "quizNoAttempts",
+  quiz_finished: "quizFinished",
+  quiz_not_gradable: "quizNotGradable",
+  quiz_attempt_voided: "quizAttemptVoided",
 };
 
 /** Tashqi kalit (FK) cheklovlari: qaysi bogʻliq maʼlumot oʻchirishga xalal bermoqda. */
 const FOREIGN_KEY_MESSAGES: Record<string, MutationKey> = {
   profiles_organization_id_fkey: "orgHasUsers",
   submissions_assignment_id_fkey: "hasSubmissions",
+  quiz_attempts_assignment_id_fkey: "hasSubmissions",
   schedule_slots_room_id_fkey: "roomInUse",
   payments_group_id_fkey: "hasPayments",
   payments_student_id_fkey: "hasPayments",

@@ -6,14 +6,14 @@ const a = m.assignments;
 const r = m.review;
 
 /** Bir qatorli matn: ortiqcha boʻsh joylar yigʻiladi. */
-const line = (min: number, max: number, message: LazyMessage) =>
+export const line = (min: number, max: number, message: LazyMessage) =>
   z
     .string(message)
     .transform(cleanText)
     .pipe(z.string().min(min, message).max(max, message));
 
 /** Koʻp qatorli ixtiyoriy matn: boʻsh boʻlsa — null. Qator tashlanishlari saqlanadi. */
-const optionalText = (max: number, message: LazyMessage) =>
+export const optionalText = (max: number, message: LazyMessage) =>
   z
     .string()
     .nullish()
@@ -22,13 +22,13 @@ const optionalText = (max: number, message: LazyMessage) =>
     .transform((s) => s || null);
 
 /** Forma belgisi (checkbox): "on" / "true" -> true, yoʻq boʻlsa -> false. */
-const checkbox = z.preprocess((value) => value === "on" || value === "true" || value === true, z.boolean());
+export const checkbox = z.preprocess((value) => value === "on" || value === "true" || value === true, z.boolean());
 
 const MIN_DUE = Date.UTC(2000, 0, 1);
 const MAX_DUE = Date.UTC(2100, 0, 1);
 
 /** Muddat: ISO vaqt (brauzer oʻz vaqt zonasidan aylantirib yuboradi) yoki boʻsh — muddatsiz. */
-const dueAtSchema = z
+export const dueAtSchema = z
   .string()
   .nullish()
   .transform((s) => (s ?? "").trim())
@@ -39,7 +39,7 @@ const dueAtSchema = z
   }, { error: () => a.dueInvalid })
   .transform((s) => (s === "" ? null : new Date(s).toISOString()));
 
-const numberFrom = (message: LazyMessage) =>
+export const numberFrom = (message: LazyMessage) =>
   z.preprocess(
     (value) => (typeof value === "string" ? Number(value.trim().replace(",", ".")) : value),
     z.number(message),

@@ -1,6 +1,7 @@
 import "server-only";
 import type { StudentStatus, SubmissionStatus } from "@/lib/assignments/status";
 import { inboxStatusParam, PAGE_SIZE, searchPatterns, type InboxFilters } from "@/lib/data/filters";
+import { SHOW_ANSWERS, type ShowAnswers } from "@/lib/quizzes/model";
 import { createClient } from "@/lib/supabase/server";
 import type { Enums } from "@/types/database";
 
@@ -23,6 +24,13 @@ export type Assignment = {
   maxFiles: number;
   allowLate: boolean;
   isPublished: boolean;
+  kind: "task" | "quiz";
+  opensAt: string | null;
+  timeLimitMinutes: number | null;
+  maxAttempts: number;
+  shuffleQuestions: boolean;
+  shuffleOptions: boolean;
+  showAnswers: ShowAnswers;
 };
 
 type AssignmentDbRow = {
@@ -41,6 +49,13 @@ type AssignmentDbRow = {
   max_files: number;
   allow_late_submissions: boolean;
   is_published: boolean;
+  kind: string;
+  opens_at: string | null;
+  time_limit_minutes: number | null;
+  max_attempts: number;
+  shuffle_questions: boolean;
+  shuffle_options: boolean;
+  show_answers: string;
 };
 
 function toAssignment(row: AssignmentDbRow): Assignment {
@@ -60,6 +75,15 @@ function toAssignment(row: AssignmentDbRow): Assignment {
     maxFiles: row.max_files,
     allowLate: row.allow_late_submissions,
     isPublished: row.is_published,
+    kind: row.kind === "quiz" ? "quiz" : "task",
+    opensAt: row.opens_at,
+    timeLimitMinutes: row.time_limit_minutes,
+    maxAttempts: row.max_attempts,
+    shuffleQuestions: row.shuffle_questions,
+    shuffleOptions: row.shuffle_options,
+    showAnswers: (SHOW_ANSWERS as readonly string[]).includes(row.show_answers)
+      ? (row.show_answers as ShowAnswers)
+      : "after_submit",
   };
 }
 
@@ -69,7 +93,7 @@ export async function getLessonAssignments(lessonId: string): Promise<Assignment
   const { data, error } = await supabase
     .from("assignments")
     .select(
-      "id, lesson_id, course_id, organization_id, title, description, due_at, max_score, allow_text, allow_files, allowed_extensions, max_file_size_mb, max_files, allow_late_submissions, is_published",
+      "id, lesson_id, course_id, organization_id, title, description, due_at, max_score, allow_text, allow_files, allowed_extensions, max_file_size_mb, max_files, allow_late_submissions, is_published, kind, opens_at, time_limit_minutes, max_attempts, shuffle_questions, shuffle_options, show_answers",
     )
     .eq("lesson_id", lessonId)
     .order("position")
@@ -118,7 +142,7 @@ export async function getAssignment(assignmentId: string): Promise<AssignmentCon
   const { data, error } = await supabase
     .from("assignments")
     .select(
-      "id, lesson_id, course_id, organization_id, title, description, due_at, max_score, allow_text, allow_files, allowed_extensions, max_file_size_mb, max_files, allow_late_submissions, is_published, lesson:lessons(title, is_published, topic:topics(title, module:modules(title)))",
+      "id, lesson_id, course_id, organization_id, title, description, due_at, max_score, allow_text, allow_files, allowed_extensions, max_file_size_mb, max_files, allow_late_submissions, is_published, kind, opens_at, time_limit_minutes, max_attempts, shuffle_questions, shuffle_options, show_answers, lesson:lessons(title, is_published, topic:topics(title, module:modules(title)))",
     )
     .eq("id", assignmentId)
     .maybeSingle();

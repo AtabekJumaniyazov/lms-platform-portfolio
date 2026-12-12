@@ -14,6 +14,7 @@ import { idSchema } from "@/lib/validation/users";
 import { cn, format } from "@/lib/utils";
 import { m } from "@/i18n";
 import { DeadlineLabel, ScoreText, SubmissionStatusBadge } from "./assignment-badges";
+import { StudentQuizSection } from "@/components/quizzes/quiz-pages";
 import { AttemptAnswer, AttemptHistory, GradeBox } from "./attempts";
 import { EditableSubmission, SubmissionForm, type SubmissionRules } from "./submission-form";
 
@@ -140,6 +141,25 @@ export async function StudentAssignmentPage({
   // RLS: oʻquvchi faqat oʻziga ochiq (nashr qilingan) topshiriqni koʻradi
   const assignment = await getAssignment(assignmentId);
   if (!assignment || !assignment.isPublished) notFound();
+
+  if (assignment.kind === "quiz") {
+    return (
+      <div className="space-y-5">
+        <BackLink href="/student/assignments" label={s.title} />
+        <PageHeader title={assignment.title} description={`${assignment.courseTitle} · ${assignment.lessonTitle}`} />
+        <div className="max-w-3xl space-y-6">
+          {assignment.description?.trim() ? (
+            <Card className="gap-3">
+              <CardContent>
+                <Markdown>{assignment.description}</Markdown>
+              </CardContent>
+            </Card>
+          ) : null}
+          <StudentQuizSection assignment={assignment} now={now} />
+        </div>
+      </div>
+    );
+  }
 
   const attempts = await getAttempts(assignment.id, user.id);
   const latest: Attempt | null = attempts.length > 0 ? attempts[0] : null;

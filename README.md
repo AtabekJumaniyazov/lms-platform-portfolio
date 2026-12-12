@@ -6,7 +6,7 @@ topshiriqlar, baholash, dars jadvali va davomat, oylik toʻlovlar, hisobotlar va
 **Holat:** (a) loyiha, autentifikatsiya va rollar ✅ · (b) foydalanuvchilar, guruhlar va oʻquv markazlari ✅ ·
 (c) kurslar, modul/mavzu/dars, video va materiallar ✅ · (d) topshiriqlar, tekshirish va baholar jurnali ✅ ·
 (e) hisobotlar, faollik grafiklari, Excel eksport, audit jurnali, platforma sozlamalari, rus va ingliz tillari ✅ ·
-(6) dars jadvali, xonalar va davomat ✅ · (7) oylik toʻlovlar ✅. Keyingi bosqichlar: onlayn testlar, Telegram xabarnomalar.
+(6) dars jadvali, xonalar va davomat ✅ · (7) oylik toʻlovlar ✅ · (8) onlayn testlar ✅. Keyingi bosqich: Telegram xabarnomalar.
 
 ## Texnologiyalar
 
@@ -397,3 +397,31 @@ Bekor qilingan toʻlovlar va boshqalarning maʼlumoti koʻrinmaydi.
 
 **Izolyatsiya:** boshqa markaz admini toʻlovni koʻrmaydi va bekor qila olmaydi; toʻlovi bor guruhni oʻchirib
 boʻlmaydi; `/admin/payments` ni ochgan oʻqituvchi/oʻquvchi oʻz sahifasiga qaytariladi, `/exports/payments` — 403.
+
+## 11. 8-bosqichni sinash (onlayn testlar)
+
+Migratsiyalar (`20261212075128_quizzes`, `…075205_quizzes_audit`) qoʻllangan. Test — darsdagi topshiriqning bir turi:
+natija baholar jurnali, “Tekshirish” roʻyxati, hisobotlar va Excel'ga avtomatik tushadi.
+
+**Oʻqituvchi** (`demo.ustoz1`, kurs oʻqituvchisi) yoki **admin**:
+1. *Kurslar* → kurs → dars → **Topshiriqlar** kartasi → **Test qoʻshish** → nom → test muharriri ochiladi.
+2. Savol qoʻshing: **Bitta toʻgʻri**, **Bir nechta toʻgʻri** (ball faqat toʻliq toʻgʻri toʻplamga), **Qisqa javob**
+   (bir nechta qabul qilinadigan javob; harf/boʻsh joy farqi va `3,5 = 3.5` hisobga olinmaydi), **Ochiq javob**
+   (qoʻlda baholanadi). Har savolga ball; matnda Markdown. **Savollarni saqlash** — test bali = ballar yigʻindisi.
+3. Sozlamalar: ochilish/yopilish vaqti, vaqt chegarasi (daqiqa), urinishlar soni (eng yaxshisi hisoblanadi),
+   savol va variantlarni aralashtirish, toʻgʻri javoblarni koʻrsatish (darhol / yopilgach / hech qachon),
+   **Oʻquvchilarga ochiq** → **Saqlash**. Savolsiz testni nashr qilib boʻlmaydi.
+4. Oʻquvchi boshlagandan keyin savollar qulflanadi (sozlamalar emas) — **Nusxa olish** yangi yashirin test yaratadi.
+5. **Natijalar**: oʻquvchilar, har urinish bali, eng yaxshi ball; savollar tahlili (necha foiz toʻliq ball, oʻrtacha);
+   **Excel** (3 varaq). Urinishni bosing → javoblar va toʻgʻri javoblar; ochiq savollarga ball + izoh →
+   **Baholash**. **Bekor qilish** (sabab bilan, audit jurnalida) — urinish hisobdan chiqadi, oʻquvchi qayta ishlaydi.
+6. Ochiq savolli test topshirilsa, **Tekshirish** roʻyxatida paydo boʻladi — bosilganda baholash sahifasi ochiladi.
+
+**Oʻquvchi** (`demo.oquvchi1`): *Topshiriqlarim* → test → **Testni boshlash**. Taymer server vaqti boʻyicha;
+javoblar 1,5 soniyada avtomatik saqlanadi (sahifani yangilasa ham yoʻqolmaydi, **Davom ettirish**). Vaqt tugasa —
+avtomatik topshiriladi. **Yakunlash** → natija (sozlamaga koʻra toʻgʻri javoblar bilan). Toʻgʻri javoblar brauzerga
+test davomida umuman yuborilmaydi.
+
+**Tekshiruvlar:** ochilishdan oldin / yopilgandan keyin / urinishlar tugaganda boshlab boʻlmaydi; boshqa guruh
+oʻqituvchisi natijani koʻrmaydi; oʻquvchi `quiz_questions` jadvalini oʻqiy olmaydi (RLS).
+

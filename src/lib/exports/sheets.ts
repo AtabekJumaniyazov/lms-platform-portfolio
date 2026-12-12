@@ -5,6 +5,7 @@ import type { AuditRow } from "@/lib/data/audit";
 import { cellKey, type Gradebook, type GradebookStudent } from "@/lib/data/assignments";
 import type { Activity, CourseReport, GroupReport, StudentReport } from "@/lib/data/reports";
 import type { Debtor, PaymentRow, TuitionMonth } from "@/lib/data/payments";
+import type { QuizResults } from "@/lib/data/quizzes";
 import type { AttendanceJournal } from "@/lib/data/schedule";
 import { chargeStatus } from "@/lib/payments/money";
 import type { AttendanceCounts } from "@/lib/schedule/attendance";
@@ -431,4 +432,82 @@ export function paymentsSheet(rows: PaymentRow[]): Sheet {
       r.createdBy ?? "",
     ]),
   };
+}
+
+export function quizResultSheets(results: QuizResults): Sheet[] {
+  const c = col();
+  const q = m.quiz;
+  const max = results.assignment.maxScore;
+  const attemptStatus = (t: QuizResults["students"][number]["attempts"][number]) =>
+    t.voided ? q.attemptStatus.voided : q.attemptStatus[t.status];
+  return [
+    {
+      name: q.sheets.students,
+      columns: [
+        { header: c.fullName, width: 28 },
+        { header: c.username, format: "text" },
+        { header: q.attemptsCol, format: "number" },
+        { header: q.bestCol, format: "number" },
+        { header: c.scorePercent, format: "percent" },
+        { header: q.statPending, format: "number" },
+      ],
+      rows: results.students.map((s) => {
+        const live = s.attempts.filter((t) => !t.voided);
+        return [
+          s.fullName,
+          s.username,
+          live.length,
+          s.best,
+          s.best === null ? null : percent(s.best, max),
+          live.filter((t) => t.needsReview).length,
+        ];
+      }),
+    },
+    {
+      name: q.sheets.attempts,
+      columns: [
+        { header: c.fullName, width: 28 },
+        { header: c.username, format: "text" },
+        { header: c.attempt, format: "number" },
+        { header: c.status },
+        { header: q.startedAt, format: "datetime" },
+        { header: q.submittedAt, format: "datetime" },
+        { header: c.score, format: "number" },
+        { header: c.voided, width: 24 },
+      ],
+      rows: results.students.flatMap((s) =>
+        s.attempts.map((t) => [
+          s.fullName,
+          s.username,
+          t.attemptNo,
+          attemptStatus(t),
+          t.startedAt,
+          t.submittedAt,
+          t.score,
+          t.voided ? `${m.exports.yes}${t.voidReason ? `: ${t.voidReason}` : ""}` : "",
+        ]),
+      ),
+    },
+    {
+      name: q.sheets.questions,
+      columns: [
+        { header: "#", format: "number" },
+        { header: q.prompt, width: 50 },
+        { header: q.kind },
+        { header: q.points, format: "number" },
+        { header: q.answeredCol, format: "number" },
+        { header: q.fullCol, format: "percent" },
+        { header: q.averageCol, format: "number" },
+      ],
+      rows: results.questions.map((x, i) => [
+        i + 1,
+        x.prompt.length > 500 ? `${x.prompt.slice(0, 500)}…` : x.prompt,
+        q.kinds[x.kind],
+        x.points,
+        x.answered,
+        x.answered > 0 ? Math.round((x.full / x.answered) * 100) : null,
+        x.average,
+      ]),
+    },
+  ];
 }

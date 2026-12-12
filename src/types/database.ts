@@ -84,12 +84,19 @@ export type Database = {
           due_at: string | null
           id: string
           is_published: boolean
+          kind: string
           lesson_id: string
+          max_attempts: number
           max_file_size_mb: number
           max_files: number
           max_score: number
+          opens_at: string | null
           organization_id: string
           position: number
+          show_answers: string
+          shuffle_options: boolean
+          shuffle_questions: boolean
+          time_limit_minutes: number | null
           title: string
           updated_at: string
         }
@@ -106,12 +113,19 @@ export type Database = {
           due_at?: string | null
           id?: string
           is_published?: boolean
+          kind?: string
           lesson_id: string
+          max_attempts?: number
           max_file_size_mb?: number
           max_files?: number
           max_score?: number
+          opens_at?: string | null
           organization_id: string
           position?: number
+          show_answers?: string
+          shuffle_options?: boolean
+          shuffle_questions?: boolean
+          time_limit_minutes?: number | null
           title: string
           updated_at?: string
         }
@@ -127,12 +141,19 @@ export type Database = {
           due_at?: string | null
           id?: string
           is_published?: boolean
+          kind?: string
           lesson_id?: string
+          max_attempts?: number
           max_file_size_mb?: number
           max_files?: number
           max_score?: number
+          opens_at?: string | null
           organization_id?: string
           position?: number
+          show_answers?: string
+          shuffle_options?: boolean
+          shuffle_questions?: boolean
+          time_limit_minutes?: number | null
           title?: string
           updated_at?: string
         }
@@ -1241,6 +1262,162 @@ export type Database = {
           },
         ]
       }
+      quiz_attempts: {
+        Row: {
+          answers: NonNullable<Json>
+          assignment_id: string
+          attempt_no: number
+          course_id: string
+          deadline_at: string | null
+          feedback: string | null
+          graded_at: string | null
+          graded_by: string | null
+          id: string
+          needs_review: boolean
+          option_orders: NonNullable<Json>
+          organization_id: string
+          question_ids: string[]
+          results: NonNullable<Json>
+          score: number | null
+          started_at: string
+          status: Database["public"]["Enums"]["quiz_attempt_status"]
+          student_id: string
+          submitted_at: string | null
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          assignment_id: string
+          attempt_no: number
+          course_id: string
+          deadline_at?: string | null
+          feedback?: string | null
+          graded_at?: string | null
+          graded_by?: string | null
+          id?: string
+          needs_review?: boolean
+          option_orders?: NonNullable<Json>
+          organization_id: string
+          question_ids: string[]
+          results?: NonNullable<Json>
+          score?: number | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["quiz_attempt_status"]
+          student_id: string
+          submitted_at?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          assignment_id?: string
+          attempt_no?: number
+          course_id?: string
+          deadline_at?: string | null
+          feedback?: string | null
+          graded_at?: string | null
+          graded_by?: string | null
+          id?: string
+          needs_review?: boolean
+          option_orders?: NonNullable<Json>
+          organization_id?: string
+          question_ids?: string[]
+          results?: NonNullable<Json>
+          score?: number | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["quiz_attempt_status"]
+          student_id?: string
+          submitted_at?: string | null
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_attempts_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_attempts_graded_by_fkey"
+            columns: ["graded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_attempts_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_attempts_voided_by_fkey"
+            columns: ["voided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_questions: {
+        Row: {
+          answer: Json | null
+          assignment_id: string
+          course_id: string
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["quiz_question_kind"]
+          options: NonNullable<Json>
+          organization_id: string
+          points: number
+          position: number
+          prompt: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: Json | null
+          assignment_id: string
+          course_id: string
+          created_at?: string
+          id?: string
+          kind: Database["public"]["Enums"]["quiz_question_kind"]
+          options?: NonNullable<Json>
+          organization_id: string
+          points: number
+          position?: number
+          prompt: string
+        }
+        Update: {
+          answer?: Json | null
+          assignment_id?: string
+          course_id?: string
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["quiz_question_kind"]
+          options?: NonNullable<Json>
+          organization_id?: string
+          points?: number
+          position?: number
+          prompt?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_questions_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rooms: {
         Row: {
           capacity: number | null
@@ -1696,9 +1873,14 @@ export type Database = {
         Returns: undefined
       }
       delete_schedule_slot: { Args: { p_slot_id: string }; Returns: undefined }
+      duplicate_quiz: { Args: { p_assignment_id: string }; Returns: string }
       ensure_sessions: {
         Args: { p_from: string; p_group_id?: string; p_to: string }
         Returns: undefined
+      }
+      grade_quiz_attempt: {
+        Args: { p_attempt_id: string; p_feedback?: string; p_scores: Json }
+        Returns: number
       }
       grade_submission: {
         Args: {
@@ -1769,6 +1951,7 @@ export type Database = {
           total_lessons: number
         }[]
       }
+      my_quiz: { Args: { p_assignment_id: string }; Returns: Json }
       organization_member_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1791,6 +1974,8 @@ export type Database = {
       }
       payment_receipt: { Args: { p_payment_id: string }; Returns: Json }
       platform_stats: { Args: { p_days?: number }; Returns: Json }
+      quiz_attempt_view: { Args: { p_attempt_id: string }; Returns: Json }
+      quiz_results: { Args: { p_assignment_id: string }; Returns: Json }
       record_lesson_progress: {
         Args: {
           p_duration_seconds?: number
@@ -1820,6 +2005,14 @@ export type Database = {
       }
       save_attendance: {
         Args: { p_marks: Json; p_session_id: string; p_topic?: string }
+        Returns: Json
+      }
+      save_quiz: {
+        Args: { p_assignment_id: string; p_questions: Json }
+        Returns: number
+      }
+      save_quiz_answers: {
+        Args: { p_answers: Json; p_attempt_id: string }
         Returns: Json
       }
       save_schedule_slot: {
@@ -1879,6 +2072,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      start_quiz: { Args: { p_assignment_id: string }; Returns: string }
       student_attendance: {
         Args: { p_from: string; p_student_id: string; p_to: string }
         Returns: Json
@@ -1923,6 +2117,10 @@ export type Database = {
         }
         Returns: Json
       }
+      submit_quiz: {
+        Args: { p_answers?: Json; p_attempt_id: string }
+        Returns: Json
+      }
       tuition_debtors: { Args: { p_group_id?: string }; Returns: Json }
       tuition_month: {
         Args: { p_group_id?: string; p_month: string }
@@ -1943,6 +2141,10 @@ export type Database = {
         Args: { p_payment_id: string; p_reason: string }
         Returns: undefined
       }
+      void_quiz_attempt: {
+        Args: { p_attempt_id: string; p_reason: string }
+        Returns: undefined
+      }
     }
     Enums: {
       attendance_status: "present" | "late" | "absent" | "excused"
@@ -1952,6 +2154,8 @@ export type Database = {
       material_kind: "file" | "link"
       org_status: "active" | "suspended"
       payment_method: "cash" | "card" | "transfer"
+      quiz_attempt_status: "in_progress" | "submitted" | "graded"
+      quiz_question_kind: "single" | "multiple" | "short" | "open"
       session_status: "scheduled" | "cancelled"
       submission_status: "submitted" | "graded" | "needs_revision"
       user_role: "super_admin" | "admin" | "teacher" | "student"
@@ -2091,6 +2295,8 @@ export const Constants = {
       material_kind: ["file", "link"],
       org_status: ["active", "suspended"],
       payment_method: ["cash", "card", "transfer"],
+      quiz_attempt_status: ["in_progress", "submitted", "graded"],
+      quiz_question_kind: ["single", "multiple", "short", "open"],
       session_status: ["scheduled", "cancelled"],
       submission_status: ["submitted", "graded", "needs_revision"],
       user_role: ["super_admin", "admin", "teacher", "student"],

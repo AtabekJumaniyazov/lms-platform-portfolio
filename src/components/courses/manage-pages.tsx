@@ -340,6 +340,7 @@ export async function LessonEditPage({
             stats={stats}
             limits={{ maxUploadMb: limits.maxUploadMb, allowedExtensions: limits.allowedExtensions }}
             reviewPath={basePath.replace(/\/courses$/, "/submissions")}
+            quizPath={basePath.replace(/\/courses$/, "/quizzes")}
             now={now}
           />
         </div>

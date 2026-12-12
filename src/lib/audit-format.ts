@@ -62,6 +62,7 @@ const FACT_FIELDS: Record<string, string[]> = {
   "charge_adjustments.delete": ["month", "amount"],
   "payments.insert": ["number", "amount", "paid_on", "method"],
   "payments.void": ["number", "amount", "reason"],
+  "quiz_attempts.void": ["attempt_no", "score", "reason"],
 };
 
 const MAX_VALUE_LENGTH = 80;

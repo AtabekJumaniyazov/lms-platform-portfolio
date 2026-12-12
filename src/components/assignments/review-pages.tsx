@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ChevronRightIcon, ClipboardCheckIcon, InfoIcon, TableIcon, XIcon } from "lucide-react";
 import { BackLink } from "@/components/courses/lesson-reader";
 import { Markdown } from "@/components/courses/markdown";
@@ -13,6 +13,7 @@ import type { SessionUser } from "@/lib/auth/session";
 import { formatScore, gradeTotal, percent } from "@/lib/assignments/status";
 import { cellKey, getAssignment, getGradebook, getReview, listInbox } from "@/lib/data/assignments";
 import { listCourses } from "@/lib/data/courses";
+import { findReviewAttempt } from "@/lib/data/quizzes";
 import { INBOX_STATUSES, buildQuery, type InboxFilters } from "@/lib/data/filters";
 import { getGroupOptions } from "@/lib/data/groups";
 import { idSchema } from "@/lib/validation/users";
@@ -169,6 +170,11 @@ export async function ReviewPage({
   const review = await getReview(submissionId);
   if (!review) notFound();
   const { assignment, student, attempts } = review;
+  if (assignment.kind === "quiz") {
+    const base = basePath.replace(/\/submissions$/, "");
+    const attemptId = await findReviewAttempt(assignment.id, student.id);
+    redirect(attemptId ? `${base}/quizzes/attempts/${attemptId}` : `${base}/quizzes/${assignment.id}/results`);
+  }
   const latest = attempts[0];
   if (!latest) notFound();
 
