@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   awardCoinsAction,
+  importArenaPackAction,
   setGroupCodeAction,
   staffSessionAction,
   updateArenaSetAction,
@@ -277,6 +278,33 @@ export function ViewCodeButton({ title, language, source }: { title: string; lan
           <pre className="max-h-[60vh] overflow-auto rounded-md border bg-muted/50 p-3 font-mono text-sm">{source}</pre>
         </DialogContent>
       </Dialog>
+    </>
+  );
+}
+
+export function PackImportButton({ packKey, installed }: { packKey: string; installed: boolean }) {
+  const router = useRouter();
+  const [confirm, setConfirm] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant={installed ? "outline" : "default"} onClick={() => setConfirm(true)}>
+        {installed ? a().updatePack : a().importPack}
+      </Button>
+      <ConfirmDialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        title={installed ? a().updatePack : a().importPack}
+        description={installed ? a().updatePackConfirm : a().importPackConfirm}
+        confirmLabel={installed ? a().updatePack : a().importPack}
+        onConfirm={async () => {
+          const res = await importArenaPackAction(packKey);
+          if (!res.ok) return res;
+          toast.success(format(a().imported, { n: res.data.problems }));
+          if (res.data.quizSkipped) toast.info(a().importedQuizSkipped);
+          router.refresh();
+          return { ok: true };
+        }}
+      />
     </>
   );
 }

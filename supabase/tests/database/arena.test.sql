@@ -328,5 +328,26 @@ select throws_ok($$ insert into public.arena_progress (problem_id, student_id, s
                  '42501', null, 'yechimni qo''lda yozib bo''lmaydi');
 reset role;
 
+-- Mazmun paketini import qilish
+insert into tests.vals values ('pack', '{"key":"t","version":1,"course":{"title":"Paket kursi","description":"d"},"sets":[{"slug":"intro","title":"Kirish","position":0,"description":"x",
+  "lesson":{"title":"Darslik","body":"# Matn"},
+  "quiz":{"title":"Mavzu testi","questions_per_attempt":1,"max_attempts":3,"time_limit_minutes":10,"shuffle_options":true,
+          "questions":[{"kind":"single","prompt":"1+1","points":1,"options":[{"id":"a","text":"2"},{"id":"b","text":"3"}],"answer":["a"]},
+                       {"kind":"single","prompt":"2+2","points":1,"options":[{"id":"a","text":"4"},{"id":"b","text":"5"}],"answer":["a"]}]},
+  "problems":[{"code":"A1","title":"Yigindi","statement":"a+b","samples":[{"input":"1 2","output":"3"}],"checker":"exact","tests":[{"input":"2 2","output":"4"},{"input":"5 5","output":"10"}],"xp":10,"coins":5},
+              {"code":"A2","title":"Kopaytma","statement":"a*b","samples":[],"tests":[{"input":"2 3","output":"6"}],"constraint_rule":{"forbid_words":["if"],"message":"if yoq"}}]}]}');
+select tests.as_user('T_A1');
+select throws_ok($$ select public.arena_import_pack(tests.j('pack')) $$, '42501', null, 'o''qituvchi paket import qila olmaydi');
+reset role;
+select tests.as_user('ADM_A');
+select is((public.arena_import_pack(tests.j('pack')) ->> 'problems')::int, 2, 'paket import qilindi');
+select is((public.arena_import_pack(tests.j('pack')) ->> 'course_created')::boolean, false, 'qayta import — o''sha kurs');
+select is((public.arena_pack_status('Paket kursi') ->> 'sets')::int, 1, 'paket holati');
+reset role;
+select is((select count(*)::int from public.arena_tests t join public.arena_problems p on p.id = t.problem_id
+            join public.arena_sets s on s.id = p.set_id where s.slug = 'intro'), 3, 'testlar takrorlanmadi');
+select is((select a.max_score from public.assignments a join public.courses c on c.id = a.course_id where c.title = 'Paket kursi'), 1.00::numeric, 'test bali: 1 savol x 1');
+select is((select count(*)::int from public.modules m join public.courses c on c.id = m.course_id where c.title = 'Paket kursi'), 1, 'modul bitta');
+
 select * from finish();
 rollback;

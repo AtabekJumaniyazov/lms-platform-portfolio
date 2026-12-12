@@ -14,7 +14,17 @@ import type { SessionUser } from "@/lib/auth/session";
 import { getArenaMatrix, getGroupCodes, getSetSubmissions, getSetViolations, getStaffSets } from "@/lib/data/arena";
 import { cn, format } from "@/lib/utils";
 import { m } from "@/i18n";
-import { AwardButton, GroupCodeButton, SessionButtons, SetSettingsForm, ViewCodeButton } from "./staff-controls";
+import { listPacks } from "@/lib/arena/packs";
+import { createClient } from "@/lib/supabase/server";
+import { obj, num } from "@/lib/data/json";
+import {
+  AwardButton,
+  GroupCodeButton,
+  PackImportButton,
+  SessionButtons,
+  SetSettingsForm,
+  ViewCodeButton,
+} from "./staff-controls";
 
 const a = () => m.arena;
 type Base = "/admin" | "/teacher";
@@ -33,7 +43,7 @@ async function JudgeStatus() {
   );
 }
 
-export async function StaffArenaPage({ base }: { user: SessionUser; base: Base }) {
+export async function StaffArenaPage({ user, base }: { user: SessionUser; base: Base }) {
   const sets = await getStaffSets();
   const courses = [...new Map(sets.map((s) => [s.courseId, s.courseTitle])).entries()];
   const codes = await Promise.all(courses.map(async ([id, title]) => ({ id, title, groups: await getGroupCodes(id) })));
@@ -99,6 +109,8 @@ export async function StaffArenaPage({ base }: { user: SessionUser; base: Base }
           </Table>
         </Card>
       )}
+
+      {user.role === "admin" ? <PacksCard /> : null}
 
       <Card className="gap-4 px-5 py-5">
         <div className="space-y-1">
@@ -381,5 +393,48 @@ export async function StaffSetPage({
         </Card>
       </div>
     </div>
+  );
+}
+
+async function PacksCard() {
+  const supabase = await createClient();
+  const packs = await Promise.all(
+    listPacks().map(async (p) => {
+      const { data } = await supabase.rpc("arena_pack_status", { p_course_title: p.courseTitle });
+      const st = obj(data);
+      return { ...p, installed: Boolean(st.course_id), courseId: typeof st.course_id === "string" ? st.course_id : null, problemsInDb: num(st.problems), groups: num(st.groups) };
+    }),
+  );
+  return (
+    <Card className="gap-4 px-5 py-5">
+      <div className="space-y-1">
+        <h2 className="font-semibold">{a().packsTitle}</h2>
+        <p className="text-sm text-muted-foreground">{a().packsDesc}</p>
+      </div>
+      {packs.map((p) => (
+        <div key={p.key} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border p-4">
+          <div className="space-y-1">
+            <p className="font-medium">{p.courseTitle}</p>
+            <p className="text-sm text-muted-foreground">
+              {p.sets.map((s) => format(a().packSet, { title: s.title, problems: s.problems, questions: s.questions })).join(" · ")}
+            </p>
+            {p.installed ? (
+              <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                {format(a().packInstalled, { problems: p.problemsInDb, groups: p.groups })}
+              </p>
+            ) : null}
+            {p.installed && p.groups === 0 ? <p className="text-xs text-amber-600">{a().packNoGroups}</p> : null}
+          </div>
+          <div className="flex gap-2">
+            {p.courseId ? (
+              <Button asChild size="sm" variant="ghost">
+                <Link href={`/admin/courses/${p.courseId}`}>{a().openCourse}</Link>
+              </Button>
+            ) : null}
+            <PackImportButton packKey={p.key} installed={p.installed} />
+          </div>
+        </div>
+      ))}
+    </Card>
   );
 }

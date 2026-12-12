@@ -6,7 +6,8 @@ topshiriqlar, baholash, dars jadvali va davomat, oylik toʻlovlar, hisobotlar va
 **Holat:** (a) loyiha, autentifikatsiya va rollar ✅ · (b) foydalanuvchilar, guruhlar va oʻquv markazlari ✅ ·
 (c) kurslar, modul/mavzu/dars, video va materiallar ✅ · (d) topshiriqlar, tekshirish va baholar jurnali ✅ ·
 (e) hisobotlar, faollik grafiklari, Excel eksport, audit jurnali, platforma sozlamalari, rus va ingliz tillari ✅ ·
-(6) dars jadvali, xonalar va davomat ✅ · (7) oylik toʻlovlar ✅ · (8) onlayn testlar ✅ · (9) Telegram xabarnomalar ✅.
+(6) dars jadvali, xonalar va davomat ✅ · (7) oylik toʻlovlar ✅ · (8) onlayn testlar ✅ · (9) Telegram xabarnomalar ✅ ·
+(10) dasturlash arenasi: Beginner va Integer (75 masala) ✅.
 
 ## Texnologiyalar
 
@@ -448,3 +449,25 @@ qilindi/koʻchirildi/tiklandi — darhol; muddat, qarz, oʻqituvchi va admin xul
 Admin: *Telegram → Eʼlonlar* — butun markaz yoki guruhlar; oʻquvchi/ota-ona/oʻqituvchi; yetkazilganlar soni.
 Audit jurnalida — **Telegram** toifasi.
 
+
+## 13. 10-bosqich: Dasturlash arenasi
+
+Migratsiyalar (`20261212164621_arena`, `…170630_arena_import`) qoʻllangan. Har mavzu: **darslik** (dars) →
+**test** (100 savollik bazadan tasodifiy 20 ta, oʻtish — 60%) → **masalalar** (ketma-ket ochiladi).
+
+- **Tekshiruv:** Judge0 CE maktab kompyuterida, tunnel orqali — `docs/judge0-setup.md`. Vercel'da `JUDGE0_URL`,
+  `JUDGE0_TOKEN` (Sensitive). Yashirin testlar (`arena_tests`) REST orqali hech kimga koʻrinmaydi — faqat
+  server (service_role) oladi. Natija faqat `arena_finish_submission` (service_role) orqali yoziladi.
+- **Himoya:** toʻliq ekran, nusxa/joylashtirish va F5/F11/F12 bloki, fokus yoʻqolishi — qoidabuzarlik (serverda
+  jurnal). Chegaradan oshsa sessiya serverda bloklanadi. Chiqish — maqsad (standart 5 masala) yoki guruhning
+  **oʻqituvchi kodi** (bcrypt xesh). Ochiq sessiyada oʻquvchi ilovaning boshqa sahifalariga oʻta olmaydi.
+- **Oʻyin:** XP va darajalar, unvonlar, tangalar, kunlik streak va himoya, 13 ta nishon, doʻkon (avatar, ramka,
+  ism rangi), haftalik/oylik/umumiy reyting, maslahat (3 xatodan keyin bepul yoki 15 tanga).
+- **Mazmun:** admin → *Arena* → **Mazmun paketlari** → *Import qilish* — kurs, 2 darslik, 2×100 savol, 75 masala va
+  2786 yashirin test markazga yuklanadi. Kursga guruh biriktiring (*Kurslar* → kurs → *Guruhlar*).
+- **Oʻqituvchi/admin:** natijalar jadvali (oʻquvchi × masala), yuborilgan kodlar, qoidabuzarliklar jurnali, faol
+  sessiyalarni ochish/yakunlash, tanga sovrinlari, mavzu sozlamalari, guruh kodlari.
+
+Masalalar manbasi — robocontest.uz (Beginner, Integer toʻplamlari; muallif Otabek Aralov Abduxamitovich). Har bir
+masala uchun namuna yechim yozilib, barcha testlar unga solishtirilgan; darslikdagi kod misollari Python, C++,
+Java va JavaScript'da ishga tushirib tekshirilgan.

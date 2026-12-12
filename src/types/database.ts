@@ -2676,6 +2676,7 @@ export type Database = {
         Returns: Json
       }
       arena_group_codes_status: { Args: { p_course_id: string }; Returns: Json }
+      arena_import_pack: { Args: { p_pack: Json }; Returns: Json }
       arena_judge_payload: { Args: { p_submission_id: string }; Returns: Json }
       arena_leaderboard: {
         Args: { p_course_id: string; p_group_id?: string; p_period?: string }
@@ -2686,6 +2687,7 @@ export type Database = {
         Returns: Json
       }
       arena_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      arena_pack_status: { Args: { p_course_title: string }; Returns: Json }
       arena_set_group_code: {
         Args: { p_code: string; p_group_id: string }
         Returns: undefined

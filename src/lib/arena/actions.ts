@@ -14,6 +14,7 @@ import { findViolation } from "./constraint";
 import { judge, JudgeUnavailableError, runOnce, type RunOutcome } from "./judge0";
 import { isArenaLanguage } from "./languages";
 import { parseFinish, type SubmitResult } from "./model";
+import type { Json } from "@/types/database";
 
 // Arena amallari. Har bir ruxsat bazada tekshiriladi (RPC'lar); yashirin testlar
 // faqat shu yerda service_role orqali olinadi va Judge0'ga yuboriladi.
@@ -314,4 +315,20 @@ export async function updateArenaSetAction(setId: string, settings: z.input<type
   if (!data?.length) return { ok: false, error: m.mutations.forbidden };
   revalidatePath(`/${user.role}/arena`, "layout");
   return { ok: true, data: undefined };
+}
+
+// ---------------------------------------------------------------------
+// Mazmun paketini import qilish (markaz admini)
+// ---------------------------------------------------------------------
+export async function importArenaPackAction(key: string): Promise<Result<{ problems: number; quizSkipped: number }>> {
+  await requireRole("admin");
+  const { getPack } = await import("./packs");
+  const pack = getPack(key);
+  if (!pack) return { ok: false, error: m.mutations.notFound };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("arena_import_pack", { p_pack: pack as unknown as Json });
+  if (error) return fail(error);
+  const o = obj(data);
+  revalidatePath("/admin", "layout");
+  return { ok: true, data: { problems: num(o.problems), quizSkipped: num(o.quiz_skipped) } };
 }

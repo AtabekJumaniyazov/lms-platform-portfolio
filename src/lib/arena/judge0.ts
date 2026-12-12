@@ -92,6 +92,8 @@ async function call(path: string, init: RequestInit, timeoutMs = 20000): Promise
   }
 }
 
+/** Judge0 MAX_SUBMISSION_BATCH_SIZE (standart 20). Kamroq soʻrov — tunnel limitlari uchun ham foydali. */
+const BATCH = 20;
 const FIELDS = "token,status_id,status,stdout,stderr,compile_output,message,time,memory";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -112,11 +114,11 @@ export async function runBatch(
   const tokens = created.map((c) => c.token as string);
 
   const results = new Map<string, JudgeResult>();
-  let delay = 400;
+  let delay = 700;
   while (results.size < tokens.length) {
     if (Date.now() > deadline) throw new JudgeUnavailableError("judge_timeout");
     await sleep(delay);
-    delay = Math.min(1500, delay + 200);
+    delay = Math.min(2000, delay + 300);
     const pending = tokens.filter((t) => !results.has(t));
     const data = (await call(
       `/submissions/batch?tokens=${pending.join(",")}&base64_encoded=true&fields=${FIELDS}`,
@@ -163,7 +165,7 @@ export type JudgeOutcome = {
 };
 
 /**
- * Yuborishni tekshirish: avval namunalar, keyin yashirin testlar 10 tadan;
+ * Yuborishni tekshirish: avval namunalar, keyin yashirin testlar 20 tadan (Judge0 paket chegarasi);
  * birinchi xatoda toʻxtaydi. Kompilyatsiya xatosi birinchi testdayoq aniqlanadi.
  */
 export async function judge(
@@ -180,7 +182,7 @@ export async function judge(
   let maxMem = 0;
   const chunks: TestCase[][] = [];
   if (sampleCount > 0) chunks.push(tests.slice(0, sampleCount));
-  for (let i = sampleCount; i < tests.length; i += 10) chunks.push(tests.slice(i, i + 10));
+  for (let i = sampleCount; i < tests.length; i += BATCH) chunks.push(tests.slice(i, i + BATCH));
 
   for (const chunk of chunks) {
     const results = await runBatch(lang, source, chunk.map((t) => t.input), limits, deadline);
