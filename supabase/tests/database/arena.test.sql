@@ -460,5 +460,36 @@ select lives_ok($$ select public.start_quiz(tests.id('QZ')) $$, 'darslikdan keyi
 reset role;
 update public.lessons set min_read_minutes = null where id = tests.id('L1');
 
+-- Super admin: oʻqish vaqtini sozlash
+update public.lessons set min_read_minutes = 20 where id = tests.id('L1');
+update public.lesson_progress set completed_at = null, first_viewed_at = now()
+ where lesson_id = tests.id('L1') and student_id = tests.id('S1');
+select tests.as_user('S1');
+select is(public.my_lesson_read_minutes(tests.id('L1')), 20, 'oʻquvchi standart vaqtni koʻradi');
+select throws_ok($$ select public.set_lesson_read_minutes(tests.id('L1'), 5) $$, '42501', 'LMS:forbidden', 'oʻquvchi vaqtni oʻzgartira olmaydi');
+select throws_ok($$ select public.student_read_times(tests.id('S1')) $$, '42501', 'LMS:forbidden', 'oʻquvchi sozlamalarni koʻra olmaydi');
+select tests.as_user('T_A1');
+select throws_ok($$ select public.set_student_read_minutes(tests.id('S1'), null, 1) $$, '42501', 'LMS:forbidden', 'oʻqituvchi ham oʻzgartira olmaydi');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000f1","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$ select public.set_lesson_read_minutes(tests.id('L1'), 30) $$, 'super admin dars vaqtini oʻzgartiradi');
+select lives_ok($$ select public.set_student_read_minutes(tests.id('S1'), null, 10) $$, 'super admin oʻquvchi uchun umumiy vaqt qoʻyadi');
+select is((public.student_read_times(tests.id('S1')) ->> 'general')::int, 10, 'umumiy vaqt saqlandi');
+reset role;
+select tests.as_user('S1');
+select is(public.my_lesson_read_minutes(tests.id('L1')), 10, 'oʻquvchining umumiy vaqti dars standartidan ustun');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000f1","role":"authenticated"}', true);
+set local role authenticated;
+select lives_ok($$ select public.set_student_read_minutes(tests.id('S1'), tests.id('L1'), 0) $$, 'bitta dars uchun cheklovni olib tashlash');
+reset role;
+select tests.as_user('S1');
+select is(public.my_lesson_read_minutes(tests.id('L1')), null, 'dars+oʻquvchi sozlamasi eng ustun (0 — cheklovsiz)');
+select lives_ok($$ select public.complete_lesson(tests.id('L1')) $$, 'cheklovsiz oʻquvchi darhol yakunlaydi');
+reset role;
+select is((select count(*)::int from public.audit_logs where action in ('lesson.read_time', 'student.read_time')), 3, 'oʻzgarishlar auditga yozildi');
+select is((select min_read_minutes::int from public.lessons where id = tests.id('L1')), 30, 'dars standarti saqlandi');
+
 select * from finish();
 rollback;

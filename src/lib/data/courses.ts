@@ -407,3 +407,11 @@ export async function getMyProgress(courseId: string, studentId: string): Promis
     ]),
   );
 }
+
+/** Oʻquvchi uchun amaldagi oʻqish vaqti (dars standarti yoki super admin sozlamasi; null — cheklovsiz). */
+export async function getMyReadMinutes(lessonId: string): Promise<number | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_lesson_read_minutes", { p_lesson_id: lessonId });
+  if (error) throw new Error(error.message);
+  return typeof data === "number" && data > 0 ? data : null;
+}

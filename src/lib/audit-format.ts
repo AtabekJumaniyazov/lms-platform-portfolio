@@ -64,6 +64,8 @@ const FACT_FIELDS: Record<string, string[]> = {
   "payments.void": ["number", "amount", "reason"],
   "quiz_attempts.void": ["attempt_no", "score", "reason"],
   "arena_progress.reset": ["from_set", "solved", "quiz_attempts", "xp", "coins"],
+  "lesson.read_time": ["title", "from", "to"],
+  "student.read_time": ["student", "minutes"],
   "telegram_links.insert": ["kind", "tg_username"],
   "telegram_links.delete": ["kind", "tg_username", "via"],
   "announcements.insert": ["body", "audience", "recipients"],

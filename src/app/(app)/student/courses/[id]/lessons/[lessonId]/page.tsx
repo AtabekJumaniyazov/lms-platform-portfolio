@@ -10,6 +10,7 @@ import {
   getLesson,
   getLessonMaterials,
   getMyProgress,
+  getMyReadMinutes,
   getUploadLimits,
   publishedOnly,
 } from "@/lib/data/courses";
@@ -28,7 +29,7 @@ export default async function StudentLessonPage({ params }: PageProps<"/student/
   const [course, lesson] = await Promise.all([getCourse(id, user), getLesson(lessonId)]);
   if (!course || !lesson || lesson.courseId !== course.id) notFound();
 
-  const [outline, progress, materials, limits, videoUrl, assignments, now] = await Promise.all([
+  const [outline, progress, materials, limits, videoUrl, assignments, now, readMinutes] = await Promise.all([
     getCourseOutline(course.id).then(publishedOnly),
     getMyProgress(course.id, user.id),
     getLessonMaterials(lesson.id),
@@ -36,11 +37,12 @@ export default async function StudentLessonPage({ params }: PageProps<"/student/
     lesson.videoProvider === "upload" && lesson.videoPath ? signedVideoUrl(lesson.videoPath) : Promise.resolve(null),
     getLessonAssignmentItems(lesson.id, user.id),
     requestTime(),
+    getMyReadMinutes(lesson.id),
   ]);
 
   return (
     <LessonReader
-      lesson={lesson}
+      lesson={{ ...lesson, minReadMinutes: readMinutes }}
       materials={materials}
       videoUrl={videoUrl}
       outline={outline}

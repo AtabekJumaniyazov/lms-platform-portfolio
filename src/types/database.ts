@@ -2877,6 +2877,10 @@ export type Database = {
           total_lessons: number
         }[]
       }
+      my_lesson_read_minutes: {
+        Args: { p_lesson_id: string }
+        Returns: number | null
+      }
       my_quiz: { Args: { p_assignment_id: string }; Returns: Json }
       organization_member_counts: {
         Args: Record<PropertyKey, never>
@@ -2902,6 +2906,7 @@ export type Database = {
       platform_stats: { Args: { p_days?: number }; Returns: Json }
       quiz_attempt_view: { Args: { p_attempt_id: string }; Returns: Json }
       quiz_results: { Args: { p_assignment_id: string }; Returns: Json }
+      read_time_lessons: { Args: Record<PropertyKey, never>; Returns: Json }
       record_lesson_progress: {
         Args: {
           p_duration_seconds?: number
@@ -2991,6 +2996,10 @@ export type Database = {
         Args: { p_amount: number; p_from_month: string; p_group_id: string }
         Returns: undefined
       }
+      set_lesson_read_minutes: {
+        Args: { p_lesson_id: string; p_minutes: number | null }
+        Returns: undefined
+      }
       set_student_discount: {
         Args: {
           p_from_month: string
@@ -3000,6 +3009,10 @@ export type Database = {
           p_student_id: string
           p_value: number
         }
+        Returns: undefined
+      }
+      set_student_read_minutes: {
+        Args: { p_lesson_id: string | null; p_minutes: number | null; p_student_id: string }
         Returns: undefined
       }
       set_telegram_muted: {
@@ -3015,6 +3028,7 @@ export type Database = {
         Returns: Json
       }
       student_report: { Args: { p_student_id: string }; Returns: Json }
+      student_read_times: { Args: { p_student_id: string }; Returns: Json }
       student_tuition: { Args: { p_student_id: string }; Returns: Json }
       submission_inbox: {
         Args: {
