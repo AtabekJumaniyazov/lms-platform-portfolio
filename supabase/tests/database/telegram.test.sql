@@ -330,5 +330,16 @@ select tests.as_role('service_role');
 select is(public.telegram_unlink_chat(200), 1, '/stop: chatning qolgan ulanishlari uziladi');
 reset role;
 
+-- Ota-onalar uchun guruh taklifnomalari
+select tests.as_user('T_A1');
+select throws_ok($$ select public.create_parent_invites(tests.id('G1')) $$, '42501', 'LMS:forbidden', 'oʻqituvchi taklifnoma yarata olmaydi');
+select tests.as_user('ADM_B');
+select throws_ok($$ select public.create_parent_invites(tests.id('G1')) $$, 'P0001', 'LMS:not_found', 'boshqa markaz admini — yoʻq');
+select tests.as_user('ADM_A');
+select is(jsonb_array_length(public.create_parent_invites(tests.id('G1')) -> 'students'), 2, 'guruhdagi har bir oʻquvchiga kod');
+reset role;
+select is((select count(*)::int from private.telegram_codes
+            where kind = 'parent' and expires_at > now() + interval '29 days' and profile_id in (tests.id('S1'), tests.id('S2'))), 2, 'kodlar 30 kun amal qiladi');
+
 select * from finish();
 rollback;

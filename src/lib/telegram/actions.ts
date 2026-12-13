@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation/auth";
 import { announcementSchema, mutedSchema } from "@/lib/validation/telegram";
 import { idSchema } from "@/lib/validation/users";
+import QRCode from "qrcode";
 import { botUsername, callTelegram } from "./api";
 import { registerCommands } from "./bot";
 import { telegramConfigured, webhookSecret } from "./config";
@@ -110,4 +111,37 @@ export async function setupTelegramWebhookAction(): Promise<ActionResult> {
   await registerCommands();
   revalidatePath("/platform/settings");
   return { ok: true };
+}
+
+export type ParentInvite = { name: string; username: string; parents: number; url: string; qr: string };
+export type ParentInvitesResult =
+  | { ok: true; group: string; expiresAt: string; items: ParentInvite[] }
+  | { ok: false; error: string };
+
+/** Guruhning barcha oʻquvchilari uchun ota-ona taklifnomalari (QR bilan). Faqat admin; bazada ham tekshiriladi. */
+export async function createParentInvitesAction(groupId: string): Promise<ParentInvitesResult> {
+  await requireRole("admin");
+  if (!idSchema.safeParse(groupId).success) return { ok: false, error: mu.invalidValue };
+  if (!telegramConfigured()) return { ok: false, error: m.telegram.web.notConfigured };
+  const bot = await botUsername();
+  if (!bot) return { ok: false, error: m.telegram.web.botUnavailable };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_parent_invites", { p_group_id: groupId });
+  if (error) return { ok: false, error: dbErrorMessage(error) };
+  const o = (data ?? {}) as { group?: string; expires_at?: string; students?: unknown };
+  const rows = Array.isArray(o.students) ? (o.students as Record<string, unknown>[]) : [];
+  const items = await Promise.all(
+    rows.map(async (r) => {
+      const url = `https://t.me/${bot}?start=${String(r.code ?? "")}`;
+      const qr = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
+      return {
+        name: String(r.full_name ?? ""),
+        username: String(r.username ?? ""),
+        parents: Number(r.parents) || 0,
+        url,
+        qr,
+      };
+    }),
+  );
+  return { ok: true, group: String(o.group ?? ""), expiresAt: String(o.expires_at ?? ""), items };
 }

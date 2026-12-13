@@ -8,7 +8,7 @@ export const generateMetadata = localizedMetadata(() => ({ title: m.telegram.web
 export default async function AdminTelegramRoute({ searchParams }: PageProps<"/admin/telegram">) {
   await requireRole("admin");
   const query = await searchParams;
-  const tab = query.tab === "links" ? "links" : "announcements";
+  const tab = query.tab === "links" ? "links" : query.tab === "invites" ? "invites" : "announcements";
   const q = (typeof query.q === "string" ? query.q : "").trim().slice(0, 80);
   return <AdminTelegramPage tab={tab} q={q} />;
 }

@@ -2815,6 +2815,7 @@ export type Database = {
         }
         Returns: string
       }
+      create_parent_invites: { Args: { p_group_id: string }; Returns: Json }
       create_telegram_code: {
         Args: { p_kind: string; p_student_id?: string }
         Returns: string

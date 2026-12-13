@@ -13,6 +13,7 @@ import { categoriesFor } from "@/lib/telegram/render";
 import { webhookUrl } from "@/lib/telegram/url";
 import { cn, format } from "@/lib/utils";
 import { m } from "@/i18n";
+import { ParentInvites } from "./parent-invites";
 import {
   AnnouncementForm,
   ConnectButton,
@@ -93,18 +94,18 @@ export async function ProfileTelegramCard({ user }: { user: SessionUser }) {
 // =====================================================================
 // Admin: Telegram (eʼlonlar va ulanishlar)
 // =====================================================================
-type Tab = "announcements" | "links";
+type Tab = "announcements" | "links" | "invites";
 
 export async function AdminTelegramPage({ tab, q }: { tab: Tab; q: string }) {
-  const tabs: Tab[] = ["announcements", "links"];
+  const tabs: Tab[] = ["announcements", "invites", "links"];
   return (
     <div className="space-y-6">
       <PageHeader title={t.adminTitle} description={t.adminSubtitle} />
-      <nav className="flex flex-wrap gap-2" aria-label={t.adminTitle}>
+      <nav className="flex flex-wrap gap-2 print:hidden" aria-label={t.adminTitle}>
         {tabs.map((value) => (
           <Link
             key={value}
-            href={value === "announcements" ? "/admin/telegram" : "/admin/telegram?tab=links"}
+            href={value === "announcements" ? "/admin/telegram" : `/admin/telegram?tab=${value}`}
             aria-current={value === tab ? "page" : undefined}
             className={cn(
               "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors",
@@ -115,9 +116,14 @@ export async function AdminTelegramPage({ tab, q }: { tab: Tab; q: string }) {
           </Link>
         ))}
       </nav>
-      {tab === "links" ? <LinksTab q={q} /> : <AnnouncementsTab />}
+      {tab === "links" ? <LinksTab q={q} /> : tab === "invites" ? <InvitesTab /> : <AnnouncementsTab />}
     </div>
   );
+}
+
+async function InvitesTab() {
+  const groups = await getGroupOptions();
+  return <ParentInvites groups={groups} />;
 }
 
 async function AnnouncementsTab() {
