@@ -1,0 +1,67 @@
+# Har kecha bazaning zaxira nusxasi (Supabase bepul tarifida avtomatik zaxira yo'q).
+# Nusxa GitHub Actions "artifact" sifatida 30 kun saqlanadi (ombor yopiq — faqat siz ko'rasiz).
+# Qo'shimcha foyda: har kungi so'rov bazani faol saqlaydi.
+#
+# Sozlash (bir marta): GitHub -> Settings -> Secrets and variables -> Actions -> New repository secret
+#   Nomi:  SUPABASE_DB_URL
+#   Qiymat: Supabase -> Connect -> "Session pooler" ulanish satri (parol bilan)
+# Qo'lda ishga tushirish: Actions -> "Baza zaxirasi" -> Run workflow.
+name: Baza zaxirasi
+
+on:
+  schedule:
+    - cron: "37 21 * * *" # har kuni 02:37 (Toshkent)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: postgres:17
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Sozlama bormi
+        id: check
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::warning::SUPABASE_DB_URL sozlanmagan — zaxira olinmadi."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ilova ma'lumotlari (public, private)
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          mkdir -p backup
+          stamp=$(date -u +%Y-%m-%d)
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=public --schema=private \
+            --format=custom --file="backup/lms-$stamp.dump"
+          echo "stamp=$stamp" >> "$GITHUB_ENV"
+
+      - name: Foydalanuvchilar (auth.users, auth.identities)
+        if: steps.check.outputs.ok == 'true'
+        continue-on-error: true
+        run: |
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --data-only \
+            --table=auth.users --table=auth.identities \
+            --format=custom --file="backup/auth-$stamp.dump"
+
+      - name: Tekshiruv
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          ls -la backup
+          pg_restore --list "backup/lms-$stamp.dump" | grep -c "TABLE DATA" | xargs echo "Jadvallar soni:"
+
+      - name: Saqlash
+        if: steps.check.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: baza-zaxirasi-${{ env.stamp }}
+          path: backup/
+          retention-days: 30
+          if-no-files-found: error
