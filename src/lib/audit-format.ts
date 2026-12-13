@@ -63,6 +63,7 @@ const FACT_FIELDS: Record<string, string[]> = {
   "payments.insert": ["number", "amount", "paid_on", "method"],
   "payments.void": ["number", "amount", "reason"],
   "quiz_attempts.void": ["attempt_no", "score", "reason"],
+  "arena_progress.reset": ["from_set", "solved", "quiz_attempts", "xp", "coins"],
   "telegram_links.insert": ["kind", "tg_username"],
   "telegram_links.delete": ["kind", "tg_username", "via"],
   "announcements.insert": ["body", "audience", "recipients"],

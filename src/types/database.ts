@@ -2694,6 +2694,11 @@ export type Database = {
       }
       arena_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       arena_pack_status: { Args: { p_course_title: string }; Returns: Json }
+      arena_reset_scope: { Args: { p_student_id: string }; Returns: Json }
+      arena_reset_student: {
+        Args: { p_apply?: boolean; p_from_set_id: string; p_student_id: string }
+        Returns: Json
+      }
       arena_set_group_code: {
         Args: { p_code: string; p_group_id: string }
         Returns: undefined

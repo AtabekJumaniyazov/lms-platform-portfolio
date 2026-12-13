@@ -371,5 +371,78 @@ select ok((select bool_and(q.language is null or q.language = 'python') from pub
             where q.id = any ((select question_ids from public.quiz_attempts where id = tests.v('lt'))::uuid[])), 'faqat python va umumiy savollar');
 select is((select cardinality(question_ids) from public.quiz_attempts where id = tests.v('lt')), 2, 'urinishda 2 savol');
 
+-- =====================================================================
+-- Natijalarni tozalash (super admin)
+-- =====================================================================
+insert into auth.users (id, email, raw_app_meta_data) values
+  ('00000000-0000-4000-8000-0000000000f1', 'owner@lms.local', '{"lms_role":"super_admin","full_name":"Platforma egasi","must_change_password":false}');
+insert into public.arena_sets (id, course_id, slug, title, position, is_published)
+values ('70000000-0000-4000-8000-0000000000f2', tests.id('C1'), 'for', 'For', 5, true);
+insert into public.arena_problems (id, set_id, position, code, title, statement, samples, xp, coins)
+values ('80000000-0000-4000-8000-0000000000f3', '70000000-0000-4000-8000-0000000000f2', 0, 'For 1', 'Sikl', 'x', '[]', 30, 12);
+insert into public.arena_progress (problem_id, student_id, set_id, course_id, organization_id, attempts, solved_at)
+values ('80000000-0000-4000-8000-0000000000f3', tests.id('S1'), '70000000-0000-4000-8000-0000000000f2', tests.id('C1'), tests.id('orgA'), 1, now());
+insert into public.arena_submissions (problem_id, set_id, student_id, course_id, organization_id, language, source, status, xp_awarded, coins_awarded)
+values ('80000000-0000-4000-8000-0000000000f3', '70000000-0000-4000-8000-0000000000f2', tests.id('S1'), tests.id('C1'), tests.id('orgA'), 'python', 'print(1)', 'accepted', 30, 12);
+select private.arena_profile(tests.id('S1'));
+update public.arena_profiles set xp = xp + 30, coins = coins + 12 where student_id = tests.id('S1');
+insert into tests.vals values ('before', (select to_jsonb(ap) from public.arena_profiles ap where student_id = tests.id('S1')));
+insert into tests.vals values ('s2_before', jsonb_build_object(
+  'progress', (select count(*) from public.arena_progress where student_id = tests.id('S2')),
+  'subs', (select count(*) from public.arena_submissions where student_id = tests.id('S2')),
+  'quiz', (select count(*) from public.quiz_attempts where student_id = tests.id('S2'))));
+insert into tests.vals values ('set0_before', to_jsonb((select count(*) from public.arena_progress where student_id = tests.id('S1') and set_id = tests.id('SET'))));
+
+select tests.as_user('ADM_A');
+select throws_ok($$ select public.arena_reset_student(tests.id('S1'), '70000000-0000-4000-8000-0000000000f2', true) $$, '42501', null, 'markaz admini tozalay olmaydi');
+select throws_ok($$ select public.arena_reset_scope(tests.id('S1')) $$, '42501', null, 'markaz admini ko''ra olmaydi');
+reset role;
+select tests.as_user('S1');
+select throws_ok($$ select public.arena_reset_student(tests.id('S1'), '70000000-0000-4000-8000-0000000000f2', true) $$, '42501', null, 'o''quvchi o''zini tozalay olmaydi');
+reset role;
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000f1","role":"authenticated"}', true);
+set local role authenticated;
+select ok(jsonb_array_length(public.arena_reset_scope(tests.id('S1')) -> 'sets') >= 2, 'scope: o''quvchi mavzulari');
+select throws_ok($$ select public.arena_reset_scope(tests.id('T_A1')) $$, 'P0002', null, 'o''qituvchi — o''quvchi emas');
+insert into tests.vals values ('pre', public.arena_reset_student(tests.id('S1'), '70000000-0000-4000-8000-0000000000f2'));
+reset role;
+select is((tests.j('pre') ->> 'applied')::boolean, false, 'oldindan ko''rish');
+select is((tests.j('pre') ->> 'solved')::int, 1, 'oldindan: 1 yechilgan');
+select is((tests.j('pre') ->> 'xp')::int, 30, 'oldindan: 30 XP');
+select is((tests.j('pre') ->> 'coins')::int, 12, 'oldindan: 12 tanga');
+select is((select count(*)::int from public.arena_progress where set_id = '70000000-0000-4000-8000-0000000000f2'), 1, 'oldindan ko''rish hech narsani o''zgartirmadi');
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000f1","role":"authenticated"}', true);
+set local role authenticated;
+insert into tests.vals values ('done', public.arena_reset_student(tests.id('S1'), '70000000-0000-4000-8000-0000000000f2', true));
+reset role;
+select is((select count(*)::int from public.arena_progress where student_id = tests.id('S1') and set_id = '70000000-0000-4000-8000-0000000000f2'), 0, 'For progressi tozalandi');
+select is((select count(*)::int from public.arena_submissions where student_id = tests.id('S1') and set_id = '70000000-0000-4000-8000-0000000000f2'), 0, 'For yechimlari tozalandi');
+select is((select count(*)::int from public.arena_progress where student_id = tests.id('S1') and set_id = tests.id('SET')), (tests.j('set0_before'))::text::int, 'oldingi mavzu (Beginner) saqlandi');
+select is((select xp from public.arena_profiles where student_id = tests.id('S1')), (tests.j('before') ->> 'xp')::int - 30, 'XP 30 ga kamaydi');
+select is((select coins from public.arena_profiles where student_id = tests.id('S1')), (tests.j('before') ->> 'coins')::int - 12, 'tangalar 12 ga kamaydi');
+select is((select xp_delta from public.arena_ledger where student_id = tests.id('S1') and reason = 'reset' order by id desc limit 1), -30, 'daftarda reset yozuvi');
+select is((select count(*)::int from public.audit_logs where action = 'arena_progress.reset' and entity_id = tests.id('S1')::text), 1, 'audit yozildi');
+
+-- Butun kursdan: darslik belgisi va test urinishlari ham tozalanadi
+insert into public.lesson_progress (lesson_id, student_id, course_id, organization_id, completed_at)
+values (tests.id('L1'), tests.id('S1'), tests.id('C1'), tests.id('orgA'), now())
+on conflict (lesson_id, student_id) do update set completed_at = now();
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000f1","role":"authenticated"}', true);
+set local role authenticated;
+insert into tests.vals values ('all', public.arena_reset_student(tests.id('S1'), tests.id('SET'), true));
+reset role;
+select is((select completed_at from public.lesson_progress where lesson_id = tests.id('L1') and student_id = tests.id('S1')), null, 'darslik belgisi olib tashlandi');
+select is((select count(*)::int from public.quiz_attempts where assignment_id = tests.id('QZ') and student_id = tests.id('S1')), 0, 'test urinishlari tozalandi');
+select is((select count(*)::int from public.submissions where assignment_id = tests.id('QZ') and student_id = tests.id('S1')), 0, 'test topshiriqlari tozalandi');
+select is((select count(*)::int from public.arena_progress where student_id = tests.id('S1') and course_id = tests.id('C1')), 0, 'kursdagi barcha progress tozalandi');
+select ok((select coins >= 0 and xp >= 0 from public.arena_profiles where student_id = tests.id('S1')), 'XP va tanga manfiy emas');
+select is(jsonb_build_object(
+  'progress', (select count(*) from public.arena_progress where student_id = tests.id('S2')),
+  'subs', (select count(*) from public.arena_submissions where student_id = tests.id('S2')),
+  'quiz', (select count(*) from public.quiz_attempts where student_id = tests.id('S2'))), tests.j('s2_before'), 'boshqa o''quvchiga tegilmadi');
+select ok((tests.j('s2_before') ->> 'progress')::int + (tests.j('s2_before') ->> 'subs')::int + (tests.j('s2_before') ->> 'quiz')::int > 0, 'S2 da solishtirish uchun ma''lumot bor');
+
 select * from finish();
 rollback;
