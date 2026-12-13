@@ -183,9 +183,49 @@ export function LessonPlayer({
   );
 }
 
-/** Videosiz dars uchun "Darsni tugatdim" tugmasi. */
-export function CompleteLessonButton({ lessonId, completed }: { lessonId: string; completed: boolean }) {
+/** "mm:ss" koʻrinishi. */
+function clock(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const mm = Math.floor(total / 60);
+  const ss = total % 60;
+  return `${mm}:${String(ss).padStart(2, "0")}`;
+}
+
+/**
+ * Videosiz dars uchun "Darsni tugatdim" tugmasi.
+ * minReadMinutes berilsa, tugma dars ochilganidan shuncha vaqt oʻtguncha bloklanadi
+ * (asosiy tekshiruv serverda — complete_lesson; bu yerda faqat qulay taymer).
+ */
+export function CompleteLessonButton({
+  lessonId,
+  completed,
+  minReadMinutes = null,
+  firstViewedAt = null,
+}: {
+  lessonId: string;
+  completed: boolean;
+  minReadMinutes?: number | null;
+  firstViewedAt?: string | null;
+}) {
   const [pending, startTransition] = useTransition();
+  const [now, setNow] = useState<number | null>(null);
+  const [start, setStart] = useState<number | null>(() => (firstViewedAt ? Date.parse(firstViewedAt) : null));
+
+  useEffect(() => {
+    if (completed || !minReadMinutes) return;
+    const tick = () => {
+      const t = Date.now();
+      setStart((s) => s ?? t);
+      setNow(t);
+    };
+    const first = window.setTimeout(tick, 0);
+    const id = window.setInterval(tick, 1000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
+  }, [completed, minReadMinutes]);
+
   if (completed) {
     return (
       <p className="flex items-center gap-2 text-sm font-medium text-success">
@@ -193,19 +233,34 @@ export function CompleteLessonButton({ lessonId, completed }: { lessonId: string
       </p>
     );
   }
+
+  const unlockAt = minReadMinutes && start !== null ? start + minReadMinutes * 60_000 : null;
+  const left = minReadMinutes ? (unlockAt !== null && now !== null ? unlockAt - now : minReadMinutes * 60_000) : 0;
+  const locked = left > 0;
+
   return (
-    <Button
-      disabled={pending}
-      onClick={() =>
-        startTransition(async () => {
-          const result = await completeLessonAction(lessonId);
-          if (!result.ok) toast.error(result.error);
-          else toast.success(l.toastCompleted);
-        })
-      }
-    >
-      {pending ? <Loader2Icon className="animate-spin" /> : <CheckCircle2Icon />} {l.markComplete}
-    </Button>
+    <div className="flex flex-wrap items-center gap-3">
+      <Button
+        disabled={pending || locked}
+        onClick={() =>
+          startTransition(async () => {
+            const result = await completeLessonAction(lessonId);
+            if (!result.ok) toast.error(result.error);
+            else toast.success(l.toastCompleted);
+          })
+        }
+      >
+        {pending ? <Loader2Icon className="animate-spin" /> : <CheckCircle2Icon />} {l.markComplete}
+      </Button>
+      {locked ? (
+        <p className="text-sm text-muted-foreground" aria-live="off">
+          <span className="font-medium tabular-nums text-foreground">
+            {l.readCountdown.replace("{time}", clock(left))}
+          </span>
+          <span className="block text-xs">{l.readMinHint.replace("{min}", String(minReadMinutes))}</span>
+        </p>
+      ) : null}
+    </div>
   );
 }
 

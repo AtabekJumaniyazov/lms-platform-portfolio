@@ -230,6 +230,8 @@ export type LessonDetail = {
   videoPath: string | null;
   isPublished: boolean;
   updatedAt: string;
+  /** Darsni tugatishdan oldin oʻqish uchun kerakli daqiqalar (null — cheklovsiz). */
+  minReadMinutes: number | null;
   topicTitle: string;
   moduleTitle: string;
 };
@@ -239,7 +241,7 @@ export async function getLesson(lessonId: string): Promise<LessonDetail | null> 
   const { data, error } = await supabase
     .from("lessons")
     .select(
-      "id, course_id, organization_id, topic_id, title, body, video_provider, youtube_video_id, video_path, is_published, updated_at, topic:topics(title, module:modules(title))",
+      "id, course_id, organization_id, topic_id, title, body, video_provider, youtube_video_id, video_path, is_published, updated_at, min_read_minutes, topic:topics(title, module:modules(title))",
     )
     .eq("id", lessonId)
     .maybeSingle();
@@ -257,6 +259,7 @@ export async function getLesson(lessonId: string): Promise<LessonDetail | null> 
     videoPath: data.video_path,
     isPublished: data.is_published,
     updatedAt: data.updated_at,
+    minReadMinutes: data.min_read_minutes,
     topicTitle: data.topic?.title ?? "",
     moduleTitle: data.topic?.module?.title ?? "",
   };
@@ -375,14 +378,20 @@ export async function listStudentCourses(): Promise<StudentCourse[]> {
     .sort((a, b) => (b.lastViewedAt ?? "").localeCompare(a.lastViewedAt ?? "") || a.title.localeCompare(b.title));
 }
 
-export type LessonProgress = { completed: boolean; position: number; duration: number | null };
+export type LessonProgress = {
+  completed: boolean;
+  position: number;
+  duration: number | null;
+  /** Dars birinchi ochilgan vaqt (ISO). */
+  firstViewedAt: string;
+};
 
 /** Oʻquvchining shu kursdagi darslar progressi (RLS: faqat oʻziniki). */
 export async function getMyProgress(courseId: string, studentId: string): Promise<Map<string, LessonProgress>> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("lesson_progress")
-    .select("lesson_id, completed_at, video_position_seconds, video_duration_seconds")
+    .select("lesson_id, completed_at, video_position_seconds, video_duration_seconds, first_viewed_at")
     .eq("course_id", courseId)
     .eq("student_id", studentId);
   if (error) throw new Error(error.message);
@@ -393,6 +402,7 @@ export async function getMyProgress(courseId: string, studentId: string): Promis
         completed: row.completed_at !== null,
         position: row.video_position_seconds,
         duration: row.video_duration_seconds,
+        firstViewedAt: row.first_viewed_at,
       },
     ]),
   );

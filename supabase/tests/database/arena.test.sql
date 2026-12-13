@@ -444,5 +444,21 @@ select is(jsonb_build_object(
   'quiz', (select count(*) from public.quiz_attempts where student_id = tests.id('S2'))), tests.j('s2_before'), 'boshqa o''quvchiga tegilmadi');
 select ok((tests.j('s2_before') ->> 'progress')::int + (tests.j('s2_before') ->> 'subs')::int + (tests.j('s2_before') ->> 'quiz')::int > 0, 'S2 da solishtirish uchun ma''lumot bor');
 
+-- Darslikni kamida 20 daqiqa oʻqish va test darvozasi
+select is((select min_read_minutes::int from public.lessons where id = tests.id('L1')), 20, 'arena darsligiga 20 daqiqa qoʻyildi');
+select tests.as_user('S1');
+select throws_ok($$ select public.start_quiz(tests.id('QZ')) $$, 'P0001', 'LMS:quiz_lesson_first', 'darsliksiz test boshlanmaydi');
+select lives_ok($$ select public.record_lesson_progress(tests.id('L1'), null, null) $$, 'darslik ochildi');
+select throws_ok($$ select public.complete_lesson(tests.id('L1')) $$, 'P0001', 'LMS:lesson_min_time', '20 daqiqadan oldin yakunlab boʻlmaydi');
+reset role;
+update public.lesson_progress set first_viewed_at = now() - interval '21 minutes'
+ where lesson_id = tests.id('L1') and student_id = tests.id('S1');
+select tests.as_user('S1');
+select lives_ok($$ select public.complete_lesson(tests.id('L1')) $$, '20 daqiqadan keyin yakunlanadi');
+select lives_ok($$ select public.complete_lesson(tests.id('L1')) $$, 'qayta yakunlash xato bermaydi');
+select lives_ok($$ select public.start_quiz(tests.id('QZ')) $$, 'darslikdan keyin test boshlanadi');
+reset role;
+update public.lessons set min_read_minutes = null where id = tests.id('L1');
+
 select * from finish();
 rollback;

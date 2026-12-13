@@ -1748,6 +1748,7 @@ export type Database = {
           created_by: string | null
           id: string
           is_published: boolean
+          min_read_minutes: number | null
           organization_id: string
           position: number
           title: string
@@ -1765,6 +1766,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           is_published?: boolean
+          min_read_minutes?: number | null
           organization_id: string
           position?: number
           title: string
@@ -1781,6 +1783,7 @@ export type Database = {
           created_by?: string | null
           id?: string
           is_published?: boolean
+          min_read_minutes?: number | null
           organization_id?: string
           position?: number
           title?: string

@@ -111,7 +111,12 @@ export function LessonReader({
                   </p>
                 )
               ) : (
-                <CompleteLessonButton lessonId={lesson.id} completed={completed} />
+                <CompleteLessonButton
+                  lessonId={lesson.id}
+                  completed={completed}
+                  minReadMinutes={lesson.minReadMinutes}
+                  firstViewedAt={own?.firstViewedAt ?? null}
+                />
               )}
             </div>
           ) : null}

@@ -165,6 +165,7 @@ export function ArenaPlay({
   const [panel, setPanel] = useState<"run" | "result">("run");
   const [hints, setHints] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<"run" | "submit" | null>(null);
+  const [took, setTook] = useState<number | null>(null);
   const [profile, setProfile] = useState(initialProfile);
   const [levelUp, setLevelUp] = useState<{ from: number; to: number } | null>(null);
   const [started, setStarted] = useState(false);
@@ -343,7 +344,9 @@ export function ArenaPlay({
     if (!problem || busy) return;
     setBusy("run");
     setPanel("run");
+    const t0 = performance.now();
     const res = await runCodeAction(problem.id, lang, code, stdin);
+    setTook(performance.now() - t0);
     setBusy(null);
     if (!res.ok) {
       toast.error(res.error);
@@ -357,7 +360,10 @@ export function ArenaPlay({
     setBusy("submit");
     setPanel("result");
     setResult(null);
+    setTook(null);
+    const t0 = performance.now();
     const res = await submitCodeAction(problem.id, lang, code);
+    setTook(performance.now() - t0);
     setBusy(null);
     if (!res.ok) {
       toast.error(res.error);
@@ -697,7 +703,7 @@ export function ArenaPlay({
                       ) : null}
                     </p>
                     <pre className="min-h-24 flex-1 overflow-auto rounded-md border bg-muted/40 p-2 font-mono text-sm whitespace-pre-wrap">
-                      {busy === "run" ? a.running : runOut ? runOut.compileOutput || runOut.stdout || runOut.stderr : ""}
+                      {busy === "run" ? <JudgeTimer label={a.running} inline /> : runOut ? runOut.compileOutput || runOut.stdout || runOut.stderr : ""}
                     </pre>
                     {runOut?.stderr && runOut.stdout ? (
                       <pre className="max-h-24 overflow-auto rounded-md border border-destructive/30 bg-destructive/5 p-2 font-mono text-xs whitespace-pre-wrap text-destructive">
@@ -707,15 +713,18 @@ export function ArenaPlay({
                   </div>
                 </div>
               ) : busy === "submit" ? (
-                <p className="flex items-center gap-2 text-muted-foreground">
-                  <Loader2Icon className="size-4 animate-spin" /> {a.judging}
-                </p>
+                <JudgeTimer label={a.judging} tips />
               ) : result ? (
                 <div className={cn("space-y-2", result.status === "accepted" ? "arena-pop" : "arena-shake")}>
                   <p className={cn("text-lg font-semibold", verdictTone(result.status))}>
                     {result.status === "accepted" ? "✅ " : "❌ "}
                     {a.verdicts[result.status as keyof typeof a.verdicts] ?? result.status}
                   </p>
+                  {took !== null ? (
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {a.judgeTook.replace("{s}", (took / 1000).toFixed(2))}
+                    </p>
+                  ) : null}
                   {result.status !== "constraint" && result.total ? (
                     <p className="text-muted-foreground">
                       {format(a.testsPassed, { passed: result.passed, total: result.total })}
@@ -866,6 +875,46 @@ export function ArenaPlay({
           )}
         </Overlay>
       ) : null}
+    </div>
+  );
+}
+
+/** Tekshiruv davomida jonli sekundomer (ms aniqlikda) va almashib turuvchi maslahatlar. */
+function JudgeTimer({ label, tips = false, inline = false }: { label: string; tips?: boolean; inline?: boolean }) {
+  const a = m.arena;
+  const [ms, setMs] = useState(0);
+  useEffect(() => {
+    const t0 = performance.now();
+    let raf = 0;
+    const loop = () => {
+      setMs(performance.now() - t0);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const secs = (ms / 1000).toFixed(3);
+  if (inline) {
+    return (
+      <span className="tabular-nums">
+        {label} {secs} s
+      </span>
+    );
+  }
+  const tip = tips && a.judgeTips.length ? a.judgeTips[Math.floor(ms / 4500) % a.judgeTips.length] : null;
+  return (
+    <div className="space-y-3" role="status" aria-live="polite">
+      <p className="flex items-center gap-2 text-muted-foreground">
+        <Loader2Icon className="size-4 animate-spin" aria-hidden /> {label}
+      </p>
+      <p className="font-mono text-3xl font-semibold tabular-nums" aria-hidden>
+        {secs}
+        <span className="ml-1 text-base font-normal text-muted-foreground">s</span>
+      </p>
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+        <div className="arena-judge-bar h-full w-1/3 rounded-full bg-primary" />
+      </div>
+      {tip ? <p className="text-sm text-muted-foreground">💡 {tip}</p> : null}
     </div>
   );
 }
