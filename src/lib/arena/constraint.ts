@@ -6,6 +6,8 @@ import type { ArenaLanguage } from "./languages";
 export type ConstraintRule = {
   forbid_words?: string[];
   forbid_chars?: string;
+  /** Koʻp belgili ketma-ketliklar, masalan Python'dagi daraja `**` */
+  forbid_seq?: string[];
   message?: string;
 };
 
@@ -19,6 +21,11 @@ export function stripCommentsAndStrings(code: string, lang: ArenaLanguage): stri
     s = s.replace(/\/\*[\s\S]*?\*\//g, "");
     s = s.replace(/\/\/[^\n]*/g, "");
     s = s.replace(/`(?:\\.|[^`\\])*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/g, '""');
+    // Kutubxona ulash qatorlari amal emas: #include <bits/stdc++.h>, import java.util.*;
+    if (lang === "cpp") s = s.replace(/^[ \t]*#[^\n]*/gm, "");
+    if (lang === "java") s = s.replace(/^[ \t]*(?:import|package)\s[^;\n]*;/gm, "");
+    // JS regex literal (masalan split(/\s+/)) boʻlish amali emas
+    if (lang === "javascript") s = s.replace(/([(,=:]\s*)\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[dgimsuy]*/g, "$1RE");
   }
   return s;
 }
@@ -37,6 +44,9 @@ export function findViolation(rule: ConstraintRule | null | undefined, code: str
   }
   for (const word of rule.forbid_words ?? []) {
     if (new RegExp(`\\b${escapeRegex(word)}\\b`).test(clean)) return word;
+  }
+  for (const seq of rule.forbid_seq ?? []) {
+    if (seq && clean.includes(seq)) return seq;
   }
   for (const ch of rule.forbid_chars ?? "") {
     if (clean.includes(ch)) return ch;

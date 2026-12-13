@@ -55,6 +55,18 @@ describe("constraint", () => {
     expect(stripCommentsAndStrings("const s = `if ${x}`;", "javascript")).toBe('const s = "";');
   });
   it("qoida yoʻq — null", () => expect(findViolation(null, "if", "python")).toBeNull());
+  it("boʻlish/koʻpaytirish taqiqi: #include, import va JS regex hisoblanmaydi", () => {
+    const ops = { forbid_chars: "*/%[", forbid_seq: ["**"] };
+    expect(findViolation(ops, "#include <bits/stdc++.h>\nint main(){ long long a; cin >> a; }", "cpp")).toBeNull();
+    expect(findViolation(ops, "import java.util.*;\npublic class Main { public static void main(String[] args) {} }", "java")).toBeNull();
+    expect(
+      findViolation(ops, "const data = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/);\nconsole.log(data.shift());", "javascript"),
+    ).toBeNull();
+    expect(findViolation(ops, "int x = a / b;", "cpp")).toBe("/");
+    expect(findViolation(ops, "const y = (a + b) / 2;", "javascript")).toBe("/");
+    expect(findViolation({ forbid_seq: ["**"] }, "print(a ** 2)", "python")).toBe("**");
+    expect(findViolation({ forbid_seq: ["**"] }, "print(a * a)", "python")).toBeNull();
+  });
 });
 
 describe("game", () => {

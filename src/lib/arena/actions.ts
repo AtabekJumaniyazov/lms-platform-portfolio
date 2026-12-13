@@ -326,9 +326,18 @@ export async function importArenaPackAction(key: string): Promise<Result<{ probl
   const pack = getPack(key);
   if (!pack) return { ok: false, error: m.mutations.notFound };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("arena_import_pack", { p_pack: pack as unknown as Json });
-  if (error) return fail(error);
-  const o = obj(data);
+  // Har bir mavzu alohida chaqiruv: so'rov hajmi va statement_timeout chegarasidan uzoq turadi.
+  // RPC idempotent (kod bo'yicha yangilaydi), shuning uchun yarim yo'lda to'xtasa — qayta bosish yetarli.
+  let problems = 0;
+  let quizSkipped = 0;
+  for (const set of pack.sets) {
+    const part = { ...pack, sets: [set] };
+    const { data, error } = await supabase.rpc("arena_import_pack", { p_pack: part as unknown as Json });
+    if (error) return fail(error);
+    const o = obj(data);
+    problems += num(o.problems);
+    quizSkipped += num(o.quiz_skipped);
+  }
   revalidatePath("/admin", "layout");
-  return { ok: true, data: { problems: num(o.problems), quizSkipped: num(o.quiz_skipped) } };
+  return { ok: true, data: { problems, quizSkipped } };
 }
