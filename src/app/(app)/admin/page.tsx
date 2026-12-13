@@ -13,6 +13,7 @@ import {
 import { GroupsCard } from "@/components/groups-card";
 import { PageHeader, StatCard, StatGrid } from "@/components/page";
 import { ActivityCard } from "@/components/reports/activity";
+import { JudgeUsageCard } from "@/components/reports/judge-usage";
 import { ScheduleLink, SessionListCard } from "@/components/schedule/schedule-cards";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
@@ -101,6 +102,8 @@ export default async function AdminDashboardPage() {
           hint={tuition ? format(d.stats.debtHint, { count: tuition.debtors }) : undefined}
         />
       </StatGrid>
+
+      <JudgeUsageCard />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <SessionListCard

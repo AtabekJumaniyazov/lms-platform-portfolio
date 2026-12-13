@@ -2904,6 +2904,8 @@ export type Database = {
           total_lessons: number
         }[]
       }
+      judge_usage_add: { Args: { p_runs: number }; Returns: undefined }
+      judge_usage_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       my_lesson_read_minutes: {
         Args: { p_lesson_id: string }
         Returns: number | null

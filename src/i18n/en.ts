@@ -1997,6 +1997,14 @@ export const en: Messages = {
       kinds: { self: "self", parent: "parent" },
     },
   },
+  judgeUsage: {
+    title: "Compiler usage",
+    text: "This month: {used} / {limit} runs ({pct}%)",
+    today: "Today: {n}",
+    forecast: "Month forecast: {n}",
+    warn: "The limit is running out. Consider fewer tests or a paid plan.",
+    hint: "Each hidden test is one run. Free plan: {limit} per month.",
+  },
   readTime: {
     title: "Lesson reading time",
     subtitle: "How many minutes a lesson must be read before its quiz opens — per lesson and per student",

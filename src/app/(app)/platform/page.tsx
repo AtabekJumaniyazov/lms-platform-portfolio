@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Building2Icon, CheckCircle2Icon, ChevronRightIcon, GraduationCapIcon, ShieldCheckIcon, UsersIcon, XCircleIcon } from "lucide-react";
 import { EmptyState, PageHeader, StatCard, StatGrid, StatusBadge } from "@/components/page";
 import { ActivityCard } from "@/components/reports/activity";
+import { JudgeUsageCard } from "@/components/reports/judge-usage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -82,6 +83,8 @@ export default async function PlatformPage() {
         <StatCard label={d.stats.teachers} value={teachersRes.count ?? 0} icon={UsersIcon} />
         <StatCard label={d.stats.students} value={studentsRes.count ?? 0} icon={GraduationCapIcon} />
       </StatGrid>
+
+      <JudgeUsageCard />
 
       {activity ? <ActivityCard activity={activity} /> : null}
 

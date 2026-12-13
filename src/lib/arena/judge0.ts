@@ -1,5 +1,6 @@
 import "server-only";
 import { clip, outputsMatch, type CheckerKind } from "./checker";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { DEFAULT_JUDGE0_IDS, TIME_FACTOR, type ArenaLanguage } from "./languages";
 
 // Judge0 CE mijozi. Server maktab kompyuterida (Docker) ishlaydi va tunnel orqali
@@ -97,6 +98,16 @@ const BATCH = 20;
 const FIELDS = "token,status_id,status,stdout,stderr,compile_output,message,time,memory";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Sarfni hisoblash (kompilyator limiti uchun). Xato tekshiruvga taʼsir qilmaydi. */
+async function recordUsage(runs: number): Promise<void> {
+  try {
+    const { error } = await createAdminClient().rpc("judge_usage_add", { p_runs: runs });
+    if (error) console.error("judge usage:", error.message);
+  } catch (e) {
+    console.error("judge usage:", e instanceof Error ? e.message : e);
+  }
+}
+
 /** Bir nechta kirish uchun dastur ishga tushiriladi; natijalar kirish tartibida. */
 export async function runBatch(
   lang: ArenaLanguage,
@@ -112,6 +123,7 @@ export async function runBatch(
   })) as Array<{ token?: string; error?: unknown }>;
   if (!Array.isArray(created) || created.some((c) => !c.token)) throw new JudgeUnavailableError("judge_rejected");
   const tokens = created.map((c) => c.token as string);
+  await recordUsage(tokens.length);
 
   const results = new Map<string, JudgeResult>();
   let delay = 700;

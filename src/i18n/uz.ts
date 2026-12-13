@@ -1997,6 +1997,14 @@ export const uz = {
       kinds: { self: "oʻzi", parent: "ota-ona" },
     },
   },
+  judgeUsage: {
+    title: "Kompilyator sarfi",
+    text: "Bu oy: {used} / {limit} ishga tushirish ({pct}%)",
+    today: "Bugun: {n}",
+    forecast: "Oy oxirigacha taxminan: {n}",
+    warn: "Limit tugashga yaqin. Testlar sonini qisqartirish yoki pullik tarifga oʻtishni oʻylab koʻring.",
+    hint: "Har bir yashirin test — bitta ishga tushirish. Bepul tarif: oyiga {limit}.",
+  },
   readTime: {
     title: "Darslikni oʻqish vaqti",
     subtitle: "Test ochilishidan oldin darslik kamida necha daqiqa oʻqilishi kerak — dars boʻyicha va alohida oʻquvchi uchun",
