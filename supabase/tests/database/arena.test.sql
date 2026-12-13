@@ -491,5 +491,33 @@ reset role;
 select is((select count(*)::int from public.audit_logs where action in ('lesson.read_time', 'student.read_time')), 3, 'oʻzgarishlar auditga yozildi');
 select is((select min_read_minutes::int from public.lessons where id = tests.id('L1')), 30, 'dars standarti saqlandi');
 
+-- Mavzu testi himoyasi
+select ok((select proctored from public.assignments where id = tests.id('QZ')), 'arena testi himoyalangan');
+insert into tests.ids values ('patt', (select id from public.quiz_attempts where assignment_id = tests.id('QZ')
+  and student_id = tests.id('S1') and status = 'in_progress' and voided_at is null));
+select isnt(tests.v('patt'), null, 'oʻquvchining ochiq urinishi bor');
+select tests.as_user('S2');
+select throws_ok($$ select public.quiz_violation(tests.v('patt'), 'blur') $$, 'P0001', 'LMS:not_found', 'begona urinishga qoidabuzarlik yozib boʻlmaydi');
+select tests.as_user('S1');
+select throws_ok($$ select public.quiz_violation(tests.v('patt'), 'hack') $$, 'P0001', 'LMS:invalid_input', 'nomaʼlum hodisa');
+select is((public.quiz_violation(tests.v('patt'), 'blur') ->> 'locked')::boolean, true, 'boshqa oynaga oʻtish testni qulflaydi');
+select throws_ok($$ select public.save_quiz_answers(tests.v('patt'), '{}'::jsonb) $$, 'P0001', 'LMS:quiz_attempt_locked', 'qulflangan testda javob saqlanmaydi');
+select throws_ok($$ select public.submit_quiz(tests.v('patt'), null) $$, 'P0001', 'LMS:quiz_attempt_locked', 'qulflangan testni topshirib boʻlmaydi');
+select is((public.quiz_attempt_view(tests.v('patt')) ->> 'locked')::boolean, true, 'koʻrinishda qulf belgisi');
+select is(public.quiz_unlock(tests.v('patt'), 'xato'), false, 'xato kod ochmaydi');
+select is(public.quiz_unlock(tests.v('patt'), 'Kod2026'), true, 'guruh kodi testni ochadi');
+select lives_ok($$ select public.save_quiz_answers(tests.v('patt'), '{}'::jsonb) $$, 'ochilgach javob saqlanadi');
+reset role;
+update public.quiz_violations set created_at = now() - interval '10 seconds' where attempt_id = tests.v('patt');
+select tests.as_user('S1');
+select is((public.quiz_violation(tests.v('patt'), 'paste') ->> 'locked')::boolean, true, 'qayta qoidabuzarlik yana qulflaydi');
+select throws_ok($$ select public.quiz_staff_unlock(tests.v('patt')) $$, 'P0001', 'LMS:not_found', 'oʻquvchi oʻzi ocholmaydi');
+select tests.as_user('T_A1');
+select lives_ok($$ select public.quiz_staff_unlock(tests.v('patt')) $$, 'oʻqituvchi qulfni ochadi');
+select is((select count(*)::int from public.quiz_violations where attempt_id = tests.v('patt')), 2, 'oʻqituvchi qoidabuzarliklarni koʻradi');
+reset role;
+select is((select violations::int from public.quiz_attempts where id = tests.v('patt')), 2, 'qoidabuzarliklar soni');
+select is((select locked_at from public.quiz_attempts where id = tests.v('patt')), null, 'urinish ochiq');
+
 select * from finish();
 rollback;

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2Icon, CircleAlertIcon, CloudIcon, SendIcon, TimerIcon } from "lucide-react";
+import { CheckCircle2Icon, CircleAlertIcon, CloudIcon, LockIcon, SendIcon, ShieldAlertIcon, TimerIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Markdown } from "@/components/courses/markdown";
@@ -12,7 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatScore } from "@/lib/assignments/status";
 import type { AttemptQuestion } from "@/lib/data/quizzes";
-import { saveQuizAnswersAction, submitQuizAction } from "@/lib/quizzes/actions";
+import {
+  quizUnlockAction,
+  quizViolationAction,
+  saveQuizAnswersAction,
+  submitQuizAction,
+  type QuizViolationKind,
+} from "@/lib/quizzes/actions";
 import { LIMITS, formatCountdown, isAnswered, remainingMs, type AnswerValue, type Answers } from "@/lib/quizzes/model";
 import { cn, format } from "@/lib/utils";
 import { m } from "@/i18n";
@@ -30,6 +36,8 @@ export function QuizRunner({
   deadlineAt,
   serverNow,
   questions,
+  proctored = false,
+  locked: lockedInitially = false,
 }: {
   attemptId: string;
   title: string;
@@ -37,6 +45,9 @@ export function QuizRunner({
   deadlineAt: string | null;
   serverNow: string;
   questions: Omit<AttemptQuestion, "earned" | "answer">[];
+  /** Himoyalangan test: boshqa oynaga oʻtish, nusxa olish/qoʻyish urinishni qulflaydi. */
+  proctored?: boolean;
+  locked?: boolean;
 }) {
   const router = useRouter();
   const [answers, setAnswers] = useState<Answers>(() =>
@@ -53,13 +64,15 @@ export function QuizRunner({
   const dirty = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finished = useRef(false);
+  const [locked, setLocked] = useState(lockedInitially);
+  const lockedRef = useRef(lockedInitially);
 
   const flush = useCallback(async () => {
     if (timer.current) {
       clearTimeout(timer.current);
       timer.current = null;
     }
-    if (!dirty.current || finished.current) return;
+    if (!dirty.current || finished.current || lockedRef.current) return;
     dirty.current = false;
     setSave({ kind: "saving" });
     const result = await saveQuizAnswersAction(attemptId, latest.current);
@@ -76,6 +89,7 @@ export function QuizRunner({
   }, [attemptId, router]);
 
   function setAnswer(id: string, value: AnswerValue) {
+    if (lockedRef.current) return;
     const next = { ...latest.current, [id]: value };
     latest.current = next;
     setAnswers(next);
@@ -135,12 +149,85 @@ export function QuizRunner({
     };
   }, [flush]);
 
+  // Himoya: qoidabuzarlik darhol qulflaydi (asosiy tekshiruv serverda — quiz_violation)
+  useEffect(() => {
+    if (!proctored) return;
+    const report = (kind: QuizViolationKind) => {
+      if (finished.current) return;
+      const wasLocked = lockedRef.current;
+      lockedRef.current = true;
+      setLocked(true);
+      void quizViolationAction(attemptId, kind).then((r) => {
+        if (r.ok && !r.locked && !wasLocked) {
+          lockedRef.current = false;
+          setLocked(false);
+        }
+      });
+    };
+    const onBlur = () => report("blur");
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") report("hidden");
+    };
+    const onClipboard = (event: ClipboardEvent) => {
+      event.preventDefault();
+      report(event.type === "paste" ? "paste" : event.type === "cut" ? "cut" : "copy");
+    };
+    const onContext = (event: MouseEvent) => {
+      event.preventDefault();
+      report("context_menu");
+    };
+    const onKey = (event: KeyboardEvent) => {
+      const k = event.key.toLowerCase();
+      const mod = event.ctrlKey || event.metaKey;
+      if (k === "f12" || (mod && event.shiftKey && ["i", "j", "c", "k"].includes(k)) || (mod && k === "u")) {
+        event.preventDefault();
+        report("devtools");
+      } else if (mod && ["c", "v", "x", "insert"].includes(k)) {
+        event.preventDefault();
+        report(k === "v" ? "paste" : "copy");
+      } else if (event.shiftKey && k === "insert") {
+        event.preventDefault();
+        report("paste");
+      }
+    };
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("copy", onClipboard);
+    document.addEventListener("cut", onClipboard);
+    document.addEventListener("paste", onClipboard);
+    document.addEventListener("contextmenu", onContext);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("copy", onClipboard);
+      document.removeEventListener("cut", onClipboard);
+      document.removeEventListener("paste", onClipboard);
+      document.removeEventListener("contextmenu", onContext);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [proctored, attemptId]);
+
   const answered = questions.filter((x) => isAnswered(answers[x.id])).length;
   const unanswered = questions.length - answered;
   const urgent = left !== null && left < 60_000;
 
   return (
-    <div className="space-y-5">
+    <div className={cn("space-y-5", proctored && "select-none")}>
+      {proctored ? (
+        <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+          <ShieldAlertIcon className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden /> {q.protectedNotice}
+        </p>
+      ) : null}
+      {locked ? (
+        <LockedOverlay
+          attemptId={attemptId}
+          onUnlocked={() => {
+            lockedRef.current = false;
+            setLocked(false);
+          }}
+        />
+      ) : null}
       <div className="sticky top-14 z-10 -mx-1 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-background/95 px-4 py-2.5 shadow-sm backdrop-blur">
         <div className="mr-auto min-w-0">
           <p className="truncate text-sm font-semibold">{title}</p>
@@ -162,7 +249,7 @@ export function QuizRunner({
             <TimerIcon className="size-4" aria-hidden /> {formatCountdown(left)}
           </span>
         ) : null}
-        <Button size="sm" onClick={() => setConfirm(true)} disabled={submitting}>
+        <Button size="sm" onClick={() => setConfirm(true)} disabled={submitting || locked}>
           <SendIcon /> {q.finish}
         </Button>
       </div>
@@ -203,7 +290,7 @@ export function QuizRunner({
       </ol>
 
       <div className="flex justify-end">
-        <Button onClick={() => setConfirm(true)} disabled={submitting}>
+        <Button onClick={() => setConfirm(true)} disabled={submitting || locked}>
           <SendIcon /> {q.finish}
         </Button>
       </div>
@@ -216,6 +303,60 @@ export function QuizRunner({
         confirmLabel={q.finish}
         onConfirm={() => submit(false)}
       />
+    </div>
+  );
+}
+
+/** Qulflangan test: oʻqituvchi kodini kiritish oynasi. */
+function LockedOverlay({ attemptId, onUnlocked }: { attemptId: string; onUnlocked: () => void }) {
+  const [code, setCode] = useState("");
+  const [pending, startTransition] = useTransition();
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 p-4 backdrop-blur"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="quiz-locked-title"
+    >
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle id="quiz-locked-title" className="flex items-center gap-2 text-destructive">
+            <LockIcon className="size-5" aria-hidden /> {q.lockedTitle}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">{q.lockedText}</p>
+          <form
+            className="flex gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              startTransition(async () => {
+                const r = await quizUnlockAction(attemptId, code);
+                if (!r.ok) {
+                  toast.error(r.error);
+                  return;
+                }
+                setCode("");
+                toast.success(q.unlocked);
+                onUnlocked();
+              });
+            }}
+          >
+            <Input
+              type="password"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              placeholder={q.unlockCode}
+              aria-label={q.unlockCode}
+              autoComplete="off"
+              autoFocus
+            />
+            <Button type="submit" disabled={pending || !code.trim()}>
+              {q.unlockButton}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

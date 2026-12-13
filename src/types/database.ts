@@ -872,6 +872,7 @@ export type Database = {
           time_limit_minutes: number | null
           title: string
           updated_at: string
+          proctored: boolean
         }
         ComputedFields: never
         Insert: {
@@ -902,6 +903,7 @@ export type Database = {
           time_limit_minutes?: number | null
           title: string
           updated_at?: string
+          proctored?: boolean
         }
         Update: {
           allow_files?: boolean
@@ -931,6 +933,7 @@ export type Database = {
           time_limit_minutes?: number | null
           title?: string
           updated_at?: string
+          proctored?: boolean
         }
         Relationships: [
           {
@@ -2065,6 +2068,10 @@ export type Database = {
           void_reason: string | null
           voided_at: string | null
           voided_by: string | null
+          code_fail_at: string | null
+          code_fails: number
+          locked_at: string | null
+          violations: number
         }
         ComputedFields: never
         Insert: {
@@ -2091,6 +2098,10 @@ export type Database = {
           void_reason?: string | null
           voided_at?: string | null
           voided_by?: string | null
+          code_fail_at?: string | null
+          code_fails?: number
+          locked_at?: string | null
+          violations?: number
         }
         Update: {
           answers?: NonNullable<Json>
@@ -2116,6 +2127,10 @@ export type Database = {
           void_reason?: string | null
           voided_at?: string | null
           voided_by?: string | null
+          code_fail_at?: string | null
+          code_fails?: number
+          locked_at?: string | null
+          violations?: number
         }
         Relationships: [
           {
@@ -2904,6 +2919,9 @@ export type Database = {
       }
       payment_receipt: { Args: { p_payment_id: string }; Returns: Json }
       platform_stats: { Args: { p_days?: number }; Returns: Json }
+      quiz_staff_unlock: { Args: { p_attempt_id: string }; Returns: undefined }
+      quiz_unlock: { Args: { p_attempt_id: string; p_code: string }; Returns: boolean }
+      quiz_violation: { Args: { p_attempt_id: string; p_kind: string }; Returns: Json }
       quiz_attempt_view: { Args: { p_attempt_id: string }; Returns: Json }
       quiz_results: { Args: { p_assignment_id: string }; Returns: Json }
       read_time_lessons: { Args: Record<PropertyKey, never>; Returns: Json }

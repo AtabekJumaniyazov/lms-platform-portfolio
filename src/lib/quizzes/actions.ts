@@ -222,6 +222,49 @@ export async function submitQuizAction(attemptId: string, answers: Answers): Pro
 }
 
 // =====================================================================
+// Test himoyasi: qoidabuzarlik, qulfni ochish
+// =====================================================================
+
+const VIOLATIONS = ["blur", "hidden", "paste", "copy", "cut", "context_menu", "blocked_key", "devtools"] as const;
+export type QuizViolationKind = (typeof VIOLATIONS)[number];
+
+export async function quizViolationAction(
+  attemptId: string,
+  kind: QuizViolationKind,
+): Promise<{ ok: true; locked: boolean } | { ok: false; error: string }> {
+  await requireRole("student");
+  const id = idSchema.safeParse(attemptId);
+  if (!id.success || !VIOLATIONS.includes(kind)) return { ok: false, error: mu.invalidValue };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("quiz_violation", { p_attempt_id: id.data, p_kind: kind });
+  if (error) return { ok: false, error: dbErrorMessage(error) };
+  return { ok: true, locked: (data as { locked?: boolean } | null)?.locked === true };
+}
+
+export async function quizUnlockAction(attemptId: string, code: string): Promise<ActionResult> {
+  await requireRole("student");
+  const id = idSchema.safeParse(attemptId);
+  const value = code.trim();
+  if (!id.success || !value || value.length > 64) return { ok: false, error: m.quiz.unlockWrong };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("quiz_unlock", { p_attempt_id: id.data, p_code: value });
+  if (error) return { ok: false, error: dbErrorMessage(error) };
+  if (data !== true) return { ok: false, error: m.quiz.unlockWrong };
+  return { ok: true };
+}
+
+export async function quizStaffUnlockAction(attemptId: string): Promise<ActionResult> {
+  await requireRole(...STAFF);
+  const id = idSchema.safeParse(attemptId);
+  if (!id.success) return { ok: false, error: mu.invalidValue };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("quiz_staff_unlock", { p_attempt_id: id.data });
+  if (error) return { ok: false, error: dbErrorMessage(error) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+// =====================================================================
 // Xodim: ochiq savollarni baholash va urinishni bekor qilish
 // =====================================================================
 

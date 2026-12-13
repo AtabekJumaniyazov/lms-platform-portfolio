@@ -169,6 +169,10 @@ export type AttemptView = {
   showAnswers: ShowAnswers;
   reveal: boolean;
   staff: boolean;
+  /** Himoyalangan test: boshqa oynaga oʻtish urinishni qulflaydi. */
+  proctored: boolean;
+  locked: boolean;
+  violations: number;
   questions: AttemptQuestion[];
 };
 
@@ -211,6 +215,9 @@ export async function getAttemptView(attemptId: string): Promise<AttemptView | n
     showAnswers: showOf(raw.show_answers),
     reveal: raw.reveal === true,
     staff: raw.staff === true,
+    proctored: raw.proctored === true,
+    locked: raw.locked === true,
+    violations: num(raw.violations),
     questions: list(raw.questions).map(toQuestion),
   };
 }

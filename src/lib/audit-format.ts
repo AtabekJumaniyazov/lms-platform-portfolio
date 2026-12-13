@@ -63,6 +63,7 @@ const FACT_FIELDS: Record<string, string[]> = {
   "payments.insert": ["number", "amount", "paid_on", "method"],
   "payments.void": ["number", "amount", "reason"],
   "quiz_attempts.void": ["attempt_no", "score", "reason"],
+  "quiz_attempts.unlock": ["student", "attempt_no", "violations"],
   "arena_progress.reset": ["from_set", "solved", "quiz_attempts", "xp", "coins"],
   "lesson.read_time": ["title", "from", "to"],
   "student.read_time": ["student", "minutes"],

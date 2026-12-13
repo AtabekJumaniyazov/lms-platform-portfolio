@@ -41,7 +41,7 @@ import { idSchema } from "@/lib/validation/users";
 import { cn, format } from "@/lib/utils";
 import { m } from "@/i18n";
 import { DuplicateQuizButton, QuestionsEditor, QuizSettingsForm } from "./quiz-editor";
-import { AttemptGradeForm, StartQuizButton, VoidAttemptButton } from "./quiz-controls";
+import { AttemptGradeForm, StaffUnlockButton, StartQuizButton, VoidAttemptButton } from "./quiz-controls";
 import { QuizRunner } from "./quiz-runner";
 
 const q = m.quiz;
@@ -455,6 +455,18 @@ export async function StaffAttemptPage({ attemptId, base }: { attemptId: string;
         actions={view.voided ? null : <VoidAttemptButton attemptId={view.id} label={format(q.attemptN, { n: view.attemptNo })} />}
       />
       {view.status === "in_progress" ? <Notice icon={ClockIcon}>{q.inProgressNote}</Notice> : null}
+      {view.proctored && (view.locked || view.violations > 0) ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm">
+          <LockIcon className="size-4 text-destructive" aria-hidden />
+          {view.locked ? <span className="font-medium text-destructive">{q.lockedBadge}</span> : null}
+          <span className="text-muted-foreground">{format(q.violationsN, { n: view.violations })}</span>
+          {view.locked && view.status === "in_progress" ? (
+            <span className="ml-auto">
+              <StaffUnlockButton attemptId={view.id} />
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <ol className="min-w-0 space-y-4">
           {view.questions.map((x, i) => (
@@ -637,6 +649,8 @@ export async function StudentAttemptPage({ attemptId }: { attemptId: string }) {
           attemptNo={view.attemptNo}
           deadlineAt={view.deadlineAt}
           serverNow={view.now}
+          proctored={view.proctored}
+          locked={view.locked}
           questions={view.questions.map(({ earned, answer, ...rest }) => {
             void earned;
             void answer;

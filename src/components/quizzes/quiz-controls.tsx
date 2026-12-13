@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { PlayIcon, PlusIcon, XCircleIcon } from "lucide-react";
+import { Loader2Icon, LockOpenIcon, PlayIcon, PlusIcon, XCircleIcon } from "lucide-react";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import {
   startQuizAction,
   voidAttemptAction,
   type FormState,
+  quizStaffUnlockAction,
 } from "@/lib/quizzes/actions";
 import { format } from "@/lib/utils";
 import { LANGUAGE_LABELS } from "@/lib/arena/languages";
@@ -312,5 +313,30 @@ function VoidForm({ attemptId, onSaved }: { attemptId: string; onSaved: () => vo
         </Button>
       </DialogFooter>
     </form>
+  );
+}
+
+/** Xodim: qulflangan urinishni ochish. */
+export function StaffUnlockButton({ attemptId }: { attemptId: string }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  return (
+    <Button
+      variant="outline"
+      disabled={pending}
+      onClick={() =>
+        startTransition(async () => {
+          const r = await quizStaffUnlockAction(attemptId);
+          if (!r.ok) {
+            toast.error(r.error);
+            return;
+          }
+          toast.success(m.quiz.staffUnlocked);
+          router.refresh();
+        })
+      }
+    >
+      {pending ? <Loader2Icon className="animate-spin" /> : <LockOpenIcon />} {m.quiz.staffUnlock}
+    </Button>
   );
 }
