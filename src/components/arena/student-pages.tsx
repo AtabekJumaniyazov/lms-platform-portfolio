@@ -23,7 +23,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { BADGES, badgeMeta, levelInfo, rankFor } from "@/lib/arena/game";
 import type { ArenaProfile, Gate } from "@/lib/arena/model";
 import type { SessionUser } from "@/lib/auth/session";
-import { getArenaOverview, getArenaSetView, getLeaderboard, getShop } from "@/lib/data/arena";
+import {
+  getArenaOverview,
+  getArenaSetView,
+  getLeaderboard,
+  getLoginStreak,
+  getShop,
+  getWeeklyWinners,
+  type LoginStreak,
+  type WeeklyWinners,
+} from "@/lib/data/arena";
 import { cn, format } from "@/lib/utils";
 import { m } from "@/i18n";
 import { ArenaMapClient } from "./arena-map-client";
@@ -249,13 +258,17 @@ function Steps({
 // Arena bosh sahifasi
 // ---------------------------------------------------------------------
 export async function ArenaHomePage({ user }: { user: SessionUser }) {
-  const data = await getArenaOverview();
+  const [data, streak, weekly] = await Promise.all([getArenaOverview(), getLoginStreak(user.id), getWeeklyWinners()]);
   if (!data) redirect("/student");
   return (
     <div className="space-y-6">
       <PageHeader title={a().title} description={a().description} />
       <ArenaTabs active="home" />
       <ProfileCard user={user} profile={data.profile} solved={data.solvedTotal} badges={data.badges} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <LoginStreakCard streak={streak} />
+        <WeeklyWinnersCard data={weekly} />
+      </div>
       {data.activeSession ? (
         <Card className="flex-row items-center justify-between gap-3 border-warning/50 bg-warning/5 px-5 py-4">
           <p className="text-sm font-medium">{a().activeBanner}</p>
@@ -571,5 +584,67 @@ export async function ArenaLeaderboardPage({ params }: { params: { course?: stri
         </div>
       </Card>
     </div>
+  );
+}
+
+function LoginStreakCard({ streak }: { streak: LoginStreak }) {
+  const day = streak.streak > 0 ? ((streak.streak - 1) % 7) + 1 : 0;
+  return (
+    <Card className="gap-3 px-5 py-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-semibold">🔥 {a().streakTitle}</h2>
+        <span className="text-sm tabular-nums text-muted-foreground">{format(a().streakText, { n: streak.streak })}</span>
+      </div>
+      <ol className="grid grid-cols-7 gap-1.5" aria-label={a().streakTitle}>
+        {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+          <li
+            key={d}
+            className={cn(
+              "flex flex-col items-center rounded-md border px-1 py-1.5 text-xs tabular-nums",
+              d <= day ? "border-amber-500/50 bg-amber-500/15 font-semibold" : "text-muted-foreground",
+            )}
+          >
+            <span>{d}</span>
+            <span className="text-[10px]">+{d * 5}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="text-xs text-muted-foreground">{a().streakHint}</p>
+    </Card>
+  );
+}
+
+function WeeklyWinnersCard({ data }: { data: WeeklyWinners }) {
+  const medal = ["🥇", "🥈", "🥉"];
+  return (
+    <Card className="gap-3 px-5 py-4">
+      <div className="space-y-0.5">
+        <h2 className="font-semibold">🏆 {a().weeklyTitle}</h2>
+        {data.week ? (
+          <p className="text-xs text-muted-foreground">{format(a().weeklyWeek, { date: data.week })}</p>
+        ) : null}
+      </div>
+      {data.groups.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{a().weeklyEmpty}</p>
+      ) : (
+        <div className="space-y-3">
+          {data.groups.map((g) => (
+            <div key={g.group}>
+              <p className="text-xs font-medium text-muted-foreground">{g.group}</p>
+              <ul className="space-y-0.5 text-sm">
+                {g.winners.map((w) => (
+                  <li key={w.rank} className={cn("flex items-center gap-2", w.me && "font-semibold text-primary")}>
+                    <span aria-hidden>{medal[w.rank - 1]}</span>
+                    <span className="min-w-0 flex-1 truncate">{w.name}</span>
+                    <span className="tabular-nums text-muted-foreground">{w.xp} XP · +{w.coins}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="text-xs text-muted-foreground">{a().weeklyHint}</p>
+    </Card>
   );
 }

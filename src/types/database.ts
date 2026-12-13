@@ -376,6 +376,9 @@ export type Database = {
           student_id: string
           updated_at: string
           xp: number
+          best_login_streak: number
+          last_login_date: string | null
+          login_streak: number
         }
         ComputedFields: never
         Insert: {
@@ -393,6 +396,9 @@ export type Database = {
           student_id: string
           updated_at?: string
           xp?: number
+          best_login_streak?: number
+          last_login_date?: string | null
+          login_streak?: number
         }
         Update: {
           avatar?: string
@@ -409,6 +415,9 @@ export type Database = {
           student_id?: string
           updated_at?: string
           xp?: number
+          best_login_streak?: number
+          last_login_date?: string | null
+          login_streak?: number
         }
         Relationships: [
           {
@@ -2682,6 +2691,7 @@ export type Database = {
       }
       arena_buy: { Args: { p_item_key: string }; Returns: Json }
       arena_equip: { Args: { p_item_key: string }; Returns: undefined }
+      arena_daily_checkin: { Args: Record<PropertyKey, never>; Returns: Json }
       arena_exit: {
         Args: { p_code?: string; p_session_id: string }
         Returns: string
@@ -2737,6 +2747,8 @@ export type Database = {
         Args: { p_kind: string; p_session_id: string }
         Returns: Json
       }
+      arena_weekly_run: { Args: Record<PropertyKey, never>; Returns: Json }
+      arena_weekly_winners_view: { Args: Record<PropertyKey, never>; Returns: Json }
       assert_can_create_user: {
         Args: {
           p_organization_id: string

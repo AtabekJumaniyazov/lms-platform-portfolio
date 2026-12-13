@@ -10,6 +10,7 @@ import {
   parseStaffSets,
 } from "@/lib/arena/model";
 import { createClient } from "@/lib/supabase/server";
+import { requestTime } from "@/lib/request";
 
 // Arena: barcha oʻqishlar foydalanuvchi sessiyasi bilan (RLS va SECURITY DEFINER RPC'lar).
 // Yashirin testlar bu yerda hech qachon oʻqilmaydi.
@@ -182,4 +183,49 @@ export async function getSetViolations(setId: string, limit = 100): Promise<Viol
     locked: v.locked,
     createdAt: v.created_at,
   }));
+}
+
+export type LoginStreak = { streak: number; activeToday: boolean; aliveYesterday: boolean };
+
+/** Kunlik kirish seriyasi (RLS: oʻzining profili). */
+export async function getLoginStreak(studentId: string): Promise<LoginStreak> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("arena_profiles")
+    .select("login_streak, last_login_date")
+    .eq("student_id", studentId)
+    .maybeSingle();
+  const now = await requestTime();
+  const day = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(new Date(ms));
+  const today = day(now);
+  const yesterday = day(now - 86_400_000);
+  const last = data?.last_login_date ?? null;
+  const alive = last === today || last === yesterday;
+  return { streak: alive ? (data?.login_streak ?? 0) : 0, activeToday: last === today, aliveYesterday: last === yesterday };
+}
+
+export type WeeklyWinners = {
+  week: string | null;
+  groups: { group: string; winners: { rank: number; name: string; xp: number; coins: number; me: boolean }[] }[];
+};
+
+export async function getWeeklyWinners(): Promise<WeeklyWinners> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("arena_weekly_winners_view");
+  if (error) return { week: null, groups: [] };
+  const o = (data ?? {}) as { week?: string | null; groups?: unknown };
+  const groups = Array.isArray(o.groups) ? (o.groups as { group?: string; winners?: unknown }[]) : [];
+  return {
+    week: typeof o.week === "string" ? o.week : null,
+    groups: groups.map((g) => ({
+      group: String(g.group ?? ""),
+      winners: (Array.isArray(g.winners) ? (g.winners as Record<string, unknown>[]) : []).map((w) => ({
+        rank: Number(w.rank) || 0,
+        name: String(w.name ?? ""),
+        xp: Number(w.xp) || 0,
+        coins: Number(w.coins) || 0,
+        me: w.me === true,
+      })),
+    })),
+  };
 }

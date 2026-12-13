@@ -120,6 +120,15 @@ export function renderTelegram(event: string, payload: Payload, localeValue: unk
     case "debt":
       body = fill(t.debt, { student, group: e(payload.group), amount: money(payload.debt), months: num(payload.months) });
       break;
+    case "weekly_top":
+      body = fill(t.weeklyTop, {
+        student,
+        group: e(payload.group),
+        rank: num(payload.rank),
+        xp: num(payload.xp),
+        coins: num(payload.coins),
+      });
+      break;
     case "session_cancelled":
       body =
         fill(t.sessionCancelled, { group: e(payload.group), date: formatTgDate(payload.date), time: e(payload.time) }) +

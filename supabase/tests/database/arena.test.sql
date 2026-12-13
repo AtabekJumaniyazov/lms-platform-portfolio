@@ -519,5 +519,46 @@ reset role;
 select is((select violations::int from public.quiz_attempts where id = tests.v('patt')), 2, 'qoidabuzarliklar soni');
 select is((select locked_at from public.quiz_attempts where id = tests.v('patt')), null, 'urinish ochiq');
 
+-- Kunlik kirish seriyasi
+select tests.as_user('S1');
+select is((public.arena_daily_checkin() ->> 'awarded')::int, 5, '1-kun: 5 tanga');
+select is((public.arena_daily_checkin() ->> 'awarded')::int, 0, 'bir kunda ikki marta berilmaydi');
+reset role;
+update public.arena_profiles set last_login_date = private.tashkent_today() - 1, login_streak = 6 where student_id = tests.id('S1');
+select tests.as_user('S1');
+select is(public.arena_daily_checkin() - 'next', '{"awarded": 35, "streak": 7, "day": 7}'::jsonb, '7-kun: 35 tanga');
+reset role;
+update public.arena_profiles set last_login_date = private.tashkent_today() - 1 where student_id = tests.id('S1');
+select tests.as_user('S1');
+select is((public.arena_daily_checkin() ->> 'day')::int, 1, '8-kun — yangi hafta, yana 1-kun');
+reset role;
+update public.arena_profiles set last_login_date = private.tashkent_today() - 3, login_streak = 4 where student_id = tests.id('S1');
+select tests.as_user('S1');
+select is((public.arena_daily_checkin() ->> 'streak')::int, 1, 'kun oʻtkazib yuborilsa seriya uziladi');
+select tests.as_user('T_A1');
+select is((public.arena_daily_checkin() ->> 'awarded')::int, 0, 'oʻqituvchiga tanga berilmaydi');
+reset role;
+select is((select count(*)::int from public.arena_ledger where student_id = tests.id('S1') and reason = 'daily_login'), 4, 'har bir kunlik tanga jurnalda');
+
+-- Haftalik reyting
+insert into public.arena_ledger (student_id, organization_id, xp_delta, reason, created_at)
+values (tests.id('S1'), tests.id('orgA'), 50, 'solve', ((date_trunc('week', private.tashkent_today())::date - 5)::timestamp at time zone 'Asia/Tashkent')),
+       (tests.id('S2'), tests.id('orgA'), 80, 'solve', ((date_trunc('week', private.tashkent_today())::date - 4)::timestamp at time zone 'Asia/Tashkent')),
+       (tests.id('S2'), tests.id('orgA'), 500, 'prize', ((date_trunc('week', private.tashkent_today())::date - 4)::timestamp at time zone 'Asia/Tashkent'));
+insert into tests.vals values ('coins_before', (select jsonb_object_agg(student_id::text, coins) from public.arena_profiles));
+select tests.as_user('S1');
+select throws_ok($$ select public.arena_weekly_run() $$, '42501', null, 'oʻquvchi mukofotlashni ishga tushira olmaydi');
+reset role;
+set local role service_role;
+select ok((public.arena_weekly_run() ->> 'awarded')::int >= 2, 'haftalik gʻoliblar aniqlandi');
+select is((public.arena_weekly_run() ->> 'already')::boolean, true, 'ikkinchi marta mukofot berilmaydi');
+reset role;
+select is((select student_id from public.arena_weekly_winners where group_id = tests.id('G1') and rank = 1), tests.id('S2'), '1-oʻrin — eng koʻp XP (sovgʻa XP hisoblanmaydi)');
+select is((select coins from public.arena_profiles where student_id = tests.id('S2')) - (tests.j('coins_before') ->> tests.id('S2')::text)::int, 100, '1-oʻringa 100 tanga');
+select is((select coins from public.arena_profiles where student_id = tests.id('S1')) - (tests.j('coins_before') ->> tests.id('S1')::text)::int, 60, '2-oʻringa 60 tanga');
+select tests.as_user('S1');
+select is(jsonb_array_length(public.arena_weekly_winners_view() -> 'groups'), 1, 'oʻquvchi oʻz markazi gʻoliblarini koʻradi');
+reset role;
+
 select * from finish();
 rollback;

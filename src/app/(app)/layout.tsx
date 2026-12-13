@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Brand } from "@/components/brand";
+import { DailyCheckin } from "@/components/arena/daily-checkin";
 import { MobileNav } from "@/components/app-shell/mobile-nav";
 import { NavLinks } from "@/components/app-shell/nav-links";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -36,6 +37,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh">
+      {user.role === "student" ? <DailyCheckin userId={user.id} /> : null}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex print:hidden">
         <div className="flex h-14 items-center px-5">
           <Brand name={platformName} />

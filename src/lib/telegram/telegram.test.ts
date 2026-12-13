@@ -23,6 +23,7 @@ const { announcementSchema, mutedSchema } = await import("@/lib/validation/teleg
 const { AnnouncementForm, MutedToggles, ConnectButton } = await import("@/components/telegram/telegram-controls");
 
 const EVENTS: Record<string, Record<string, unknown>> = {
+  weekly_top: { rank: 1, coins: 100, xp: 240, group: "5-A", student: "Ali" },
   attendance: { status: "absent", group: "Python-1", date: "2026-12-12", time: "14:00", student: "Ali" },
   grade: { title: "Uy vazifasi", course: "Python", decision: "graded", score: 8.5, max: 10, student: "Ali" },
   assignment_new: { title: "Test", course: "Python", due: "2026-12-15T13:00:00Z", quiz: true, student: "Ali" },
