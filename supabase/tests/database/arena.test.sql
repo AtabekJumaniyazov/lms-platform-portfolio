@@ -560,5 +560,17 @@ select tests.as_user('S1');
 select is(jsonb_array_length(public.arena_weekly_winners_view() -> 'groups'), 1, 'oʻquvchi oʻz markazi gʻoliblarini koʻradi');
 reset role;
 
+-- Oʻqituvchi «Bugun» sahifasi
+select tests.as_user('T_A1');
+select is(jsonb_array_length(public.staff_today(tests.id('G1')) -> 'students'), 2, 'oʻqituvchi oʻz guruhini koʻradi');
+select tests.as_user('ADM_B');
+select throws_ok($$ select public.staff_today(tests.id('G1')) $$, 'P0001', 'LMS:not_found', 'boshqa markaz admini koʻrmaydi');
+select tests.as_user('S1');
+select throws_ok($$ select public.staff_today(tests.id('G1')) $$, 'P0001', 'LMS:not_found', 'oʻquvchi koʻrmaydi');
+select tests.as_user('ADM_A');
+select lives_ok($$ select public.staff_today(tests.id('G1'), private.tashkent_today() - 1) $$, 'admin oʻtgan kunni koʻradi');
+select throws_ok($$ select public.staff_today(tests.id('G1'), private.tashkent_today() + 1) $$, 'P0001', 'LMS:invalid_input', 'kelajak sana yoʻq');
+reset role;
+
 select * from finish();
 rollback;

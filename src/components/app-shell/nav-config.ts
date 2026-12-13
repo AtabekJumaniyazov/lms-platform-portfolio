@@ -1,4 +1,5 @@
 import {
+  ActivityIcon,
   BarChart3Icon,
   BookOpenIcon,
   Building2Icon,
@@ -47,6 +48,7 @@ const nav = (): Record<Role, NavItem[]> => ({
   ],
   admin: [
     { href: "/admin", label: n.dashboard, icon: LayoutDashboardIcon },
+    { href: "/admin/today", label: n.today, icon: ActivityIcon },
     { href: "/admin/users", label: n.users, icon: UsersIcon },
     { href: "/admin/groups", label: n.groups, icon: UsersRoundIcon },
     { href: "/admin/schedule", label: n.schedule, icon: CalendarDaysIcon, also: ["/admin/sessions"] },
@@ -61,6 +63,7 @@ const nav = (): Record<Role, NavItem[]> => ({
   ],
   teacher: [
     { href: "/teacher", label: n.dashboard, icon: LayoutDashboardIcon },
+    { href: "/teacher/today", label: n.today, icon: ActivityIcon },
     { href: "/teacher/groups", label: n.myGroups, icon: UsersRoundIcon },
     { href: "/teacher/schedule", label: n.schedule, icon: CalendarDaysIcon, also: ["/teacher/sessions"] },
     { href: "/teacher/courses", label: n.courses, icon: BookOpenIcon, also: ["/teacher/quizzes"] },

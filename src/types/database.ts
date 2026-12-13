@@ -3061,6 +3061,7 @@ export type Database = {
         Returns: Json
       }
       student_report: { Args: { p_student_id: string }; Returns: Json }
+      staff_today: { Args: { p_date?: string; p_group_id: string }; Returns: Json }
       student_read_times: { Args: { p_student_id: string }; Returns: Json }
       student_tuition: { Args: { p_student_id: string }; Returns: Json }
       submission_inbox: {
