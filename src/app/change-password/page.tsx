@@ -34,7 +34,7 @@ async function ChangePasswordContent() {
         <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden>
           <ShieldCheckIcon className="size-5" />
         </span>
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="font-display text-[2rem] leading-tight font-semibold">
           {forced ? m.auth.forcedTitle : m.auth.changePasswordTitle}
         </h1>
         <p className="text-sm text-muted-foreground">{forced ? m.auth.forcedSubtitle : m.auth.changePasswordSubtitle}</p>

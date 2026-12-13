@@ -21,6 +21,12 @@
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-firuza: var(--firuza);
+  --color-firuza-soft: var(--firuza-soft);
+  --color-zar: var(--zar);
+  --color-zar-bright: var(--zar-bright);
+  --color-zar-soft: var(--zar-soft);
+  --color-lajvard-deep: var(--lajvard-deep);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -37,37 +43,53 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    "Noto Sans", sans-serif;
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Alegreya Variable", "Onest Variable", Georgia, serif;
+  --shadow-xs: 0 1px 2px hsl(var(--shadow-color) / 0.06);
+  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 2px 6px -2px hsl(var(--shadow-color) / 0.08);
+  --shadow-lg: 0 2px 4px hsl(var(--shadow-color) / 0.06), 0 12px 32px -8px hsl(var(--shadow-color) / 0.18);
 }
 
+/* ---------------------------------------------------------------------
+   "Xorazm" dizayn tizimi (DESIGN.md). Kunduz — Ichan qalʼaning ganch devori va
+   lajvard koshinlari; tun — Xiva osmoni. Firuza = bajarilgan/muvaffaqiyat,
+   zar (usturlob jezi) = faqat oʻyin mukofotlari: XP, tanga, daraja.
+   Kontrast WCAG AA (≥4.5:1) fon va karta ustida hisoblab tekshirilgan.
+   --------------------------------------------------------------------- */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.985 0.003 250);
-  --foreground: oklch(0.22 0.02 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 260);
-  --primary: oklch(0.51 0.19 264);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.96 0.008 260);
-  --secondary-foreground: oklch(0.25 0.02 260);
-  --muted: oklch(0.96 0.006 260);
-  --muted-foreground: oklch(0.5 0.02 260);
-  --accent: oklch(0.95 0.02 264);
-  --accent-foreground: oklch(0.32 0.1 264);
-  --destructive: oklch(0.58 0.22 27);
-  --success: oklch(0.56 0.14 155);
-  --warning: oklch(0.7 0.15 70);
-  --border: oklch(0.91 0.008 260);
-  --input: oklch(0.89 0.01 260);
-  --ring: oklch(0.51 0.19 264);
-  --sidebar: oklch(0.99 0.002 250);
-  --sidebar-foreground: oklch(0.3 0.02 260);
-  --sidebar-accent: oklch(0.95 0.025 264);
-  --sidebar-accent-foreground: oklch(0.38 0.15 264);
-  --sidebar-border: oklch(0.92 0.008 260);
+  --radius: 0.5rem;
+  --background: #f1f3ef;
+  --foreground: #162036;
+  --card: #fbfcfa;
+  --card-foreground: #162036;
+  --popover: #fbfcfa;
+  --popover-foreground: #162036;
+  --primary: #1c4c9c;
+  --primary-foreground: #ffffff;
+  --secondary: #e4e8e2;
+  --secondary-foreground: #1d2a45;
+  --muted: #e7eae5;
+  --muted-foreground: #525c74;
+  --accent: #dfe7f3;
+  --accent-foreground: #173f82;
+  --destructive: #b42318;
+  --success: #0b7a78;
+  --warning: #9a5b00;
+  --firuza: #0b7a78;
+  --firuza-soft: #d5ecea;
+  --zar: #8f6414;
+  --zar-bright: #c8962e;
+  --zar-soft: #f1e6cc;
+  --lajvard-deep: #0f2a5c;
+  --border: #d8ddd5;
+  --input: #cdd3ca;
+  --ring: #1c4c9c;
+  --sidebar: #e9ece6;
+  --sidebar-foreground: #26324d;
+  --sidebar-accent: #d9e2f0;
+  --sidebar-accent-foreground: #163c7c;
+  --sidebar-border: #d4d9d0;
+  --shadow-color: 220 30% 20%;
   /* Grafik seriyalari: qatʼiy tartib (koʻk, toʻq sariq, moviy, sariq), rang koʻrish
      nuqsonlari uchun tekshirilgan (dataviz validator, oq fon). */
   --series-1: #257de0;
@@ -77,31 +99,38 @@
 }
 
 .dark {
-  --background: oklch(0.17 0.015 265);
-  --foreground: oklch(0.95 0.005 260);
-  --card: oklch(0.21 0.017 265);
-  --card-foreground: oklch(0.95 0.005 260);
-  --popover: oklch(0.22 0.017 265);
-  --popover-foreground: oklch(0.95 0.005 260);
-  --primary: oklch(0.68 0.16 266);
-  --primary-foreground: oklch(0.17 0.03 265);
-  --secondary: oklch(0.26 0.018 265);
-  --secondary-foreground: oklch(0.95 0.005 260);
-  --muted: oklch(0.25 0.015 265);
-  --muted-foreground: oklch(0.71 0.02 260);
-  --accent: oklch(0.28 0.04 265);
-  --accent-foreground: oklch(0.92 0.03 265);
-  --destructive: oklch(0.66 0.2 25);
-  --success: oklch(0.72 0.15 155);
-  --warning: oklch(0.8 0.14 80);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.68 0.16 266);
-  --sidebar: oklch(0.19 0.016 265);
-  --sidebar-foreground: oklch(0.85 0.01 260);
-  --sidebar-accent: oklch(0.27 0.045 265);
-  --sidebar-accent-foreground: oklch(0.93 0.04 266);
-  --sidebar-border: oklch(1 0 0 / 8%);
+  --background: #0c1226;
+  --foreground: #e7ebf3;
+  --card: #131b34;
+  --card-foreground: #e7ebf3;
+  --popover: #162040;
+  --popover-foreground: #e7ebf3;
+  --primary: #8ab0f5;
+  --primary-foreground: #0c1226;
+  --secondary: #1c2747;
+  --secondary-foreground: #e7ebf3;
+  --muted: #19223f;
+  --muted-foreground: #9ba6c0;
+  --accent: #1e2c55;
+  --accent-foreground: #d6e3fb;
+  --destructive: #f27a6e;
+  --success: #45c7c0;
+  --warning: #f0b44c;
+  --firuza: #45c7c0;
+  --firuza-soft: #12343d;
+  --zar: #e3b45b;
+  --zar-bright: #e3b45b;
+  --zar-soft: #33290f;
+  --lajvard-deep: #0a1838;
+  --border: rgb(255 255 255 / 9%);
+  --input: rgb(255 255 255 / 14%);
+  --ring: #8ab0f5;
+  --sidebar: #0f1630;
+  --sidebar-foreground: #c9d1e3;
+  --sidebar-accent: #1d2a52;
+  --sidebar-accent-foreground: #dce7fc;
+  --sidebar-border: rgb(255 255 255 / 7%);
+  --shadow-color: 230 60% 2%;
   /* Qorongʻi fon uchun oʻsha toʻrt rangning alohida pogʻonalari (karta foni #141820 da tekshirilgan). */
   --series-1: #338ced;
   --series-2: #e76624;
@@ -121,6 +150,21 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01" off;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 26%, transparent);
+  }
+  :where(input, textarea) {
+    caret-color: var(--primary);
+  }
+  :where(a) {
+    text-underline-offset: 3px;
+  }
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
   }
 }
 
@@ -294,4 +338,50 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .arena-frame-fire, .arena-pop, .arena-shake { animation: none; }
+}
+
+/* ---------------------------------------------------------------------
+   Girih: sakkiz qirrali yulduz va xoch (xotam) naqshi — saytning yagona bezagi.
+   Rang matn rangidan olinadi (mask), shuning uchun mavzuga mos.
+   --------------------------------------------------------------------- */
+@layer components {
+  .girih {
+    background-color: currentColor;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M81.94 48.00 L72.00 57.94 L72.00 72.00 L57.94 72.00 L48.00 81.94 L38.06 72.00 L24.00 72.00 L24.00 57.94 L14.06 48.00 L24.00 38.06 L24.00 24.00 L38.06 24.00 L48.00 14.06 L57.94 24.00 L72.00 24.00 L72.00 38.06 Z M69.04 48.00 L62.88 54.16 L62.88 62.88 L54.16 62.88 L48.00 69.04 L41.84 62.88 L33.12 62.88 L33.12 54.16 L26.96 48.00 L33.12 41.84 L33.12 33.12 L41.84 33.12 L48.00 26.96 L54.16 33.12 L62.88 33.12 L62.88 41.84 Z M33.94 0.00 L24.00 9.94 L24.00 24.00 L9.94 24.00 L0.00 33.94 L-9.94 24.00 L-24.00 24.00 L-24.00 9.94 L-33.94 0.00 L-24.00 -9.94 L-24.00 -24.00 L-9.94 -24.00 L-0.00 -33.94 L9.94 -24.00 L24.00 -24.00 L24.00 -9.94 Z M21.04 0.00 L14.88 6.16 L14.88 14.88 L6.16 14.88 L0.00 21.04 L-6.16 14.88 L-14.88 14.88 L-14.88 6.16 L-21.04 0.00 L-14.88 -6.16 L-14.88 -14.88 L-6.16 -14.88 L-0.00 -21.04 L6.16 -14.88 L14.88 -14.88 L14.88 -6.16 Z M129.94 0.00 L120.00 9.94 L120.00 24.00 L105.94 24.00 L96.00 33.94 L86.06 24.00 L72.00 24.00 L72.00 9.94 L62.06 0.00 L72.00 -9.94 L72.00 -24.00 L86.06 -24.00 L96.00 -33.94 L105.94 -24.00 L120.00 -24.00 L120.00 -9.94 Z M117.04 0.00 L110.88 6.16 L110.88 14.88 L102.16 14.88 L96.00 21.04 L89.84 14.88 L81.12 14.88 L81.12 6.16 L74.96 0.00 L81.12 -6.16 L81.12 -14.88 L89.84 -14.88 L96.00 -21.04 L102.16 -14.88 L110.88 -14.88 L110.88 -6.16 Z M33.94 96.00 L24.00 105.94 L24.00 120.00 L9.94 120.00 L0.00 129.94 L-9.94 120.00 L-24.00 120.00 L-24.00 105.94 L-33.94 96.00 L-24.00 86.06 L-24.00 72.00 L-9.94 72.00 L-0.00 62.06 L9.94 72.00 L24.00 72.00 L24.00 86.06 Z M21.04 96.00 L14.88 102.16 L14.88 110.88 L6.16 110.88 L0.00 117.04 L-6.16 110.88 L-14.88 110.88 L-14.88 102.16 L-21.04 96.00 L-14.88 89.84 L-14.88 81.12 L-6.16 81.12 L-0.00 74.96 L6.16 81.12 L14.88 81.12 L14.88 89.84 Z M129.94 96.00 L120.00 105.94 L120.00 120.00 L105.94 120.00 L96.00 129.94 L86.06 120.00 L72.00 120.00 L72.00 105.94 L62.06 96.00 L72.00 86.06 L72.00 72.00 L86.06 72.00 L96.00 62.06 L105.94 72.00 L120.00 72.00 L120.00 86.06 Z M117.04 96.00 L110.88 102.16 L110.88 110.88 L102.16 110.88 L96.00 117.04 L89.84 110.88 L81.12 110.88 L81.12 102.16 L74.96 96.00 L81.12 89.84 L81.12 81.12 L89.84 81.12 L96.00 74.96 L102.16 81.12 L110.88 81.12 L110.88 89.84 Z M81.94 48.00 L96.00 48.00 M14.06 48.00 L0.00 48.00 M48.00 81.94 L48.00 96.00 M48.00 14.06 L48.00 0.00 M33.94 0.00 L48.00 0.00 M-33.94 0.00 L-48.00 0.00 M0.00 33.94 L0.00 48.00 M0.00 -33.94 L0.00 -48.00 M129.94 0.00 L144.00 0.00 M62.06 0.00 L48.00 0.00 M96.00 33.94 L96.00 48.00 M96.00 -33.94 L96.00 -48.00 M33.94 96.00 L48.00 96.00 M-33.94 96.00 L-48.00 96.00 M0.00 129.94 L0.00 144.00 M0.00 62.06 L0.00 48.00 M129.94 96.00 L144.00 96.00 M62.06 96.00 L48.00 96.00 M96.00 129.94 L96.00 144.00 M96.00 62.06 L96.00 48.00' fill='none' stroke='black' stroke-width='1.25'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M81.94 48.00 L72.00 57.94 L72.00 72.00 L57.94 72.00 L48.00 81.94 L38.06 72.00 L24.00 72.00 L24.00 57.94 L14.06 48.00 L24.00 38.06 L24.00 24.00 L38.06 24.00 L48.00 14.06 L57.94 24.00 L72.00 24.00 L72.00 38.06 Z M69.04 48.00 L62.88 54.16 L62.88 62.88 L54.16 62.88 L48.00 69.04 L41.84 62.88 L33.12 62.88 L33.12 54.16 L26.96 48.00 L33.12 41.84 L33.12 33.12 L41.84 33.12 L48.00 26.96 L54.16 33.12 L62.88 33.12 L62.88 41.84 Z M33.94 0.00 L24.00 9.94 L24.00 24.00 L9.94 24.00 L0.00 33.94 L-9.94 24.00 L-24.00 24.00 L-24.00 9.94 L-33.94 0.00 L-24.00 -9.94 L-24.00 -24.00 L-9.94 -24.00 L-0.00 -33.94 L9.94 -24.00 L24.00 -24.00 L24.00 -9.94 Z M21.04 0.00 L14.88 6.16 L14.88 14.88 L6.16 14.88 L0.00 21.04 L-6.16 14.88 L-14.88 14.88 L-14.88 6.16 L-21.04 0.00 L-14.88 -6.16 L-14.88 -14.88 L-6.16 -14.88 L-0.00 -21.04 L6.16 -14.88 L14.88 -14.88 L14.88 -6.16 Z M129.94 0.00 L120.00 9.94 L120.00 24.00 L105.94 24.00 L96.00 33.94 L86.06 24.00 L72.00 24.00 L72.00 9.94 L62.06 0.00 L72.00 -9.94 L72.00 -24.00 L86.06 -24.00 L96.00 -33.94 L105.94 -24.00 L120.00 -24.00 L120.00 -9.94 Z M117.04 0.00 L110.88 6.16 L110.88 14.88 L102.16 14.88 L96.00 21.04 L89.84 14.88 L81.12 14.88 L81.12 6.16 L74.96 0.00 L81.12 -6.16 L81.12 -14.88 L89.84 -14.88 L96.00 -21.04 L102.16 -14.88 L110.88 -14.88 L110.88 -6.16 Z M33.94 96.00 L24.00 105.94 L24.00 120.00 L9.94 120.00 L0.00 129.94 L-9.94 120.00 L-24.00 120.00 L-24.00 105.94 L-33.94 96.00 L-24.00 86.06 L-24.00 72.00 L-9.94 72.00 L-0.00 62.06 L9.94 72.00 L24.00 72.00 L24.00 86.06 Z M21.04 96.00 L14.88 102.16 L14.88 110.88 L6.16 110.88 L0.00 117.04 L-6.16 110.88 L-14.88 110.88 L-14.88 102.16 L-21.04 96.00 L-14.88 89.84 L-14.88 81.12 L-6.16 81.12 L-0.00 74.96 L6.16 81.12 L14.88 81.12 L14.88 89.84 Z M129.94 96.00 L120.00 105.94 L120.00 120.00 L105.94 120.00 L96.00 129.94 L86.06 120.00 L72.00 120.00 L72.00 105.94 L62.06 96.00 L72.00 86.06 L72.00 72.00 L86.06 72.00 L96.00 62.06 L105.94 72.00 L120.00 72.00 L120.00 86.06 Z M117.04 96.00 L110.88 102.16 L110.88 110.88 L102.16 110.88 L96.00 117.04 L89.84 110.88 L81.12 110.88 L81.12 102.16 L74.96 96.00 L81.12 89.84 L81.12 81.12 L89.84 81.12 L96.00 74.96 L102.16 81.12 L110.88 81.12 L110.88 89.84 Z M81.94 48.00 L96.00 48.00 M14.06 48.00 L0.00 48.00 M48.00 81.94 L48.00 96.00 M48.00 14.06 L48.00 0.00 M33.94 0.00 L48.00 0.00 M-33.94 0.00 L-48.00 0.00 M0.00 33.94 L0.00 48.00 M0.00 -33.94 L0.00 -48.00 M129.94 0.00 L144.00 0.00 M62.06 0.00 L48.00 0.00 M96.00 33.94 L96.00 48.00 M96.00 -33.94 L96.00 -48.00 M33.94 96.00 L48.00 96.00 M-33.94 96.00 L-48.00 96.00 M0.00 129.94 L0.00 144.00 M0.00 62.06 L0.00 48.00 M129.94 96.00 L144.00 96.00 M62.06 96.00 L48.00 96.00 M96.00 129.94 L96.00 144.00 M96.00 62.06 L96.00 48.00' fill='none' stroke='black' stroke-width='1.25'/%3E%3C/svg%3E");
+    -webkit-mask-size: var(--girih-size, 96px);
+    mask-size: var(--girih-size, 96px);
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+  }
+  /* Koshin friz: ingichka chiziq (sidebar tepasi, kirish paneli) */
+  .girih-frieze {
+    --girih-size: 40px;
+    height: 20px;
+    background-color: currentColor;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M81.94 48.00 L72.00 57.94 L72.00 72.00 L57.94 72.00 L48.00 81.94 L38.06 72.00 L24.00 72.00 L24.00 57.94 L14.06 48.00 L24.00 38.06 L24.00 24.00 L38.06 24.00 L48.00 14.06 L57.94 24.00 L72.00 24.00 L72.00 38.06 Z M69.04 48.00 L62.88 54.16 L62.88 62.88 L54.16 62.88 L48.00 69.04 L41.84 62.88 L33.12 62.88 L33.12 54.16 L26.96 48.00 L33.12 41.84 L33.12 33.12 L41.84 33.12 L48.00 26.96 L54.16 33.12 L62.88 33.12 L62.88 41.84 Z M33.94 0.00 L24.00 9.94 L24.00 24.00 L9.94 24.00 L0.00 33.94 L-9.94 24.00 L-24.00 24.00 L-24.00 9.94 L-33.94 0.00 L-24.00 -9.94 L-24.00 -24.00 L-9.94 -24.00 L-0.00 -33.94 L9.94 -24.00 L24.00 -24.00 L24.00 -9.94 Z M21.04 0.00 L14.88 6.16 L14.88 14.88 L6.16 14.88 L0.00 21.04 L-6.16 14.88 L-14.88 14.88 L-14.88 6.16 L-21.04 0.00 L-14.88 -6.16 L-14.88 -14.88 L-6.16 -14.88 L-0.00 -21.04 L6.16 -14.88 L14.88 -14.88 L14.88 -6.16 Z M129.94 0.00 L120.00 9.94 L120.00 24.00 L105.94 24.00 L96.00 33.94 L86.06 24.00 L72.00 24.00 L72.00 9.94 L62.06 0.00 L72.00 -9.94 L72.00 -24.00 L86.06 -24.00 L96.00 -33.94 L105.94 -24.00 L120.00 -24.00 L120.00 -9.94 Z M117.04 0.00 L110.88 6.16 L110.88 14.88 L102.16 14.88 L96.00 21.04 L89.84 14.88 L81.12 14.88 L81.12 6.16 L74.96 0.00 L81.12 -6.16 L81.12 -14.88 L89.84 -14.88 L96.00 -21.04 L102.16 -14.88 L110.88 -14.88 L110.88 -6.16 Z M33.94 96.00 L24.00 105.94 L24.00 120.00 L9.94 120.00 L0.00 129.94 L-9.94 120.00 L-24.00 120.00 L-24.00 105.94 L-33.94 96.00 L-24.00 86.06 L-24.00 72.00 L-9.94 72.00 L-0.00 62.06 L9.94 72.00 L24.00 72.00 L24.00 86.06 Z M21.04 96.00 L14.88 102.16 L14.88 110.88 L6.16 110.88 L0.00 117.04 L-6.16 110.88 L-14.88 110.88 L-14.88 102.16 L-21.04 96.00 L-14.88 89.84 L-14.88 81.12 L-6.16 81.12 L-0.00 74.96 L6.16 81.12 L14.88 81.12 L14.88 89.84 Z M129.94 96.00 L120.00 105.94 L120.00 120.00 L105.94 120.00 L96.00 129.94 L86.06 120.00 L72.00 120.00 L72.00 105.94 L62.06 96.00 L72.00 86.06 L72.00 72.00 L86.06 72.00 L96.00 62.06 L105.94 72.00 L120.00 72.00 L120.00 86.06 Z M117.04 96.00 L110.88 102.16 L110.88 110.88 L102.16 110.88 L96.00 117.04 L89.84 110.88 L81.12 110.88 L81.12 102.16 L74.96 96.00 L81.12 89.84 L81.12 81.12 L89.84 81.12 L96.00 74.96 L102.16 81.12 L110.88 81.12 L110.88 89.84 Z M81.94 48.00 L96.00 48.00 M14.06 48.00 L0.00 48.00 M48.00 81.94 L48.00 96.00 M48.00 14.06 L48.00 0.00 M33.94 0.00 L48.00 0.00 M-33.94 0.00 L-48.00 0.00 M0.00 33.94 L0.00 48.00 M0.00 -33.94 L0.00 -48.00 M129.94 0.00 L144.00 0.00 M62.06 0.00 L48.00 0.00 M96.00 33.94 L96.00 48.00 M96.00 -33.94 L96.00 -48.00 M33.94 96.00 L48.00 96.00 M-33.94 96.00 L-48.00 96.00 M0.00 129.94 L0.00 144.00 M0.00 62.06 L0.00 48.00 M129.94 96.00 L144.00 96.00 M62.06 96.00 L48.00 96.00 M96.00 129.94 L96.00 144.00 M96.00 62.06 L96.00 48.00' fill='none' stroke='black' stroke-width='1.25'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M81.94 48.00 L72.00 57.94 L72.00 72.00 L57.94 72.00 L48.00 81.94 L38.06 72.00 L24.00 72.00 L24.00 57.94 L14.06 48.00 L24.00 38.06 L24.00 24.00 L38.06 24.00 L48.00 14.06 L57.94 24.00 L72.00 24.00 L72.00 38.06 Z M69.04 48.00 L62.88 54.16 L62.88 62.88 L54.16 62.88 L48.00 69.04 L41.84 62.88 L33.12 62.88 L33.12 54.16 L26.96 48.00 L33.12 41.84 L33.12 33.12 L41.84 33.12 L48.00 26.96 L54.16 33.12 L62.88 33.12 L62.88 41.84 Z M33.94 0.00 L24.00 9.94 L24.00 24.00 L9.94 24.00 L0.00 33.94 L-9.94 24.00 L-24.00 24.00 L-24.00 9.94 L-33.94 0.00 L-24.00 -9.94 L-24.00 -24.00 L-9.94 -24.00 L-0.00 -33.94 L9.94 -24.00 L24.00 -24.00 L24.00 -9.94 Z M21.04 0.00 L14.88 6.16 L14.88 14.88 L6.16 14.88 L0.00 21.04 L-6.16 14.88 L-14.88 14.88 L-14.88 6.16 L-21.04 0.00 L-14.88 -6.16 L-14.88 -14.88 L-6.16 -14.88 L-0.00 -21.04 L6.16 -14.88 L14.88 -14.88 L14.88 -6.16 Z M129.94 0.00 L120.00 9.94 L120.00 24.00 L105.94 24.00 L96.00 33.94 L86.06 24.00 L72.00 24.00 L72.00 9.94 L62.06 0.00 L72.00 -9.94 L72.00 -24.00 L86.06 -24.00 L96.00 -33.94 L105.94 -24.00 L120.00 -24.00 L120.00 -9.94 Z M117.04 0.00 L110.88 6.16 L110.88 14.88 L102.16 14.88 L96.00 21.04 L89.84 14.88 L81.12 14.88 L81.12 6.16 L74.96 0.00 L81.12 -6.16 L81.12 -14.88 L89.84 -14.88 L96.00 -21.04 L102.16 -14.88 L110.88 -14.88 L110.88 -6.16 Z M33.94 96.00 L24.00 105.94 L24.00 120.00 L9.94 120.00 L0.00 129.94 L-9.94 120.00 L-24.00 120.00 L-24.00 105.94 L-33.94 96.00 L-24.00 86.06 L-24.00 72.00 L-9.94 72.00 L-0.00 62.06 L9.94 72.00 L24.00 72.00 L24.00 86.06 Z M21.04 96.00 L14.88 102.16 L14.88 110.88 L6.16 110.88 L0.00 117.04 L-6.16 110.88 L-14.88 110.88 L-14.88 102.16 L-21.04 96.00 L-14.88 89.84 L-14.88 81.12 L-6.16 81.12 L-0.00 74.96 L6.16 81.12 L14.88 81.12 L14.88 89.84 Z M129.94 96.00 L120.00 105.94 L120.00 120.00 L105.94 120.00 L96.00 129.94 L86.06 120.00 L72.00 120.00 L72.00 105.94 L62.06 96.00 L72.00 86.06 L72.00 72.00 L86.06 72.00 L96.00 62.06 L105.94 72.00 L120.00 72.00 L120.00 86.06 Z M117.04 96.00 L110.88 102.16 L110.88 110.88 L102.16 110.88 L96.00 117.04 L89.84 110.88 L81.12 110.88 L81.12 102.16 L74.96 96.00 L81.12 89.84 L81.12 81.12 L89.84 81.12 L96.00 74.96 L102.16 81.12 L110.88 81.12 L110.88 89.84 Z M81.94 48.00 L96.00 48.00 M14.06 48.00 L0.00 48.00 M48.00 81.94 L48.00 96.00 M48.00 14.06 L48.00 0.00 M33.94 0.00 L48.00 0.00 M-33.94 0.00 L-48.00 0.00 M0.00 33.94 L0.00 48.00 M0.00 -33.94 L0.00 -48.00 M129.94 0.00 L144.00 0.00 M62.06 0.00 L48.00 0.00 M96.00 33.94 L96.00 48.00 M96.00 -33.94 L96.00 -48.00 M33.94 96.00 L48.00 96.00 M-33.94 96.00 L-48.00 96.00 M0.00 129.94 L0.00 144.00 M0.00 62.06 L0.00 48.00 M129.94 96.00 L144.00 96.00 M62.06 96.00 L48.00 96.00 M96.00 129.94 L96.00 144.00 M96.00 62.06 L96.00 48.00' fill='none' stroke='black' stroke-width='1.25'/%3E%3C/svg%3E");
+    -webkit-mask-size: 40px;
+    mask-size: 40px;
+    -webkit-mask-position: 0 -10px;
+    mask-position: 0 -10px;
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+  }
+}
+
+/* Kirish paneli matni: usturlob oʻrnashayotganda bir marta, yengil koʻtariladi */
+.auth-rise {
+  animation: auth-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+@keyframes auth-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-rise { animation: auth-fade 0.4s ease-out both; }
+}
+@keyframes auth-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

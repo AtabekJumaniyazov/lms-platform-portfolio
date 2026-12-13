@@ -40,12 +40,13 @@ async function Shell({ children }: { children: React.ReactNode }) {
         <div className="flex h-14 items-center px-5">
           <Brand name={platformName} />
         </div>
+        <div aria-hidden className="girih-frieze mx-5 mb-2 text-primary/35" />
         <div className="flex-1 overflow-y-auto px-3 py-2">
           <NavLinks role={user.role} />
         </div>
         {orgLabel ? (
           <div className="border-t border-sidebar-border px-5 py-4">
-            <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{m.roles[user.role]}</p>
+            <p className="text-xs text-muted-foreground">{m.roles[user.role]}</p>
             <p className="mt-0.5 truncate text-sm font-medium" title={orgLabel}>
               {orgLabel}
             </p>

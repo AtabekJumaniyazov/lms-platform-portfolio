@@ -142,7 +142,7 @@ export function AwardButton({ studentId, courseId, studentName }: { studentId: s
   return (
     <>
       <Button size="icon" variant="ghost" className="size-7" title={a().award} onClick={() => setOpen(true)}>
-        <CoinsIcon className="size-4 text-amber-500" />
+        <CoinsIcon className="size-4 text-zar" />
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

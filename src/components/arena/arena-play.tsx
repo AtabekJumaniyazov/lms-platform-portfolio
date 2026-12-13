@@ -22,6 +22,7 @@ import {
   TriangleAlertIcon,
   ZapIcon,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { Markdown } from "@/components/courses/markdown";
@@ -37,7 +38,7 @@ import {
   unlockArenaAction,
   unlockHintAction,
 } from "@/lib/arena/actions";
-import { badgeMeta, HINT_FREE_AFTER, HINT_PRICE, levelInfo } from "@/lib/arena/game";
+import { badgeMeta, HINT_FREE_AFTER, HINT_PRICE, levelInfo, rankFor } from "@/lib/arena/game";
 import type { RunOutcome } from "@/lib/arena/judge0";
 import { ARENA_LANGUAGES, LANGUAGE_LABELS, STARTERS, isArenaLanguage, type ArenaLanguage } from "@/lib/arena/languages";
 import type { ArenaProfile, ArenaSetView, ProblemItem, SubmitResult } from "@/lib/arena/model";
@@ -49,6 +50,9 @@ import { CodeEditor } from "./code-editor";
 type Violation = "fullscreen_exit" | "blur" | "hidden" | "blocked_key" | "reload";
 
 // Taqiqlangan tugmalar: yangilash, toʻliq ekran, dasturchi vositalari, yangi oyna/vkladka
+
+const LevelUpOverlay = dynamic(() => import("./level-up").then((mod) => mod.LevelUpOverlay), { ssr: false });
+
 function blockedKey(e: KeyboardEvent): { block: boolean; report: boolean } {
   const k = e.key.toLowerCase();
   const mod = e.ctrlKey || e.metaKey;
@@ -162,6 +166,7 @@ export function ArenaPlay({
   const [hints, setHints] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<"run" | "submit" | null>(null);
   const [profile, setProfile] = useState(initialProfile);
+  const [levelUp, setLevelUp] = useState<{ from: number; to: number } | null>(null);
   const [started, setStarted] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [warning, setWarning] = useState<{ strikes: number; limit: number } | null>(null);
@@ -366,7 +371,8 @@ export function ArenaPlay({
       setProfile((p) => ({ ...p, xp: r.totalXp, coins: r.totalCoins, streak: r.streak }));
       if (r.sessionGoal) setSolvedCount(r.sessionSolved);
       beep(true);
-      celebrate(after > before || r.badges.length > 0);
+      if (after > before) setLevelUp({ from: before, to: after });
+      else celebrate(r.badges.length > 0);
       toast.success(format(a.reward, { xp: r.xp, coins: r.coins }), {
         description: r.firstTry ? a.firstTryBonus : undefined,
       });
@@ -441,10 +447,10 @@ export function ArenaPlay({
   const verdictTone = useMemo(
     () => (s: string) =>
       s === "accepted" || s === "ok"
-        ? "text-emerald-600 dark:text-emerald-400"
+        ? "text-firuza"
         : s === "judge_error"
-          ? "text-amber-600"
-          : "text-red-600 dark:text-red-400",
+          ? "text-warning"
+          : "text-destructive",
     [],
   );
 
@@ -452,6 +458,16 @@ export function ArenaPlay({
 
   return (
     <div className="arena-noselect flex h-dvh flex-col bg-background text-foreground">
+      {levelUp ? (
+        <LevelUpOverlay
+          from={levelUp.from}
+          to={levelUp.to}
+          title={a.levelUpTitle}
+          rank={a.ranks[rankFor(levelUp.to)]}
+          continueLabel={a.levelUpContinue}
+          onClose={() => setLevelUp(null)}
+        />
+      ) : null}
       {/* Yuqori panel */}
       <header className="flex h-12 shrink-0 items-center gap-3 border-b bg-sidebar px-3 text-sm">
         <span className="font-semibold">⚔️ {view.title}</span>
@@ -463,17 +479,17 @@ export function ArenaPlay({
             <ClockIcon className="size-4 text-muted-foreground" /> {elapsed(session.startedAt, now)}
           </span>
           <span className="inline-flex items-center gap-1" title="XP">
-            <ZapIcon className="size-4 text-violet-500" /> {profile.xp}
+            <ZapIcon className="size-4 text-zar" /> {profile.xp}
             <span className="hidden text-xs text-muted-foreground lg:inline">· {format(a.level, { n: lv.level })}</span>
           </span>
           <span className="inline-flex items-center gap-1" title={a.coins}>
-            <CoinsIcon className="size-4 text-amber-500" /> {profile.coins}
+            <CoinsIcon className="size-4 text-zar" /> {profile.coins}
           </span>
           <span className="inline-flex items-center gap-1" title={a.streak}>
-            <FlameIcon className="size-4 text-orange-500" /> {profile.streak}
+            <FlameIcon className="size-4 text-warning" /> {profile.streak}
           </span>
           <span className="hidden items-center gap-1 sm:inline-flex" title={a.violationsLabel}>
-            <ShieldAlertIcon className="size-4 text-red-500" /> {session.violations}
+            <ShieldAlertIcon className="size-4 text-destructive" /> {session.violations}
           </span>
           <span className="hidden items-center gap-2 lg:inline-flex">
             <ArenaAvatar avatar={profile.avatar} frame={profile.frame} size="sm" />
@@ -519,8 +535,8 @@ export function ArenaPlay({
               </div>
               <Markdown>{detail.statement}</Markdown>
               {detail.constraint ? (
-                <div className="flex gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-                  <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                <div className="flex gap-2 rounded-lg border border-warning/40 bg-zar-soft p-3 text-sm">
+                  <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-warning" />
                   <p>{detail.constraint}</p>
                 </div>
               ) : null}
@@ -558,9 +574,9 @@ export function ArenaPlay({
               ) : null}
               {detail.hasHint ? (
                 hint ? (
-                  <div className="rounded-lg border border-sky-500/40 bg-sky-500/10 p-3 text-sm">
+                  <div className="rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm">
                     <p className="mb-1 flex items-center gap-1.5 font-semibold">
-                      <LightbulbIcon className="size-4 text-sky-600" /> {a.hint}
+                      <LightbulbIcon className="size-4 text-primary" /> {a.hint}
                     </p>
                     <Markdown>{hint}</Markdown>
                   </div>
@@ -684,7 +700,7 @@ export function ArenaPlay({
                       {busy === "run" ? a.running : runOut ? runOut.compileOutput || runOut.stdout || runOut.stderr : ""}
                     </pre>
                     {runOut?.stderr && runOut.stdout ? (
-                      <pre className="max-h-24 overflow-auto rounded-md border border-red-500/30 bg-red-500/5 p-2 font-mono text-xs whitespace-pre-wrap text-red-700 dark:text-red-300">
+                      <pre className="max-h-24 overflow-auto rounded-md border border-destructive/30 bg-destructive/5 p-2 font-mono text-xs whitespace-pre-wrap text-destructive">
                         {runOut.stderr}
                       </pre>
                     ) : null}
@@ -724,7 +740,7 @@ export function ArenaPlay({
                   {result.status === "accepted" ? (
                     <div className="flex flex-wrap items-center gap-3">
                       {result.newSolve ? (
-                        <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                        <span className="font-medium text-firuza">
                           {format(a.reward, { xp: result.xp, coins: result.coins })}
                         </span>
                       ) : (
@@ -750,7 +766,7 @@ export function ArenaPlay({
           <MaximizeIcon className="mx-auto size-10 text-primary" />
           <h2 className="text-xl font-semibold">{started ? a.returnTitle : a.startTitle}</h2>
           {warning ? (
-            <p className="text-sm text-red-600 dark:text-red-400">
+            <p className="text-sm text-destructive">
               {format(a.warningText, { left: Math.max(0, warning.limit - warning.strikes) })}
             </p>
           ) : (
@@ -766,7 +782,7 @@ export function ArenaPlay({
       {/* Ogohlantirish (toʻliq ekranda qolgan boʻlsa ham) */}
       {!locked && started && fullscreen && warning ? (
         <Overlay>
-          <TriangleAlertIcon className="mx-auto size-10 text-amber-500" />
+          <TriangleAlertIcon className="mx-auto size-10 text-warning" />
           <h2 className="text-xl font-semibold">{a.warningTitle}</h2>
           <p className="text-sm">{format(a.warningText, { left: Math.max(0, warning.limit - warning.strikes) })}</p>
           <Button onClick={() => setWarning(null)}>{a.understood}</Button>
@@ -776,7 +792,7 @@ export function ArenaPlay({
       {/* Blok */}
       {locked ? (
         <Overlay danger>
-          <LockIcon className="mx-auto size-10 text-red-500" />
+          <LockIcon className="mx-auto size-10 text-destructive" />
           <h2 className="text-xl font-semibold">{a.lockedTitle}</h2>
           <p className="text-sm text-muted-foreground">{a.lockedText}</p>
           <form
@@ -867,7 +883,7 @@ function ProblemLink({ p, active, onSelect }: { p: ProblemItem; active: boolean;
         )}
       >
         {p.solved ? (
-          <CheckCircle2Icon className="size-4 shrink-0 text-emerald-500" />
+          <CheckCircle2Icon className="size-4 shrink-0 text-firuza" />
         ) : p.open ? (
           <CircleIcon className="size-4 shrink-0 text-primary" />
         ) : (
@@ -886,7 +902,7 @@ function Overlay({ children, danger = false }: { children: React.ReactNode; dang
       <div
         className={cn(
           "arena-pop w-full max-w-md space-y-4 rounded-xl border bg-card p-6 text-center shadow-2xl",
-          danger && "border-red-500/50",
+          danger && "border-destructive/50",
         )}
       >
         {children}

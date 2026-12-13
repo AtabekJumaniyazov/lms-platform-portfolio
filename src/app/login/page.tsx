@@ -21,7 +21,7 @@ async function LoginScreen() {
   return (
     <AuthShell>
       <div className="mb-8 space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{m.auth.loginTitle}</h1>
+        <h1 className="font-display text-[2rem] leading-tight font-semibold">{m.auth.loginTitle}</h1>
         <p className="text-sm text-muted-foreground">{m.auth.loginSubtitle}</p>
       </div>
       <LoginForm />

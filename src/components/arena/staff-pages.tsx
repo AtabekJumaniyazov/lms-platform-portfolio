@@ -35,7 +35,7 @@ async function JudgeStatus() {
   }
   const h = await judgeHealth();
   return h.ok ? (
-    <Badge className="bg-emerald-600 text-white">{a().judgeOnline}</Badge>
+    <Badge className="bg-firuza text-primary-foreground">{a().judgeOnline}</Badge>
   ) : (
     <Badge variant="destructive" title={h.reason}>
       {a().judgeOfflineShort}
@@ -96,7 +96,7 @@ export async function StaffArenaPage({ user, base }: { user: SessionUser; base: 
                   <TableCell className="text-right tabular-nums">{s.solves}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {s.activeSessions}
-                    {s.lockedSessions ? <span className="ml-1 text-red-600">({s.lockedSessions} 🔒)</span> : null}
+                    {s.lockedSessions ? <span className="ml-1 text-destructive">({s.lockedSessions} 🔒)</span> : null}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button asChild size="sm" variant="outline">
@@ -129,11 +129,11 @@ export async function StaffArenaPage({ user, base }: { user: SessionUser; base: 
                     <span className="font-medium">{g.name}</span>
                     <span className="flex items-center gap-3">
                       {g.hasCode ? (
-                        <span className="text-xs text-emerald-700 dark:text-emerald-400">
+                        <span className="text-xs text-firuza">
                           {a().codeSet} · {formatDateTime(g.updatedAt)}
                         </span>
                       ) : (
-                        <span className="text-xs text-amber-600">{a().codeMissing}</span>
+                        <span className="text-xs text-warning">{a().codeMissing}</span>
                       )}
                       {g.canEdit ? <GroupCodeButton groupId={g.groupId} groupName={g.name} /> : null}
                     </span>
@@ -202,7 +202,7 @@ export async function StaffSetPage({
             {sessions.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
                 <span className="flex items-center gap-2">
-                  {s.session?.locked ? <LockIcon className="size-4 text-red-500" /> : <span className="size-2 rounded-full bg-emerald-500" />}
+                  {s.session?.locked ? <LockIcon className="size-4 text-destructive" /> : <span className="size-2 rounded-full bg-firuza" />}
                   <span className="font-medium">{s.name}</span>
                   <span className="text-xs text-muted-foreground">
                     {format(a().sessionGoalShort, { solved: s.session?.solvedCount ?? 0, goal: s.session?.goal ?? 0 })} ·{" "}
@@ -263,10 +263,10 @@ export async function StaffSetPage({
                           {s.name}
                         </Link>
                       </td>
-                      <td className="p-1 text-center">{s.gate.lessonDone ? <CheckIcon className="mx-auto size-3.5 text-emerald-600" /> : <XIcon className="mx-auto size-3.5 text-muted-foreground" />}</td>
+                      <td className="p-1 text-center">{s.gate.lessonDone ? <CheckIcon className="mx-auto size-3.5 text-firuza" /> : <XIcon className="mx-auto size-3.5 text-muted-foreground" />}</td>
                       <td className="p-1 text-center tabular-nums">
                         {s.gate.quizBest !== null ? (
-                          <span className={s.gate.quizPassed ? "text-emerald-600" : "text-red-600"}>
+                          <span className={s.gate.quizPassed ? "text-firuza" : "text-destructive"}>
                             {s.gate.quizBest}/{s.gate.quizMax}
                           </span>
                         ) : (
@@ -286,9 +286,9 @@ export async function StaffSetPage({
                               className={cn(
                                 "mx-auto flex size-6 items-center justify-center rounded tabular-nums",
                                 c?.solved
-                                  ? "bg-emerald-500 text-white"
+                                  ? "bg-firuza text-primary-foreground"
                                   : c && c.attempts > 0
-                                    ? "bg-red-500/20 text-red-700 dark:text-red-300"
+                                    ? "bg-destructive/20 text-destructive"
                                     : "bg-muted",
                               )}
                             >
@@ -299,7 +299,7 @@ export async function StaffSetPage({
                       })}
                       <td className="p-1.5 text-right font-semibold tabular-nums">{solved}</td>
                       <td className="p-1.5 text-right tabular-nums">{s.xp}</td>
-                      <td className={cn("p-1.5 text-right tabular-nums", s.violations > 0 && "text-red-600")}>{s.violations}</td>
+                      <td className={cn("p-1.5 text-right tabular-nums", s.violations > 0 && "text-destructive")}>{s.violations}</td>
                       <td className="p-1">
                         <AwardButton studentId={s.id} courseId={matrix.set.courseId} studentName={s.name} />
                       </td>
@@ -348,7 +348,7 @@ export async function StaffSetPage({
                       <TableCell className="text-sm">{names.get(s.studentId) ?? "—"}</TableCell>
                       <TableCell className="text-sm">{p ? `${p.position + 1}. ${p.title}` : "—"}</TableCell>
                       <TableCell className="text-sm">
-                        <span className={s.status === "accepted" ? "text-emerald-600" : s.status === "pending" ? "" : "text-red-600"}>
+                        <span className={s.status === "accepted" ? "text-firuza" : s.status === "pending" ? "" : "text-destructive"}>
                           {a().verdicts[s.status as keyof ReturnType<typeof a>["verdicts"]] ?? s.status}
                         </span>
                         {s.total ? <span className="ml-1 text-xs text-muted-foreground">{s.passed}/{s.total}</span> : null}
@@ -383,7 +383,7 @@ export async function StaffSetPage({
                     <span className="text-muted-foreground">
                       — {a().violationKinds[v.kind as keyof ReturnType<typeof a>["violationKinds"]] ?? v.kind}
                     </span>
-                    {v.locked ? <LockIcon className="ml-1 inline size-3.5 text-red-500" /> : null}
+                    {v.locked ? <LockIcon className="ml-1 inline size-3.5 text-destructive" /> : null}
                   </span>
                   <span className="text-xs whitespace-nowrap text-muted-foreground">{formatDateTime(v.createdAt)}</span>
                 </li>
@@ -419,11 +419,11 @@ async function PacksCard() {
               {p.sets.map((s) => format(a().packSet, { title: s.title, problems: s.problems, questions: s.questions })).join(" · ")}
             </p>
             {p.installed ? (
-              <p className="text-xs text-emerald-700 dark:text-emerald-400">
+              <p className="text-xs text-firuza">
                 {format(a().packInstalled, { problems: p.problemsInDb, groups: p.groups })}
               </p>
             ) : null}
-            {p.installed && p.groups === 0 ? <p className="text-xs text-amber-600">{a().packNoGroups}</p> : null}
+            {p.installed && p.groups === 0 ? <p className="text-xs text-warning">{a().packNoGroups}</p> : null}
           </div>
           <div className="flex gap-2">
             {p.courseId ? (

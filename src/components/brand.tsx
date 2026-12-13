@@ -1,21 +1,31 @@
-import { GraduationCapIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { m } from "@/i18n";
+
+/**
+ * Tamgʻa: sakkiz qirrali girih yulduzi (Xorazm koshinlaridagi "xotam"), ichida
+ * kichik yulduz. Bitta chiziq qalinligida chizilgan SVG — har qanday oʻlchamda aniq.
+ */
+export function BrandMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden>
+      <path fillRule="evenodd" fill="currentColor" d="M16.00 2.00 20.10 6.10 25.90 6.10 25.90 11.90 30.00 16.00 25.90 20.10 25.90 25.90 20.10 25.90 16.00 30.00 11.90 25.90 6.10 25.90 6.10 20.10 2.00 16.00 6.10 11.90 6.10 6.10 11.90 6.10Z M16.00 9.80 17.82 11.62 20.38 11.62 20.38 14.18 22.20 16.00 20.38 17.82 20.38 20.38 17.82 20.38 16.00 22.20 14.18 20.38 11.62 20.38 11.62 17.82 9.80 16.00 11.62 14.18 11.62 11.62 14.18 11.62Z" />
+    </svg>
+  );
+}
 
 /** Logotip va platforma nomi (nom sozlamalardan keladi; berilmasa — standart). */
 export function Brand({ className, inverted = false, name }: { className?: string; inverted?: boolean; name?: string }) {
   return (
-    <span className={cn("flex items-center gap-2.5 font-semibold tracking-tight", className)}>
-      <span
+    <span className={cn("flex items-center gap-2.5", className)}>
+      <BrandMark
         className={cn(
-          "flex size-8 items-center justify-center rounded-lg",
-          inverted ? "bg-white/15 text-white" : "bg-primary text-primary-foreground",
+          "size-8 shrink-0",
+          inverted ? "text-zar-bright" : "text-primary",
         )}
-        aria-hidden
-      >
-        <GraduationCapIcon className="size-[18px]" />
+      />
+      <span className="font-display min-w-0 truncate text-[1.2rem] leading-none font-semibold">
+        {name ?? m.common.appName}
       </span>
-      <span className="min-w-0 truncate text-base">{name ?? m.common.appName}</span>
     </span>
   );
 }

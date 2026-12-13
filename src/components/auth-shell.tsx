@@ -1,37 +1,51 @@
-import { CheckCircle2Icon } from "lucide-react";
-import { Brand } from "@/components/brand";
+import { Brand, BrandMark } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { AuthSky } from "@/components/three/auth-sky";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getPlatformName } from "@/lib/settings/data";
 import { m } from "@/i18n";
 
 /**
- * Kirish va parol sahifalari uchun umumiy koʻrinish. Matnli boʻlgani uchun soʻrov vaqtida
- * (dinamik qism ichida) chiziladi — foydalanuvchi tanlagan tilda.
+ * Kirish va parol sahifalari uchun umumiy koʻrinish. Chapda — Xiva tungi osmoni va
+ * 3D usturlob (faqat keng ekranda), ostida girih naqshi; oʻngda — ganch rangli forma.
+ * Matnli boʻlgani uchun soʻrov vaqtida chiziladi — foydalanuvchi tanlagan tilda.
  */
 export async function AuthShell({ children }: { children: React.ReactNode }) {
   const platformName = await getPlatformName();
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="relative hidden overflow-hidden bg-primary p-10 text-white lg:flex lg:flex-col lg:justify-between dark:bg-[oklch(0.3_0.12_266)]">
+    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <aside className="dark relative hidden overflow-hidden bg-lajvard-deep text-foreground lg:flex lg:flex-col lg:justify-between">
+        {/* Girih — usturlob ortidagi koshin devor, pastga qarab soʻnadi */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_top_left,black_20%,transparent_70%)]"
+          className="girih pointer-events-none absolute inset-0 text-firuza opacity-[0.13] [--girih-size:88px]"
         />
-        <Brand inverted className="relative" name={platformName} />
-        <div className="relative max-w-md space-y-6">
-          <h2 className="text-3xl leading-tight font-semibold text-balance">{m.auth.brandTitle}</h2>
-          <p className="text-base leading-relaxed text-white/80">{m.auth.brandText}</p>
-          <ul className="space-y-3">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_30%,transparent_10%,var(--lajvard-deep)_75%)]"
+        />
+        <AuthSky className="absolute inset-0" />
+
+        <div className="relative p-10">
+          <Brand inverted name={platformName} className="text-white" />
+        </div>
+
+        <div className="auth-rise relative max-w-xl p-10 pt-0">
+          <h2 className="font-display text-[2.75rem] leading-[1.08] font-semibold text-balance text-white">
+            {m.auth.brandTitle}
+          </h2>
+          <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-[#c6d2ec]">{m.auth.brandText}</p>
+          <ul className="mt-7 space-y-3">
             {m.auth.brandFeatures.map((feature) => (
-              <li key={feature} className="flex items-center gap-3 text-sm text-white/90">
-                <CheckCircle2Icon className="size-4 shrink-0" aria-hidden />
+              <li key={feature} className="flex items-center gap-3 text-sm text-[#dbe4f6]">
+                <BrandMark className="size-3.5 shrink-0 text-zar-bright" />
                 {feature}
               </li>
             ))}
           </ul>
+          <div aria-hidden className="girih-frieze mt-10 text-zar-bright/60" />
+          <p className="mt-4 text-xs text-[#8d9cc0]">© {platformName}</p>
         </div>
-        <p className="relative text-xs text-white/60">© {platformName}</p>
       </aside>
 
       <main className="flex min-h-dvh flex-col">
@@ -42,7 +56,8 @@ export async function AuthShell({ children }: { children: React.ReactNode }) {
             <ThemeToggle />
           </div>
         </header>
-        <div className="flex flex-1 items-center justify-center px-6 pb-16">
+        <div aria-hidden className="girih-frieze mx-6 text-primary/30 lg:hidden" />
+        <div className="flex flex-1 items-center justify-center px-6 pt-8 pb-16">
           <div className="w-full max-w-sm">{children}</div>
         </div>
       </main>

@@ -26,6 +26,7 @@ import type { SessionUser } from "@/lib/auth/session";
 import { getArenaOverview, getArenaSetView, getLeaderboard, getShop } from "@/lib/data/arena";
 import { cn, format } from "@/lib/utils";
 import { m } from "@/i18n";
+import { ArenaMapClient } from "./arena-map-client";
 import { ArenaAvatar, PlayerName } from "./avatar";
 import { ShopButton, StartArenaButton } from "./student-controls";
 
@@ -48,7 +49,7 @@ export function ProfileCard({
   const lv = levelInfo(profile.xp);
   return (
     <Card className="gap-0 overflow-hidden py-0">
-      <div className="flex flex-col gap-5 bg-gradient-to-br from-primary/10 via-transparent to-amber-500/10 p-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-5 bg-gradient-to-br from-accent/60 via-transparent to-zar-soft/60 p-5 sm:flex-row sm:items-center">
         <ArenaAvatar avatar={profile.avatar} frame={profile.frame} size="lg" />
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -70,7 +71,7 @@ export function ProfileCard({
               aria-valuemax={100}
             >
               <div
-                className="h-full rounded-full bg-gradient-to-r from-primary to-violet-500 transition-all"
+                className="h-full rounded-full bg-zar-bright transition-all"
                 style={{ width: `${Math.round(lv.progress * 100)}%` }}
               />
             </div>
@@ -78,10 +79,10 @@ export function ProfileCard({
           </div>
         </div>
         <div className="grid grid-cols-4 gap-2 text-center sm:w-80">
-          <Stat icon={ZapIcon} tone="text-violet-500" value={profile.xp} label="XP" />
-          <Stat icon={CoinsIcon} tone="text-amber-500" value={profile.coins} label={a().coins} />
-          <Stat icon={FlameIcon} tone="text-orange-500" value={profile.streak} label={a().streak} />
-          <Stat icon={CheckCircle2Icon} tone="text-emerald-500" value={solved} label={a().solvedShort} />
+          <Stat icon={ZapIcon} tone="text-zar" value={profile.xp} label="XP" />
+          <Stat icon={CoinsIcon} tone="text-zar" value={profile.coins} label={a().coins} />
+          <Stat icon={FlameIcon} tone="text-warning" value={profile.streak} label={a().streak} />
+          <Stat icon={CheckCircle2Icon} tone="text-firuza" value={solved} label={a().solvedShort} />
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 border-t px-5 py-3">
@@ -103,7 +104,7 @@ export function ProfileCard({
           })
         )}
         {profile.freezes > 0 ? (
-          <span className="ml-auto inline-flex items-center gap-1 text-xs text-sky-600 dark:text-sky-400">
+          <span className="ml-auto inline-flex items-center gap-1 text-xs text-primary">
             <SnowflakeIcon className="size-3.5" /> {format(a().freezesHeld, { n: profile.freezes })}
           </span>
         ) : null}
@@ -214,13 +215,13 @@ function Steps({
           key={s.title}
           className={cn(
             "flex gap-3 rounded-lg border p-3",
-            s.done ? "border-emerald-500/40 bg-emerald-500/5" : s.active ? "border-primary/40 bg-primary/5" : "opacity-70",
+            s.done ? "border-firuza/40 bg-firuza/5" : s.active ? "border-primary/40 bg-primary/5" : "opacity-70",
           )}
         >
           <span
             className={cn(
               "flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
-              s.done ? "bg-emerald-500 text-white" : s.active ? "bg-primary text-primary-foreground" : "bg-muted",
+              s.done ? "bg-firuza text-primary-foreground" : s.active ? "bg-primary text-primary-foreground" : "bg-muted",
             )}
           >
             {s.done ? <CheckCircle2Icon className="size-4" /> : i + 1}
@@ -256,7 +257,7 @@ export async function ArenaHomePage({ user }: { user: SessionUser }) {
       <ArenaTabs active="home" />
       <ProfileCard user={user} profile={data.profile} solved={data.solvedTotal} badges={data.badges} />
       {data.activeSession ? (
-        <Card className="flex-row items-center justify-between gap-3 border-amber-500/50 bg-amber-500/5 px-5 py-4">
+        <Card className="flex-row items-center justify-between gap-3 border-warning/50 bg-warning/5 px-5 py-4">
           <p className="text-sm font-medium">{a().activeBanner}</p>
           <Button asChild>
             <Link href={`/arena/play/${data.activeSession.setId}`}>{a().continueArena}</Link>
@@ -267,12 +268,22 @@ export async function ArenaHomePage({ user }: { user: SessionUser }) {
         <EmptyState icon={SwordsIcon} text={a().noSets} />
       ) : (
         <div className="space-y-4">
+          <ArenaMapClient
+            sets={data.sets.map((s) => ({
+              id: s.id,
+              title: s.title,
+              solved: s.solved,
+              total: s.total,
+              state: s.total > 0 && s.solved >= s.total ? "done" : s.gate.problemsOpen ? "open" : "locked",
+            }))}
+            labels={{ progress: a().progress, locked: a().mapLocked, map: a().mapLabel }}
+          />
           {data.sets.map((s) => (
             <Card key={s.id} className="gap-4 px-5 py-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <p className="text-xs text-muted-foreground">{s.courseTitle}</p>
-                  <h2 className="text-lg font-semibold">{s.title}</h2>
+                  <h2 className="font-display text-xl font-semibold">{s.title}</h2>
                   {s.description ? <p className="text-sm text-muted-foreground">{s.description}</p> : null}
                 </div>
                 <div className="flex items-center gap-2">
@@ -286,7 +297,7 @@ export async function ArenaHomePage({ user }: { user: SessionUser }) {
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-emerald-500"
+                  className="h-full rounded-full bg-firuza"
                   style={{ width: `${s.total ? Math.round((s.solved / s.total) * 100) : 0}%` }}
                 />
               </div>
@@ -344,12 +355,12 @@ export async function ArenaSetPage({ setId }: { setId: string }) {
         total={total}
       />
       {done ? (
-        <Card className="items-center gap-2 border-emerald-500/40 bg-emerald-500/5 py-6 text-center">
-          <TrophyIcon className="size-8 text-amber-500" />
+        <Card className="items-center gap-2 border-firuza/40 bg-firuza/5 py-6 text-center">
+          <TrophyIcon className="size-8 text-zar" />
           <p className="font-semibold">{a().setDone}</p>
         </Card>
       ) : null}
-      {otherSession ? <p className="text-sm text-amber-600 dark:text-amber-400">{m.mutations.arenaOtherSession}</p> : null}
+      {otherSession ? <p className="text-sm text-warning">{m.mutations.arenaOtherSession}</p> : null}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <Card className="gap-3 px-5 py-5">
@@ -362,7 +373,7 @@ export async function ArenaSetPage({ setId }: { setId: string }) {
                 className={cn(
                   "flex aspect-square flex-col items-center justify-center rounded-lg border text-xs font-semibold tabular-nums",
                   p.solved
-                    ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                    ? "border-firuza/50 bg-firuza-soft text-firuza"
                     : p.open && view.gate.problemsOpen
                       ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/30"
                       : "bg-muted/50 text-muted-foreground",
@@ -411,7 +422,7 @@ export async function ArenaShopPage({ user }: { user: SessionUser }) {
         title={a().shop}
         description={a().shopDesc}
         actions={
-          <span className="inline-flex items-center gap-1.5 rounded-full border bg-amber-500/10 px-3 py-1.5 text-sm font-semibold text-amber-700 dark:text-amber-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full border bg-zar-soft px-3 py-1.5 text-sm font-semibold text-warning">
             <CoinsIcon className="size-4" /> {shop.profile.coins}
           </span>
         }
@@ -436,7 +447,7 @@ export async function ArenaShopPage({ user }: { user: SessionUser }) {
                     ) : kind === "color" ? (
                       <PlayerName name={user.fullName.split(" ")[0] ?? user.fullName} color={item.key} className="py-2.5" />
                     ) : (
-                      <SnowflakeIcon className="size-11 text-sky-500" />
+                      <SnowflakeIcon className="size-11 text-primary" />
                     )}
                     <p className="text-xs text-muted-foreground">{a().itemNames[item.key as keyof ReturnType<typeof a>["itemNames"]] ?? item.key}</p>
                     <ShopButton
@@ -551,7 +562,7 @@ export async function ArenaLeaderboardPage({ params }: { params: { course?: stri
               </span>
               <div>
                 <p className="font-medium">
-                  {a().badgeTitles[b.key]} <span className="text-xs text-amber-600">+{b.coins}</span>
+                  {a().badgeTitles[b.key]} <span className="text-xs text-warning">+{b.coins}</span>
                 </p>
                 <p className="text-xs text-muted-foreground">{a().badgeDescs[b.key]}</p>
               </div>

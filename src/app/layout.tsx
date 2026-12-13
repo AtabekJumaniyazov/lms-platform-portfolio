@@ -5,6 +5,8 @@ import { defaultLocale, m } from "@/i18n";
 import { localizedMetadata } from "@/i18n/metadata";
 import { getPlatformName } from "@/lib/settings/data";
 import { format } from "@/lib/utils";
+import "@fontsource-variable/onest";
+import "@fontsource-variable/alegreya";
 import "./globals.css";
 
 export const generateMetadata = localizedMetadata(async () => {
@@ -18,8 +20,8 @@ export const generateMetadata = localizedMetadata(async () => {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8f9fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#14151f" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f3ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c1226" },
   ],
 };
 

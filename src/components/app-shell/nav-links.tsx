@@ -27,7 +27,7 @@ export function NavLinks({ role, onNavigate }: { role: Role; onNavigate?: () => 
           >
             <Icon className="size-4 shrink-0" aria-hidden />
             <span className="min-w-0 truncate">{label}</span>
-            <span className="ml-auto shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase">
+            <span className="ml-auto shrink-0 rounded bg-muted px-1.5 py-0.5 text-[11px] whitespace-nowrap text-muted-foreground">
               {m.common.comingSoon}
             </span>
           </span>

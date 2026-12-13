@@ -19,7 +19,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
+        <h1 className="font-display text-[1.875rem] leading-tight font-semibold text-balance">{title}</h1>
         {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
@@ -42,12 +42,12 @@ export function StatCard({
     <Card className="gap-3 py-4">
       <div className="flex items-center justify-between px-5">
         <p className="text-sm text-muted-foreground">{label}</p>
-        <span className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary" aria-hidden>
+        <span className="flex size-8 items-center justify-center rounded-md bg-accent text-accent-foreground" aria-hidden>
           <Icon className="size-4" />
         </span>
       </div>
       <div className="px-5">
-        <p className="text-2xl font-semibold tabular-nums">{value}</p>
+        <p className="text-2xl font-semibold">{value}</p>
         {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
       </div>
     </Card>

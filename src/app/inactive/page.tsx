@@ -31,7 +31,7 @@ async function InactiveScreen({ searchParams }: { searchParams: PageProps<"/inac
         <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive" aria-hidden>
           <LockIcon className="size-5" />
         </span>
-        <h1 className="text-2xl font-semibold tracking-tight">{m.auth.inactiveTitle}</h1>
+        <h1 className="font-display text-[2rem] leading-tight font-semibold">{m.auth.inactiveTitle}</h1>
         <p className="text-sm text-muted-foreground">{text}</p>
         <p className="text-xs text-muted-foreground">{m.auth.inactiveHint}</p>
         <SignOutButton variant="outline" className="pt-2" />
