@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Topshiriq rasmlari public emas — faqat ruxsatni tekshiradigan route bilan birga joylanadi
+  outputFileTracingIncludes: {
+    "/api/assignment-image/[assignmentId]/[name]": ["./content/assignment-images/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

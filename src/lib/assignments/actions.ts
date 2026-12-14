@@ -363,3 +363,27 @@ export async function setAssignmentTopicAction(
   refresh(user);
   return { ok: true };
 }
+
+/** Imtihonni oʻqituvchi qoʻlda boshqaradi: ochish (N daqiqa), yopish, yana yashirish. */
+export async function examControlAction(
+  assignmentId: string,
+  op: "open" | "close" | "hide",
+  minutes?: number,
+): Promise<{ ok: true } | { ok: false; error?: string }> {
+  const user = await requireRole(...STAFF);
+  if (!idSchema.safeParse(assignmentId).success) return { ok: false, error: m.mutations.invalidValue };
+  const supabase = await createClient();
+  let error: DbErrorLike | null = null;
+  if (op === "open") {
+    const min = Math.round(Number(minutes));
+    if (!Number.isFinite(min) || min < 1 || min > 600) return { ok: false, error: m.mutations.invalidValue };
+    ({ error } = await supabase.rpc("exam_open", { p_assignment_id: assignmentId, p_minutes: min }));
+  } else if (op === "close") {
+    ({ error } = await supabase.rpc("exam_close", { p_assignment_id: assignmentId }));
+  } else {
+    ({ error } = await supabase.rpc("exam_hide", { p_assignment_id: assignmentId }));
+  }
+  if (error) return fail(error);
+  refresh(user);
+  return { ok: true };
+}

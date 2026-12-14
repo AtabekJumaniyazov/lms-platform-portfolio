@@ -19,6 +19,7 @@ const LMS_MESSAGES: Record<string, MutationKey> = {
   cross_org_link: "crossOrg",
   invalid_member_role: "invalidMemberRole",
   invalid_input: "invalidValue",
+  exam_has_work: "examHasWork",
   not_a_teacher: "notATeacher",
   cross_course_move: "crossCourse",
   invalid_file_path: "invalidPath",

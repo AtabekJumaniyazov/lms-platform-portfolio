@@ -9,7 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ASSESSMENT_CAPS, ASSESSMENT_ORDER, studentTotals } from "@/lib/assignments/assessment";
 import { formatScore } from "@/lib/assignments/status";
 import type { SessionUser } from "@/lib/auth/session";
-import { getAssessmentCourses, getAssessmentJournal, type JournalCell } from "@/lib/data/assignments";
+import { getAssessmentCourses, getAssessmentJournal, getExamControls, type JournalCell } from "@/lib/data/assignments";
+import { ExamControls } from "./exam-controls";
 import { requestTime } from "@/lib/request";
 import { cn, format } from "@/lib/utils";
 import { m } from "@/i18n";
@@ -59,7 +60,7 @@ export async function AssessmentJournalPage({
   const courseId = courses.some((c) => c.id === courseParam) ? courseParam : courses[0].id;
   const q = Number(quarterParam);
   const quarter = q >= 1 && q <= 4 ? q : currentQuarter(now);
-  const journal = await getAssessmentJournal(courseId, quarter);
+  const [journal, exams] = await Promise.all([getAssessmentJournal(courseId, quarter), getExamControls(courseId, quarter)]);
   const groups = [
     ...new Map(journal.students.flatMap((st) => st.groupIds.map((id, i) => [id, st.groups[i] ?? ""] as const))),
   ]
@@ -112,6 +113,8 @@ export async function AssessmentJournalPage({
           </form>
         </CardContent>
       </Card>
+
+      <ExamControls exams={exams} serverNow={now} />
 
       {journal.assessments.length === 0 ? (
         <EmptyState icon={ClipboardListIcon} text={s.empty} />

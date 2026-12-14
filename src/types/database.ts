@@ -2791,6 +2791,7 @@ export type Database = {
       }
       arena_weekly_run: { Args: Record<PropertyKey, never>; Returns: Json }
       arena_weekly_winners_view: { Args: Record<PropertyKey, never>; Returns: Json }
+      can_view_assignment: { Args: { p_assignment_id: string }; Returns: boolean }
       assessment_journal: { Args: { p_course_id: string; p_quarter: number }; Returns: Json }
       assignment_duplicate_files: { Args: { p_assignment_id: string }; Returns: Json }
       assert_can_create_user: {
@@ -2953,6 +2954,9 @@ export type Database = {
           total_lessons: number
         }[]
       }
+      exam_close: { Args: { p_assignment_id: string }; Returns: undefined }
+      exam_hide: { Args: { p_assignment_id: string }; Returns: undefined }
+      exam_open: { Args: { p_assignment_id: string; p_minutes: number }; Returns: string }
       judge_usage_add: { Args: { p_runs: number }; Returns: undefined }
       judge_usage_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       my_lesson_read_minutes: {

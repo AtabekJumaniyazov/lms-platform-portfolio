@@ -602,5 +602,27 @@ select tests.as_user('S2');
 select is((select count(*)::int from public.assignment_topics), 0, 'boshqa oʻquvchining mavzusi koʻrinmaydi');
 reset role;
 
+-- Imtihon boshqaruvi va rasmlar
+update public.assignments set is_published = false where id = '00000000-0000-4000-8000-0000000000b5'::uuid;
+select tests.as_user('S1');
+select is(public.can_view_assignment('00000000-0000-4000-8000-0000000000b5'::uuid), false, 'yopiq imtihon rasmi oʻquvchiga berilmaydi');
+select throws_ok($$ select public.exam_open('00000000-0000-4000-8000-0000000000b5'::uuid, 60) $$, 'P0001', 'LMS:not_found', 'oʻquvchi imtihonni ocholmaydi');
+select tests.as_user('T_A1');
+select throws_ok($$ select public.exam_open('00000000-0000-4000-8000-0000000000b5'::uuid, 0) $$, 'P0001', 'LMS:invalid_input', 'notoʻgʻri daqiqa');
+select lives_ok($$ select public.exam_open('00000000-0000-4000-8000-0000000000b5'::uuid, 45) $$, 'oʻqituvchi imtihonni ochadi');
+select ok((select is_published and not allow_late_submissions and due_at between now() + interval '44 minutes' and now() + interval '46 minutes'
+             from public.assignments where id = '00000000-0000-4000-8000-0000000000b5'::uuid), 'ochildi, 45 daqiqa');
+select lives_ok($$ select public.exam_open(tests.id('QZ'), 30) $$, 'test ham ochiladi');
+select is((select time_limit_minutes from public.assignments where id = tests.id('QZ')), 30, 'testga vaqt cheklovi qoʻyildi');
+select tests.as_user('S1');
+select is(public.can_view_assignment('00000000-0000-4000-8000-0000000000b5'::uuid), true, 'ochiq imtihon rasmi koʻrinadi');
+select tests.as_user('T_A1');
+select lives_ok($$ select public.exam_close('00000000-0000-4000-8000-0000000000b5'::uuid) $$, 'oʻqituvchi yopadi');
+select ok((select due_at <= now() from public.assignments where id = '00000000-0000-4000-8000-0000000000b5'::uuid), 'muddat tugadi');
+select throws_ok($$ select public.exam_hide('00000000-0000-4000-8000-0000000000b5'::uuid) $$, 'P0001', 'LMS:exam_has_work', 'topshirilgan ish bor — yashirib boʻlmaydi');
+select tests.as_user('S1');
+select throws_ok($$ select public.submit_assignment('00000000-0000-4000-8000-0000000000b5'::uuid, 'kech') $$, 'P0001', null, 'yopilgach topshirib boʻlmaydi');
+reset role;
+
 select * from finish();
 rollback;

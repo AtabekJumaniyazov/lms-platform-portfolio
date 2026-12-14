@@ -651,3 +651,44 @@ export async function getAssessmentCourses(): Promise<{ id: string; title: strin
   if (courses.error) throw new Error(courses.error.message);
   return courses.data;
 }
+
+export type ExamControl = {
+  id: string;
+  title: string;
+  lessonTitle: string;
+  kind: "quiz" | "task";
+  assessment: Assessment;
+  quarter: number | null;
+  isPublished: boolean;
+  dueAt: string | null;
+  timeLimit: number | null;
+};
+
+/** Kursdagi barcha nazoratlar (yashirinlari ham) — imtihonni ochish/yopish uchun. RLS: kurs xodimi. */
+export async function getExamControls(courseId: string, quarter: number): Promise<ExamControl[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("assignments")
+    .select("id, title, kind, assessment, quarter, is_published, due_at, time_limit_minutes, lesson:lessons(title, position)")
+    .eq("course_id", courseId)
+    .eq("quarter", quarter)
+    .not("assessment", "is", null)
+    .order("position");
+  if (error) throw new Error(error.message);
+  return data
+    .filter((r) => (ASSESSMENTS as readonly string[]).includes(String(r.assessment)))
+    .map((r) => {
+      const lesson = (Array.isArray(r.lesson) ? r.lesson[0] : r.lesson) as { title?: string } | null;
+      return {
+        id: r.id,
+        title: r.title,
+        lessonTitle: lesson?.title ?? "",
+        kind: r.kind === "quiz" ? ("quiz" as const) : ("task" as const),
+        assessment: r.assessment as Assessment,
+        quarter: r.quarter,
+        isPublished: r.is_published,
+        dueAt: r.due_at,
+        timeLimit: r.time_limit_minutes,
+      };
+    });
+}
