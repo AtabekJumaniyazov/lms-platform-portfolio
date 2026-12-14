@@ -39,6 +39,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { CreateQuizButton } from "@/components/quizzes/quiz-controls";
 import { FormError, PendingLabel } from "@/components/users/user-dialogs";
@@ -310,6 +311,8 @@ function AssignmentForm({
   const [maxFiles, setMaxFiles] = useState(String(assignment?.maxFiles ?? 5));
   const [allowLate, setAllowLate] = useState(assignment?.allowLate ?? true);
   const [isPublished, setIsPublished] = useState(assignment?.isPublished ?? false);
+  const [assessment, setAssessment] = useState<string>(assignment?.assessment ?? "");
+  const [quarter, setQuarter] = useState<string>(assignment?.quarter ? String(assignment.quarter) : "2");
 
   const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
     const result = await saveAssignmentAction(prev, formData);
@@ -506,6 +509,33 @@ function AssignmentForm({
       )}
 
       <div className="grid gap-2">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-1.5 text-sm">
+            <span className="font-medium">{m.assess.editorKind}</span>
+            <NativeSelect name="assessment" value={assessment} onChange={(e) => setAssessment(e.target.value)}>
+              <option value="">{m.assess.editorNone}</option>
+              {(["formative", "bsb", "chsb"] as const).map((k) => (
+                <option key={k} value={k}>
+                  {m.assess.kindsFull[k]}
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
+          {assessment ? (
+            <label className="grid gap-1.5 text-sm">
+              <span className="font-medium">{m.assess.editorQuarter}</span>
+              <NativeSelect name="quarter" value={quarter} onChange={(e) => setQuarter(e.target.value)}>
+                {[1, 2, 3, 4].map((n) => (
+                  <option key={n} value={n}>
+                    {format(m.assess.quarter, { n })}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
+          ) : (
+            <input type="hidden" name="quarter" value="" />
+          )}
+        </div>
         <CheckRow name="allowLate" checked={allowLate} onChange={setAllowLate} label={a.allowLate} />
         <CheckRow name="isPublished" checked={isPublished} onChange={setIsPublished} label={a.published} />
       </div>

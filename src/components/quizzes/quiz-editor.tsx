@@ -60,6 +60,9 @@ export type QuizSettings = {
   shuffleOptions: boolean;
   showAnswers: ShowAnswers;
   isPublished: boolean;
+  assessment: "formative" | "bsb" | "chsb" | null;
+  quarter: number | null;
+  proctored: boolean;
 };
 
 function DateTimeField({
@@ -108,6 +111,9 @@ export function QuizSettingsForm({ quiz }: { quiz: QuizSettings }) {
   const [shuffleOptions, setShuffleOptions] = useState(quiz.shuffleOptions);
   const [showAnswers, setShowAnswers] = useState<ShowAnswers>(quiz.showAnswers);
   const [isPublished, setIsPublished] = useState(quiz.isPublished);
+  const [assessment, setAssessment] = useState<string>(quiz.assessment ?? "");
+  const [quarter, setQuarter] = useState<string>(quiz.quarter ? String(quiz.quarter) : "2");
+  const [proctored, setProctored] = useState(quiz.proctored);
 
   const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
     const result = await saveQuizSettingsAction(prev, formData);
@@ -207,6 +213,42 @@ export function QuizSettingsForm({ quiz }: { quiz: QuizSettings }) {
           </FormField>
 
           <div className="grid gap-1 rounded-lg border p-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-sm">
+                <span className="font-medium">{m.assess.editorKind}</span>
+                <NativeSelect
+                  name="assessment"
+                  value={assessment}
+                  onChange={(e) => {
+                    setAssessment(e.target.value);
+                    // Nazorat testi sukut boʻyicha himoyalanadi
+                    if (e.target.value) setProctored(true);
+                  }}
+                >
+                  <option value="">{m.assess.editorNone}</option>
+                  {(["formative", "bsb", "chsb"] as const).map((k) => (
+                    <option key={k} value={k}>
+                      {m.assess.kindsFull[k]}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </label>
+              {assessment ? (
+                <label className="grid gap-1.5 text-sm">
+                  <span className="font-medium">{m.assess.editorQuarter}</span>
+                  <NativeSelect name="quarter" value={quarter} onChange={(e) => setQuarter(e.target.value)}>
+                    {[1, 2, 3, 4].map((n) => (
+                      <option key={n} value={n}>
+                        {format(m.assess.quarter, { n })}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </label>
+              ) : (
+                <input type="hidden" name="quarter" value="" />
+              )}
+            </div>
+            <CheckRow name="proctored" checked={proctored} onChange={setProctored} label={m.assess.editorProctored} />
             <CheckRow name="isPublished" checked={isPublished} onChange={setIsPublished} label={a.published} />
             {fe.isPublished ? <p className="text-sm text-destructive">{fe.isPublished}</p> : null}
           </div>

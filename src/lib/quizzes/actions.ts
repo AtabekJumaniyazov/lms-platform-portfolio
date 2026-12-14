@@ -93,6 +93,9 @@ export async function saveQuizSettingsAction(_prev: FormState, formData: FormDat
     shuffleOptions: formData.get("shuffleOptions"),
     showAnswers: formData.get("showAnswers"),
     isPublished: formData.get("isPublished"),
+    assessment: formData.get("assessment") ?? "",
+    quarter: formData.get("quarter") ?? "",
+    proctored: formData.get("proctored"),
   });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;
@@ -119,6 +122,9 @@ export async function saveQuizSettingsAction(_prev: FormState, formData: FormDat
       shuffle_options: v.shuffleOptions,
       show_answers: v.showAnswers,
       is_published: v.isPublished,
+      assessment: v.assessment,
+      quarter: v.assessment ? v.quarter : null,
+      proctored: v.proctored,
     })
     .eq("id", id.data)
     .eq("kind", "quiz")

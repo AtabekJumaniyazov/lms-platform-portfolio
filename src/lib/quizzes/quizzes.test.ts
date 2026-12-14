@@ -218,6 +218,9 @@ describe("komponentlar (render)", () => {
           shuffleOptions: false,
           showAnswers: "after_close",
           isPublished: false,
+          assessment: "chsb",
+          quarter: 2,
+          proctored: true,
         },
       }),
     );

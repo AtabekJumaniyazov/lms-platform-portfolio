@@ -852,6 +852,36 @@ export type Database = {
           },
         ]
       }
+      assignment_topics: {
+        Row: {
+          assignment_id: string
+          course_id: string
+          organization_id: string
+          set_at: string
+          set_by: string | null
+          student_id: string
+          topic: string
+        }
+        Insert: {
+          assignment_id: string
+          course_id: string
+          organization_id: string
+          set_at?: string
+          set_by?: string | null
+          student_id: string
+          topic: string
+        }
+        Update: {
+          assignment_id?: string
+          course_id?: string
+          organization_id?: string
+          set_at?: string
+          set_by?: string | null
+          student_id?: string
+          topic?: string
+        }
+        Relationships: []
+      }
       assignments: {
         Row: {
           allow_files: boolean
@@ -882,6 +912,9 @@ export type Database = {
           title: string
           updated_at: string
           proctored: boolean
+          assessment: string | null
+          quarter: number | null
+          rubric: Json | null
         }
         ComputedFields: never
         Insert: {
@@ -913,6 +946,9 @@ export type Database = {
           title: string
           updated_at?: string
           proctored?: boolean
+          assessment?: string | null
+          quarter?: number | null
+          rubric?: Json | null
         }
         Update: {
           allow_files?: boolean
@@ -943,6 +979,9 @@ export type Database = {
           title?: string
           updated_at?: string
           proctored?: boolean
+          assessment?: string | null
+          quarter?: number | null
+          rubric?: Json | null
         }
         Relationships: [
           {
@@ -1387,6 +1426,7 @@ export type Database = {
           student_id: string
           submission_id: string
           updated_at: string
+          rubric_checks: string[] | null
         }
         ComputedFields: never
         Insert: {
@@ -1402,6 +1442,7 @@ export type Database = {
           student_id: string
           submission_id: string
           updated_at?: string
+          rubric_checks?: string[] | null
         }
         Update: {
           assignment_id?: string
@@ -1416,6 +1457,7 @@ export type Database = {
           student_id?: string
           submission_id?: string
           updated_at?: string
+          rubric_checks?: string[] | null
         }
         Relationships: [
           {
@@ -2749,6 +2791,8 @@ export type Database = {
       }
       arena_weekly_run: { Args: Record<PropertyKey, never>; Returns: Json }
       arena_weekly_winners_view: { Args: Record<PropertyKey, never>; Returns: Json }
+      assessment_journal: { Args: { p_course_id: string; p_quarter: number }; Returns: Json }
+      assignment_duplicate_files: { Args: { p_assignment_id: string }; Returns: Json }
       assert_can_create_user: {
         Args: {
           p_organization_id: string
@@ -2831,6 +2875,10 @@ export type Database = {
       ensure_sessions: {
         Args: { p_from: string; p_group_id?: string; p_to: string }
         Returns: undefined
+      }
+      grade_with_rubric: {
+        Args: { p_checks: string[]; p_feedback?: string; p_submission_id: string }
+        Returns: string
       }
       grade_quiz_attempt: {
         Args: { p_attempt_id: string; p_feedback?: string; p_scores: Json }
@@ -3007,6 +3055,10 @@ export type Database = {
         Returns: Json
       }
       session_detail: { Args: { p_session_id: string }; Returns: Json }
+      set_assignment_topic: {
+        Args: { p_assignment_id: string; p_student_id: string; p_topic: string }
+        Returns: undefined
+      }
       set_charge_adjustment: {
         Args: {
           p_amount: number

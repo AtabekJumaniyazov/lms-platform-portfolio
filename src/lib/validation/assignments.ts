@@ -51,6 +51,17 @@ export const extensionSchema = z
   .toLowerCase()
   .regex(/^[a-z0-9]{1,10}$/);
 
+/** Nazorat turi: boʻsh — oddiy topshiriq. */
+export const assessmentField = z
+  .union([z.literal(""), z.literal("formative"), z.literal("bsb"), z.literal("chsb"), z.null()])
+  .optional()
+  .transform((v) => (v ? v : null));
+/** Chorak 1–4; boʻsh — null. */
+export const quarterField = z
+  .union([z.literal(""), z.literal("1"), z.literal("2"), z.literal("3"), z.literal("4"), z.null()])
+  .optional()
+  .transform((v) => (v ? Number(v) : null));
+
 export const assignmentSchema = z
   .object({
     title: line(2, 200, { error: () => a.titleLength }),
@@ -69,8 +80,13 @@ export const assignmentSchema = z
     maxFiles: numberFrom({ error: () => a.maxFilesInvalid }).pipe(z.number().int({ error: () => a.maxFilesInvalid }).min(1, { error: () => a.maxFilesInvalid }).max(20, { error: () => a.maxFilesInvalid })),
     allowLate: checkbox,
     isPublished: checkbox,
+    assessment: assessmentField,
+    quarter: quarterField,
   })
   .superRefine((value, ctx) => {
+    if (value.assessment && !value.quarter) {
+      ctx.addIssue({ code: "custom", path: ["quarter"], message: m.mutations.invalidValue });
+    }
     if (!value.allowText && !value.allowFiles) {
       ctx.addIssue({ code: "custom", path: ["allowText"], message: a.formatRequired });
     }

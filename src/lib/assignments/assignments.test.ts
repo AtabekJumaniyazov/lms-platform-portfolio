@@ -167,8 +167,13 @@ describe("topshiriq formasi", () => {
       maxFiles: 5,
       allowLate: false,
       isPublished: true,
+      assessment: null,
+      quarter: null,
     });
     expect(assignmentSchema.parse({ ...base, dueAt: "" }).dueAt).toBeNull();
+    expect(assignmentSchema.parse({ ...base, assessment: "bsb", quarter: "2" })).toMatchObject({ assessment: "bsb", quarter: 2 });
+    expect(assignmentSchema.safeParse({ ...base, assessment: "bsb", quarter: "" }).success).toBe(false);
+    expect(assignmentSchema.safeParse({ ...base, assessment: "imtihon" }).success).toBe(false);
   });
 
   it("xatolar maydonlar boʻyicha", () => {

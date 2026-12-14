@@ -572,5 +572,35 @@ select lives_ok($$ select public.staff_today(tests.id('G1'), private.tashkent_to
 select throws_ok($$ select public.staff_today(tests.id('G1'), private.tashkent_today() + 1) $$, 'P0001', 'LMS:invalid_input', 'kelajak sana yoʻq');
 reset role;
 
+-- Nazoratlar: rubrika, mavzu, jurnal
+insert into public.assignments (id, lesson_id, title, is_published, max_score, assessment, quarter, rubric)
+values ('00000000-0000-4000-8000-0000000000b5'::uuid, tests.id('L1'), '4-BSB loyiha', true, 30, 'bsb', 2,
+        '[{"id":"1a","task":"1","text":"Animatsiya","points":4},{"id":"1b","task":"1","text":"Perexod","points":3},{"id":"5a","task":"5","text":"Himoya","points":23}]');
+update public.assignments set assessment = 'chsb', quarter = 2 where id = tests.id('QZ');
+select throws_ok($$ update public.assignments set rubric = '[{"id":"x","text":"","points":1}]' where id = '00000000-0000-4000-8000-0000000000b5'::uuid $$,
+  '23514', null, 'notoʻgʻri rubrika rad etiladi');
+select throws_ok($$ update public.assignments set assessment = 'bsb', quarter = null where id = '00000000-0000-4000-8000-0000000000b5'::uuid $$,
+  '23514', null, 'nazorat turi chorak bilan birga');
+select tests.as_user('S1');
+select lives_ok($$ select public.submit_assignment('00000000-0000-4000-8000-0000000000b5'::uuid, 'loyiha') $$, 'oʻquvchi loyihani topshiradi');
+select throws_ok($$ select public.set_assignment_topic('00000000-0000-4000-8000-0000000000b5'::uuid, tests.id('S1'), 'Kosmos') $$, 'P0001', 'LMS:not_found', 'oʻquvchi mavzu qoʻya olmaydi');
+select tests.as_user('T_A1');
+select lives_ok($$ select public.set_assignment_topic('00000000-0000-4000-8000-0000000000b5'::uuid, tests.id('S1'), 'Kosmos') $$, 'oʻqituvchi mavzu biriktiradi');
+insert into tests.vals values ('bsbsub', (select to_jsonb(id) from public.submissions where assignment_id = '00000000-0000-4000-8000-0000000000b5'::uuid and student_id = tests.id('S1')));
+select throws_ok($$ select public.grade_with_rubric((tests.j('bsbsub') #>> '{}')::uuid, array['1a','zz']) $$, 'P0001', 'LMS:invalid_input', 'mavjud boʻlmagan band');
+select lives_ok($$ select public.grade_with_rubric((tests.j('bsbsub') #>> '{}')::uuid, array['1a','1b'], 'yaxshi') $$, 'rubrika bilan baholash');
+select is((select score from public.grades where submission_id = (tests.j('bsbsub') #>> '{}')::uuid), 7.00, 'ball bandlar yigʻindisi (4+3)');
+select is(jsonb_array_length(public.assessment_journal(tests.id('C1'), 2::smallint) -> 'assessments'), 2, 'jurnalda BSB va ChSB');
+select ok(jsonb_array_length(public.assessment_journal(tests.id('C1'), 2::smallint) -> 'students') >= 2, 'oʻqituvchi barcha oʻquvchilarni koʻradi');
+select is(jsonb_array_length(public.assignment_duplicate_files('00000000-0000-4000-8000-0000000000b5'::uuid)), 0, 'bir xil fayl yoʻq');
+select tests.as_user('S1');
+select is(jsonb_array_length(public.assessment_journal(tests.id('C1'), 2::smallint) -> 'students'), 1, 'oʻquvchi faqat oʻzini koʻradi');
+select is((select topic from public.assignment_topics where assignment_id = '00000000-0000-4000-8000-0000000000b5'::uuid), 'Kosmos', 'oʻquvchi oʻz mavzusini koʻradi');
+select throws_ok($$ select public.grade_with_rubric((tests.j('bsbsub') #>> '{}')::uuid, array['1a']) $$, 'P0001', 'LMS:not_found', 'oʻquvchi baholay olmaydi');
+select throws_ok($$ select public.assignment_duplicate_files('00000000-0000-4000-8000-0000000000b5'::uuid) $$, 'P0001', 'LMS:not_found', 'oʻquvchi fayllar tahlilini koʻrmaydi');
+select tests.as_user('S2');
+select is((select count(*)::int from public.assignment_topics), 0, 'boshqa oʻquvchining mavzusi koʻrinmaydi');
+reset role;
+
 select * from finish();
 rollback;

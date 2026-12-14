@@ -75,6 +75,8 @@ export async function saveAssignmentAction(_prev: FormState, formData: FormData)
     maxFiles: formData.get("maxFiles"),
     allowLate: formData.get("allowLate"),
     isPublished: formData.get("isPublished"),
+    assessment: formData.get("assessment") ?? "",
+    quarter: formData.get("quarter") ?? "",
   });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
   const v = parsed.data;
@@ -96,6 +98,8 @@ export async function saveAssignmentAction(_prev: FormState, formData: FormData)
     max_files: v.maxFiles,
     allow_late_submissions: v.allowLate,
     is_published: v.isPublished,
+    assessment: v.assessment,
+    quarter: v.assessment ? v.quarter : null,
   };
 
   const supabase = await createClient();
@@ -306,6 +310,54 @@ export async function gradeSubmissionAction(input: {
     p_decision: decision,
     p_score: score ?? undefined,
     p_feedback: feedback ?? undefined,
+  });
+  if (error) return fail(error);
+  refresh(user);
+  return { ok: true };
+}
+
+/** Rubrika bilan baholash: ball serverda belgilangan bandlar yigʻindisidan hisoblanadi. */
+export async function gradeWithRubricAction(input: {
+  submissionId: string;
+  checks: string[];
+  feedback: string | null;
+}): Promise<{ ok: true } | { ok: false; error?: string }> {
+  const user = await requireRole(...STAFF);
+  if (
+    !idSchema.safeParse(input.submissionId).success ||
+    !Array.isArray(input.checks) ||
+    input.checks.length > 60 ||
+    input.checks.some((c) => typeof c !== "string" || !/^[a-z0-9_-]{1,20}$/.test(c)) ||
+    (input.feedback !== null && input.feedback.length > 5000)
+  ) {
+    return { ok: false, error: m.mutations.invalidValue };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("grade_with_rubric", {
+    p_submission_id: input.submissionId,
+    p_checks: input.checks,
+    p_feedback: input.feedback?.trim() || undefined,
+  });
+  if (error) return fail(error);
+  refresh(user);
+  return { ok: true };
+}
+
+/** Oʻquvchiga loyiha mavzusini biriktirish (boʻsh — olib tashlash). */
+export async function setAssignmentTopicAction(
+  assignmentId: string,
+  studentId: string,
+  topic: string,
+): Promise<{ ok: true } | { ok: false; error?: string }> {
+  const user = await requireRole(...STAFF);
+  if (!idSchema.safeParse(assignmentId).success || !idSchema.safeParse(studentId).success || topic.length > 200) {
+    return { ok: false, error: m.mutations.invalidValue };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_assignment_topic", {
+    p_assignment_id: assignmentId,
+    p_student_id: studentId,
+    p_topic: topic,
   });
   if (error) return fail(error);
   refresh(user);

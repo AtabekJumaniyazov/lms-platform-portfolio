@@ -11,7 +11,15 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SessionUser } from "@/lib/auth/session";
 import { formatScore, gradeTotal, percent } from "@/lib/assignments/status";
-import { cellKey, getAssignment, getGradebook, getReview, listInbox } from "@/lib/data/assignments";
+import {
+  cellKey,
+  getAssignment,
+  getAssignmentTopic,
+  getDuplicateFiles,
+  getGradebook,
+  getReview,
+  listInbox,
+} from "@/lib/data/assignments";
 import { listCourses } from "@/lib/data/courses";
 import { findReviewAttempt } from "@/lib/data/quizzes";
 import { INBOX_STATUSES, buildQuery, type InboxFilters } from "@/lib/data/filters";
@@ -21,7 +29,9 @@ import { cn, format, initials } from "@/lib/utils";
 import { m } from "@/i18n";
 import { DeadlineLabel, LateBadge, ScoreText, SubmissionStatusBadge } from "./assignment-badges";
 import { AttemptAnswer, AttemptHistory } from "./attempts";
+import { AssessmentBadge, TopicCard } from "./assessment";
 import { GradeForm } from "./grade-form";
+import { RubricGradeForm } from "./rubric-grade-form";
 
 // Oʻqituvchi (/teacher/...) va admin (/admin/...) uchun umumiy sahifalar.
 // Kim qaysi ishni koʻrishi va baholashini RLS hamda grade_submission hal qiladi.
@@ -177,6 +187,12 @@ export async function ReviewPage({
   }
   const latest = attempts[0];
   if (!latest) notFound();
+  const [topic, duplicates] = await Promise.all([
+    getAssignmentTopic(assignment.id, student.id),
+    assignment.assessment ? getDuplicateFiles(assignment.id) : Promise.resolve([]),
+  ]);
+  const myDuplicates = duplicates.filter((d) => d.students.includes(student.fullName));
+  const nextHref = review.nextPendingId ? `${basePath}/${review.nextPendingId}` : null;
 
   return (
     <div className="space-y-5">
@@ -185,9 +201,18 @@ export async function ReviewPage({
         title={student.fullName}
         description={`${assignment.title} · ${assignment.courseTitle}`}
       />
+      <AssessmentBadge assessment={assignment.assessment} quarter={assignment.quarter} />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-6">
+          {topic ? <TopicCard topic={topic} /> : null}
+          {myDuplicates.length > 0 ? (
+            <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm font-medium text-destructive">
+              {format(m.assess.duplicateMe, {
+                names: [...new Set(myDuplicates.flatMap((d) => d.students))].filter((n) => n !== student.fullName).join(", "),
+              })}
+            </p>
+          ) : null}
           <Card className="gap-3">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
               <CardTitle className="text-base">
@@ -208,17 +233,28 @@ export async function ReviewPage({
               <InfoIcon className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden /> {r.waitingStudent}
             </p>
           ) : null}
-          <GradeForm
-            key={latest.id}
-            submissionId={latest.id}
-            maxScore={assignment.maxScore}
-            initial={
-              latest.grade
-                ? { decision: latest.grade.decision, score: latest.grade.score, feedback: latest.grade.feedback }
-                : null
-            }
-            nextHref={review.nextPendingId ? `${basePath}/${review.nextPendingId}` : null}
-          />
+          {assignment.rubric ? (
+            <RubricGradeForm
+              key={latest.id}
+              submissionId={latest.id}
+              rubric={assignment.rubric}
+              initialChecks={latest.grade?.rubricChecks ?? []}
+              initialFeedback={latest.grade?.feedback ?? ""}
+              nextHref={nextHref}
+            />
+          ) : (
+            <GradeForm
+              key={latest.id}
+              submissionId={latest.id}
+              maxScore={assignment.maxScore}
+              initial={
+                latest.grade
+                  ? { decision: latest.grade.decision, score: latest.grade.score, feedback: latest.grade.feedback }
+                  : null
+              }
+              nextHref={nextHref}
+            />
+          )}
           <Card className="gap-3 py-4">
             <CardHeader>
               <CardTitle className="text-sm">{r.assignment}</CardTitle>

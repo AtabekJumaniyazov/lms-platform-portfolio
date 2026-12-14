@@ -31,7 +31,32 @@ export type Assignment = {
   shuffleQuestions: boolean;
   shuffleOptions: boolean;
   showAnswers: ShowAnswers;
+  /** Nazorat turi (Formativ / BSB / ChSB) va chorak; oddiy topshiriqda null. */
+  assessment: Assessment | null;
+  quarter: number | null;
+  rubric: RubricItem[] | null;
+  /** Himoyalangan test (boshqa oynaga oʻtish qulflaydi). */
+  proctored: boolean;
 };
+
+export const ASSESSMENTS = ["formative", "bsb", "chsb"] as const;
+export type Assessment = (typeof ASSESSMENTS)[number];
+export type RubricItem = { id: string; task: string; label: string; text: string; points: number };
+
+function toRubric(value: unknown): RubricItem[] | null {
+  if (!Array.isArray(value)) return null;
+  const items = value
+    .filter((v): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v))
+    .map((v) => ({
+      id: String(v.id ?? ""),
+      task: String(v.task ?? ""),
+      label: String(v.label ?? ""),
+      text: String(v.text ?? ""),
+      points: Number(v.points) || 0,
+    }))
+    .filter((v) => v.id && v.text);
+  return items.length > 0 ? items : null;
+}
 
 type AssignmentDbRow = {
   id: string;
@@ -56,6 +81,10 @@ type AssignmentDbRow = {
   shuffle_questions: boolean;
   shuffle_options: boolean;
   show_answers: string;
+  assessment?: string | null;
+  quarter?: number | null;
+  rubric?: unknown;
+  proctored?: boolean;
 };
 
 function toAssignment(row: AssignmentDbRow): Assignment {
@@ -84,6 +113,10 @@ function toAssignment(row: AssignmentDbRow): Assignment {
     showAnswers: (SHOW_ANSWERS as readonly string[]).includes(row.show_answers)
       ? (row.show_answers as ShowAnswers)
       : "after_submit",
+    assessment: (ASSESSMENTS as readonly string[]).includes(row.assessment ?? "") ? (row.assessment as Assessment) : null,
+    quarter: row.quarter ?? null,
+    rubric: toRubric(row.rubric),
+    proctored: row.proctored === true,
   };
 }
 
@@ -93,7 +126,7 @@ export async function getLessonAssignments(lessonId: string): Promise<Assignment
   const { data, error } = await supabase
     .from("assignments")
     .select(
-      "id, lesson_id, course_id, organization_id, title, description, due_at, max_score, allow_text, allow_files, allowed_extensions, max_file_size_mb, max_files, allow_late_submissions, is_published, kind, opens_at, time_limit_minutes, max_attempts, shuffle_questions, shuffle_options, show_answers",
+      "id, lesson_id, course_id, organization_id, title, description, due_at, max_score, allow_text, allow_files, allowed_extensions, max_file_size_mb, max_files, allow_late_submissions, is_published, kind, opens_at, time_limit_minutes, max_attempts, shuffle_questions, shuffle_options, show_answers, assessment, quarter, rubric, proctored",
     )
     .eq("lesson_id", lessonId)
     .order("position")
@@ -142,7 +175,7 @@ export async function getAssignment(assignmentId: string): Promise<AssignmentCon
   const { data, error } = await supabase
     .from("assignments")
     .select(
-      "id, lesson_id, course_id, organization_id, title, description, due_at, max_score, allow_text, allow_files, allowed_extensions, max_file_size_mb, max_files, allow_late_submissions, is_published, kind, opens_at, time_limit_minutes, max_attempts, shuffle_questions, shuffle_options, show_answers, lesson:lessons(title, is_published, topic:topics(title, module:modules(title)))",
+      "id, lesson_id, course_id, organization_id, title, description, due_at, max_score, allow_text, allow_files, allowed_extensions, max_file_size_mb, max_files, allow_late_submissions, is_published, kind, opens_at, time_limit_minutes, max_attempts, shuffle_questions, shuffle_options, show_answers, assessment, quarter, rubric, proctored, lesson:lessons(title, is_published, topic:topics(title, module:modules(title)))",
     )
     .eq("id", assignmentId)
     .maybeSingle();
@@ -175,6 +208,8 @@ export type AttemptGrade = {
   feedback: string | null;
   gradedAt: string;
   graderName: string | null;
+  /** Rubrika boʻyicha belgilangan bandlar (rubrikasiz topshiriqda null). */
+  rubricChecks: string[] | null;
 };
 
 export type Attempt = {
@@ -194,7 +229,7 @@ export async function getAttempts(assignmentId: string, studentId: string): Prom
   const { data, error } = await supabase
     .from("submissions")
     .select(
-      "id, attempt_no, text_content, status, is_late, submitted_at, submission_files(id, file_name, size_bytes, storage_path, created_at), grade:grades(decision, score, feedback, graded_at, grader:profiles!grades_graded_by_fkey(full_name))",
+      "id, attempt_no, text_content, status, is_late, submitted_at, submission_files(id, file_name, size_bytes, storage_path, created_at), grade:grades(decision, score, feedback, graded_at, rubric_checks, grader:profiles!grades_graded_by_fkey(full_name))",
     )
     .eq("assignment_id", assignmentId)
     .eq("student_id", studentId)
@@ -217,6 +252,7 @@ export async function getAttempts(assignmentId: string, studentId: string): Prom
           feedback: row.grade.feedback,
           gradedAt: row.grade.graded_at,
           graderName: row.grade.grader?.full_name ?? null,
+          rubricChecks: row.grade.rubric_checks ?? null,
         }
       : null,
   }));
@@ -526,4 +562,92 @@ export async function getGradebook(courseId: string): Promise<Gradebook> {
       ]),
     ),
   };
+}
+
+// ---------------------------------------------------------------------
+// Nazoratlar: loyiha mavzusi, bir xil fayllar, jurnal
+// ---------------------------------------------------------------------
+
+/** Oʻquvchiga biriktirilgan mavzu (RLS: oʻquvchi — oʻzi, xodim — kuzatadiganlari). */
+export async function getAssignmentTopic(assignmentId: string, studentId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("assignment_topics")
+    .select("topic")
+    .eq("assignment_id", assignmentId)
+    .eq("student_id", studentId)
+    .maybeSingle();
+  return data?.topic ?? null;
+}
+
+/** Bir xil fayl topshirgan oʻquvchilar (fayl mazmuni xeshi boʻyicha). */
+export async function getDuplicateFiles(assignmentId: string): Promise<{ fileName: string; students: string[] }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("assignment_duplicate_files", { p_assignment_id: assignmentId });
+  if (error || !Array.isArray(data)) return [];
+  return (data as Record<string, unknown>[]).map((d) => ({
+    fileName: String(d.file_name ?? ""),
+    students: Array.isArray(d.students) ? d.students.map(String) : [],
+  }));
+}
+
+export type JournalAssessment = {
+  id: string;
+  title: string;
+  assessment: Assessment;
+  kind: "task" | "quiz";
+  maxScore: number;
+  dueAt: string | null;
+};
+export type JournalCell = { assignmentId: string; studentId: string; status: string; late: boolean; score: number | null };
+export type AssessmentJournal = {
+  assessments: JournalAssessment[];
+  students: { id: string; fullName: string; username: string; groups: string[]; groupIds: string[] }[];
+  cells: JournalCell[];
+};
+
+export async function getAssessmentJournal(courseId: string, quarter: number): Promise<AssessmentJournal> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("assessment_journal", { p_course_id: courseId, p_quarter: quarter });
+  if (error) throw new Error(error.message);
+  const o = (data ?? {}) as Record<string, unknown>;
+  const arr = (v: unknown) => (Array.isArray(v) ? (v as Record<string, unknown>[]) : []);
+  return {
+    assessments: arr(o.assessments)
+      .filter((x) => (ASSESSMENTS as readonly string[]).includes(String(x.assessment)))
+      .map((x) => ({
+        id: String(x.id),
+        title: String(x.title ?? ""),
+        assessment: x.assessment as Assessment,
+        kind: x.kind === "quiz" ? "quiz" : "task",
+        maxScore: Number(x.max_score) || 0,
+        dueAt: typeof x.due_at === "string" ? x.due_at : null,
+      })),
+    students: arr(o.students).map((x) => ({
+      id: String(x.id),
+      fullName: String(x.full_name ?? ""),
+      username: String(x.username ?? ""),
+      groups: Array.isArray(x.groups) ? x.groups.map(String) : [],
+      groupIds: Array.isArray(x.group_ids) ? x.group_ids.map(String) : [],
+    })),
+    cells: arr(o.cells).map((x) => ({
+      assignmentId: String(x.assignment_id),
+      studentId: String(x.student_id),
+      status: String(x.status ?? ""),
+      late: x.late === true,
+      score: x.score === null || x.score === undefined ? null : Number(x.score),
+    })),
+  };
+}
+
+/** Nazorati bor kurslar (RLS: foydalanuvchiga koʻrinadiganlari). */
+export async function getAssessmentCourses(): Promise<{ id: string; title: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("assignments").select("course_id").not("assessment", "is", null);
+  if (error) throw new Error(error.message);
+  const ids = [...new Set(data.map((r) => r.course_id))];
+  if (ids.length === 0) return [];
+  const courses = await supabase.from("courses").select("id, title").in("id", ids).order("title");
+  if (courses.error) throw new Error(courses.error.message);
+  return courses.data;
 }

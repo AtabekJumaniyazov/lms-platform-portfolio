@@ -8,13 +8,21 @@ import { EmptyState, PageHeader, formatDateTime } from "@/components/page";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SessionUser } from "@/lib/auth/session";
 import { formatScore, gradeTotal, isTodo, submitRule, type StudentStatus } from "@/lib/assignments/status";
-import { getAssignment, getAttempts, getMyAssignments, type Attempt, type MyAssignment } from "@/lib/data/assignments";
+import {
+  getAssignment,
+  getAssignmentTopic,
+  getAttempts,
+  getMyAssignments,
+  type Attempt,
+  type MyAssignment,
+} from "@/lib/data/assignments";
 import type { AssignmentView } from "@/lib/data/filters";
 import { idSchema } from "@/lib/validation/users";
 import { cn, format } from "@/lib/utils";
 import { m } from "@/i18n";
 import { DeadlineLabel, ScoreText, SubmissionStatusBadge } from "./assignment-badges";
 import { StudentQuizSection } from "@/components/quizzes/quiz-pages";
+import { AssessmentBadge, RubricView, TopicCard } from "./assessment";
 import { AttemptAnswer, AttemptHistory, GradeBox } from "./attempts";
 import { EditableSubmission, SubmissionForm, type SubmissionRules } from "./submission-form";
 
@@ -147,6 +155,7 @@ export async function StudentAssignmentPage({
       <div className="space-y-5">
         <BackLink href="/student/assignments" label={s.title} />
         <PageHeader title={assignment.title} description={`${assignment.courseTitle} · ${assignment.lessonTitle}`} />
+        <AssessmentBadge assessment={assignment.assessment} quarter={assignment.quarter} />
         <div className="max-w-3xl space-y-6">
           {assignment.description?.trim() ? (
             <Card className="gap-3">
@@ -161,7 +170,10 @@ export async function StudentAssignmentPage({
     );
   }
 
-  const attempts = await getAttempts(assignment.id, user.id);
+  const [attempts, topic] = await Promise.all([
+    getAttempts(assignment.id, user.id),
+    getAssignmentTopic(assignment.id, user.id),
+  ]);
   const latest: Attempt | null = attempts.length > 0 ? attempts[0] : null;
   const status: StudentStatus = latest?.status ?? "not_submitted";
   const rule = submitRule({ status, dueAt: assignment.dueAt, allowLate: assignment.allowLate, now });
@@ -245,9 +257,11 @@ export async function StudentAssignmentPage({
         title={assignment.title}
         description={`${assignment.courseTitle} · ${assignment.lessonTitle}`}
       />
+      <AssessmentBadge assessment={assignment.assessment} quarter={assignment.quarter} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
+          {topic ? <TopicCard topic={topic} /> : null}
           {assignment.description?.trim() ? (
             <Card className="gap-3">
               <CardHeader>
@@ -259,6 +273,12 @@ export async function StudentAssignmentPage({
             </Card>
           ) : null}
           {main}
+          {assignment.rubric ? (
+            <RubricView
+              rubric={assignment.rubric}
+              checks={status === "graded" ? (latest?.grade?.rubricChecks ?? null) : null}
+            />
+          ) : null}
           <AttemptHistory attempts={attempts.slice(1)} maxScore={assignment.maxScore} />
         </div>
 

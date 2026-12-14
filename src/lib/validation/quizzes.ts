@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assessmentField, quarterField } from "./assignments";
 import { m } from "@/i18n";
 import { LIMITS, QUESTION_KINDS, SHOW_ANSWERS, totalPoints } from "@/lib/quizzes/model";
 import { checkbox, dueAtSchema, line, numberFrom, optionalText } from "./assignments";
@@ -32,8 +33,14 @@ export const quizSettingsSchema = z
     shuffleOptions: checkbox,
     showAnswers: z.enum(SHOW_ANSWERS, { error: () => m.mutations.invalidValue }),
     isPublished: checkbox,
+    assessment: assessmentField,
+    quarter: quarterField,
+    proctored: checkbox,
   })
   .superRefine((value, ctx) => {
+    if (value.assessment && !value.quarter) {
+      ctx.addIssue({ code: "custom", path: ["quarter"], message: m.mutations.invalidValue });
+    }
     if (value.opensAt && value.dueAt && Date.parse(value.opensAt) >= Date.parse(value.dueAt)) {
       ctx.addIssue({ code: "custom", path: ["dueAt"], message: q.windowInvalid });
     }

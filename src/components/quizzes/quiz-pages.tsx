@@ -133,6 +133,9 @@ export async function QuizEditorPage({ user, assignmentId, base }: { user: Sessi
               shuffleOptions: assignment.shuffleOptions,
               showAnswers: assignment.showAnswers,
               isPublished: assignment.isPublished,
+              assessment: assignment.assessment,
+              quarter: assignment.quarter,
+              proctored: assignment.proctored,
             }}
           />
         </div>
