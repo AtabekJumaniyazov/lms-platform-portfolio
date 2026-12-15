@@ -446,9 +446,24 @@ function AnswerInput({
       aria-label={q.yourAnswer}
       value={typeof value === "string" ? value : ""}
       onChange={(event) => onChange(event.target.value)}
+      onKeyDown={(event) => {
+        // Kod yozishda Tab — 4 ta boʻsh joy (fokus keyingi elementga oʻtib ketmasin)
+        if (event.key !== "Tab" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        const el = event.currentTarget;
+        const { selectionStart: start, selectionEnd: end } = el;
+        const next = `${el.value.slice(0, start)}    ${el.value.slice(end)}`;
+        if (next.length > LIMITS.answerText) return;
+        onChange(next);
+        requestAnimationFrame(() => el.setSelectionRange(start + 4, start + 4));
+      }}
       placeholder={q.openPlaceholder}
       maxLength={LIMITS.answerText}
-      rows={6}
+      rows={8}
+      spellCheck={false}
+      autoCapitalize="off"
+      autoCorrect="off"
+      className="font-mono text-sm leading-relaxed"
     />
   );
 }
