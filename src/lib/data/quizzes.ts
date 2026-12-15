@@ -339,3 +339,80 @@ export async function findReviewAttempt(assignmentId: string, studentId: string)
   const live = data.filter((t) => t.voided_at === null && t.status !== "in_progress");
   return (live.find((t) => t.status === "submitted") ?? live[0] ?? data[0])?.id ?? null;
 }
+
+// ---------------------------------------------------------------------
+// Javoblarni yigʻish (Word va Excel eksport)
+// ---------------------------------------------------------------------
+export type AnswerSheetQuestion = {
+  id: string;
+  position: number;
+  kind: QuestionKind;
+  prompt: string;
+  points: number;
+  options: { id: string; text: string }[];
+  answer: string[] | null;
+};
+
+export type AnswerSheetStudent = {
+  id: string;
+  fullName: string;
+  username: string;
+  groups: string;
+  attemptNo: number;
+  status: AttemptStatus;
+  score: number | null;
+  needsReview: boolean;
+  violations: number;
+  startedAt: string;
+  submittedAt: string | null;
+  feedback: string | null;
+  answers: Record<string, AnswerValue>;
+  results: Record<string, number | null>;
+};
+
+export type QuizAnswerSheets = {
+  assignment: { id: string; title: string; maxScore: number; course: string };
+  questions: AnswerSheetQuestion[];
+  students: AnswerSheetStudent[];
+};
+
+/** Har bir oʻquvchidan bitta (eng yaxshi) urinish javoblari. Doira — quiz_answers_export (bazada). */
+export async function getQuizAnswerSheets(assignmentId: string): Promise<QuizAnswerSheets | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("quiz_answers_export", { p_assignment_id: assignmentId });
+  if (missing(error)) return null;
+  const raw = obj(data);
+  const a = obj(raw.assignment);
+  return {
+    assignment: { id: str(a.id), title: str(a.title), maxScore: num(a.max_score), course: str(a.course) },
+    questions: list(raw.questions).map((q) => ({
+      id: str(q.id),
+      position: num(q.position),
+      kind: kindOf(q.kind),
+      prompt: str(q.prompt),
+      points: num(q.points),
+      options: list(q.options).map((o) => ({ id: str(o.id), text: str(o.text) })),
+      answer: Array.isArray(q.answer) ? strings(q.answer) : null,
+    })),
+    students: list(raw.students).map((s) => {
+      const answers = obj(s.answers);
+      const results = obj(s.results);
+      return {
+        id: str(s.id),
+        fullName: str(s.full_name),
+        username: str(s.username),
+        groups: optStr(s.groups) ?? "",
+        attemptNo: num(s.attempt_no),
+        status: statusOf(s.status),
+        score: optNum(s.score),
+        needsReview: s.needs_review === true,
+        violations: num(s.violations),
+        startedAt: str(s.started_at),
+        submittedAt: optStr(s.submitted_at),
+        feedback: optStr(s.feedback),
+        answers: Object.fromEntries(Object.entries(answers).map(([k, v]) => [k, answerValue(v)])),
+        results: Object.fromEntries(Object.entries(results).map(([k, v]) => [k, optNum(v)])),
+      };
+    }),
+  };
+}

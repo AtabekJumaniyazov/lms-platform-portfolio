@@ -2792,6 +2792,7 @@ export type Database = {
       arena_weekly_run: { Args: Record<PropertyKey, never>; Returns: Json }
       arena_weekly_winners_view: { Args: Record<PropertyKey, never>; Returns: Json }
       can_view_assignment: { Args: { p_assignment_id: string }; Returns: boolean }
+      quiz_answers_export: { Args: { p_assignment_id: string }; Returns: Json }
       assessment_journal: { Args: { p_course_id: string; p_quarter: number }; Returns: Json }
       assignment_duplicate_files: { Args: { p_assignment_id: string }; Returns: Json }
       assert_can_create_user: {

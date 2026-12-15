@@ -14,6 +14,7 @@ import {
   PencilIcon,
   UsersIcon,
   XIcon,
+  FileTextIcon,
 } from "lucide-react";
 import { BackLink } from "@/components/courses/lesson-reader";
 import { Markdown } from "@/components/courses/markdown";
@@ -177,6 +178,11 @@ export async function QuizResultsPage({ user, assignmentId, base }: { user: Sess
         actions={
           <>
             <ExportButton href={`/exports/quizzes/${assignment.id}`} />
+            <Button asChild variant="outline" size="sm">
+              <a href={`/exports/quizzes/${assignment.id}/answers`} download title={m.exports.answers.wordHint}>
+                <FileTextIcon /> {m.exports.answers.word}
+              </a>
+            </Button>
             {course?.canEdit ? (
               <Button asChild variant="outline">
                 <Link href={`${base}/quizzes/${assignment.id}`}>

@@ -262,5 +262,15 @@ select throws_ok($$ update public.assignments set kind = 'task' where id = tests
 select is(private.quiz_norm('  Salom   Dunyo '), 'salom dunyo', 'qisqa javob: harf va bo''sh joy');
 select is(private.quiz_norm('3,50'), private.quiz_norm('3.5'), 'son: 3,50 = 3.5');
 
+-- Javoblarni yigʻish (eksport)
+select tests.as_user('S1');
+select throws_ok($$ select public.quiz_answers_export(tests.id('Q1')) $$, 'P0001', 'LMS:not_found', 'oʻquvchi javoblarni yigʻa olmaydi');
+select tests.as_user('T_A1');
+select is(jsonb_array_length(public.quiz_answers_export(tests.id('Q1')) -> 'students'), 1, 'har oʻquvchidan bitta urinish');
+select is((public.quiz_answers_export(tests.id('Q1')) -> 'students' -> 0 ->> 'score')::numeric,
+          (select max(score) from public.quiz_attempts where assignment_id = tests.id('Q1') and voided_at is null), 'eng yaxshi urinish olinadi');
+select ok(public.quiz_answers_export(tests.id('Q1')) -> 'questions' -> 0 ? 'answer', 'xodim toʻgʻri javobni koʻradi');
+reset role;
+
 select * from finish();
 rollback;
