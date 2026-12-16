@@ -152,8 +152,22 @@ export function QuizRunner({
   // Himoya: qoidabuzarlik darhol qulflaydi (asosiy tekshiruv serverda — quiz_violation)
   useEffect(() => {
     if (!proctored) return;
+    // Sahifa yangilanayotgan yoki yopilayotgan boʻlsa, «yashirildi»/«fokus yoʻqoldi» — qoidabuzarlik emas
+    let unloading = false;
+    let unloadTimer: ReturnType<typeof setTimeout> | undefined;
+    const onPageHide = () => {
+      unloading = true;
+    };
+    // beforeunload ba'zi brauzerlarda «yashirildi»dan oldin keladi; sahifa qolsa (bekor qilinsa) — qayta yoqiladi
+    const onBeforeUnload = () => {
+      unloading = true;
+      clearTimeout(unloadTimer);
+      unloadTimer = setTimeout(() => {
+        unloading = false;
+      }, 1500);
+    };
     const report = (kind: QuizViolationKind) => {
-      if (finished.current) return;
+      if (finished.current || unloading) return;
       const wasLocked = lockedRef.current;
       lockedRef.current = true;
       setLocked(true);
@@ -172,9 +186,9 @@ export function QuizRunner({
       event.preventDefault();
       report(event.type === "paste" ? "paste" : event.type === "cut" ? "cut" : "copy");
     };
+    // Oʻng tugma menyusi faqat yopiladi (nusxa olish baribir taqiqlangan): tasodifiy bosish qulflamasin
     const onContext = (event: MouseEvent) => {
       event.preventDefault();
-      report("context_menu");
     };
     const onKey = (event: KeyboardEvent) => {
       const k = event.key.toLowerCase();
@@ -190,6 +204,8 @@ export function QuizRunner({
         report("paste");
       }
     };
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("beforeunload", onBeforeUnload);
     window.addEventListener("blur", onBlur);
     document.addEventListener("visibilitychange", onVisibility);
     document.addEventListener("copy", onClipboard);
@@ -198,6 +214,9 @@ export function QuizRunner({
     document.addEventListener("contextmenu", onContext);
     window.addEventListener("keydown", onKey, true);
     return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      clearTimeout(unloadTimer);
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onVisibility);
       document.removeEventListener("copy", onClipboard);

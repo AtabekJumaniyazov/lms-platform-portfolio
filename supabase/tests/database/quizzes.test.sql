@@ -219,6 +219,10 @@ select tests.as_user('S1');
 insert into tests.ids select 'C1', public.start_quiz(tests.id('Q3'));
 select ok((tests.attempt(tests.v('C1'))).deadline_at between now() + interval '9 minutes' and now() + interval '11 minutes', 'muddat: 10 daqiqa');
 reset role;
+select tests.as_user('T_A1');
+select lives_ok($$ select public.exam_open(tests.id('Q3'), 45) $$, 'imtihon vaqti yangilanadi');
+reset role;
+select ok((tests.attempt(tests.v('C1'))).deadline_at between now() + interval '44 minutes' and now() + interval '46 minutes', 'boshlangan urinish muddati ham uzaydi');
 update public.quiz_attempts set started_at = now() - interval '20 minutes', deadline_at = now() - interval '10 minutes',
        answers = jsonb_build_object(tests.qid('Q3', 0)::text, '25')
  where id = tests.v('C1');
