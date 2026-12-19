@@ -1,0 +1,15 @@
+# Lessons
+
+One line per mistake that was corrected or gotcha that was found, plus the rule
+that prevents it next time. Newest first.
+
+- 2026-12-19 — A realistic fake Telegram token in a test was flagged by the secret-scan hook → Rule: build fake secrets from parts in tests, never write a real-looking key literally.
+- 2026-12-16 — Vercel Hobby keeps runtime logs for 1 hour only; the next day there was nothing to read → Rule: during an exam, watch Vercel Logs live and write what you see into lessons.md the same day.
+- 2026-12-15 — Reloading the quiz page fired visibilitychange "hidden" and locked the attempt → Rule: ignore hide events within 1.5 s after pagehide/beforeunload; test proctoring with reload, close and right click before an exam.
+- 2026-12-15 — "Reset time" changed the assignment due date but not attempts already started → Rule: any change to exam time must also update in-progress attempts; cover it with a pgTAP test.
+- 2026-12-15 — 24 students at once timed out the site: functions in hkg1, DB in Frankfurt, SQL functions re-planned every call → Rule: keep functions in the DB's region; write hot read functions in plpgsql; start a whole class in two groups.
+- 2026-12-15 — A plpgsql function returning columns with the same names as table columns raised "ambiguous column" → Rule: add `#variable_conflict use_column` or qualify every column.
+- 2026-12-14 — Section detection in the exam importer split on the word "yo'nalish" inside answer options → Rule: match headings only on short bold lines; check the parsed question count against the paper.
+- 2026-12-14 — Exam images in public/ could be opened before the exam → Rule: exam assets are served through a route that checks can_view_assignment.
+- 2026-12-12 — The platform name cache stored a database error as the name → Rule: never cache an error result.
+- 2026-12-12 — Local Postgres for pgTAP stops between sessions → Rule: run `pg_ctlcluster 16 main start` before the database tests.

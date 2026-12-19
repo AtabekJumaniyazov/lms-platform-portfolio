@@ -1,0 +1,87 @@
+# Decisions
+
+Decisions someone could question later. Newest first. Never edit an old entry;
+add a new one that supersedes it.
+
+Entries dated before 2026-12-19 are retrospective: they were made in chat while
+building and written down when the template workflow was adopted.
+
+## 2026-12-19 — Adopt the template_lms workflow on a live project
+Why: owner asked for it ("shu shablon shaklida bo'lsin hammasi"); the project had 38 commits, no versions, no tags and no written docs outside the README.
+Rejected: starting a new repo from the template (would lose the git history and the Vercel link); copying only the hooks (would skip the docs the workflow depends on).
+Revisit when: the template gets a new version, or a rule clashes with production work (record the override here).
+
+## 2026-12-19 — Pushing to master is allowed after the owner approves each push
+Why: AGENTS.md says "never push or deploy unasked"; in this project a push to master is a production deploy to real students, so every push is asked for first.
+Rejected: pushing automatically after every stage, as was done before 2026-12-19.
+Revisit when: a staging environment exists (then pushes to staging need no approval).
+
+## 2026-12-19 — Repo stays private; not submitted as a public portfolio repo
+Why: it holds exam papers (Original BSB/ChSB), answer keys and seed data for real students. SUBMISSION.md asks for a public repo, so this needs the owner's decision (OPEN_QUESTIONS #5).
+Rejected: making the repo public as it is.
+Revisit when: the owner decides how to submit (e.g. a public copy without seeds and exam content).
+
+## 2026-12-16 — Proctoring locks only on real departures
+Why: on 2026-12-15, 22 of 24 attempts in the 9-B exam locked because a page reload fired "hidden" and a right click counted as a violation.
+Rejected: turning proctoring off (exams need it); locking on any blur (too many false locks on school PCs).
+Revisit when: students find a way to leave the page that is not caught, or false locks come back.
+
+## 2026-12-16 — Extending an exam also extends started attempts
+Why: "reset time" to 600 minutes did not help students whose attempt deadline was set at start; the teacher had no way to give them more time.
+Rejected: a separate per-attempt extension button (more UI for a rare case).
+Revisit when: teachers need to extend time for one student only.
+
+## 2026-12-15 — Vercel functions in fra1 (Frankfurt)
+Why: the database is in eu-central-1 (Frankfurt); functions in hkg1 added ~200 ms per query and the 15.12 exam timed out under 24 students.
+Rejected: keeping the default region; moving the database (needs a new project and a data migration).
+Revisit when: the database moves, or most users are served better by another region.
+
+## 2026-12-15 — Hot read functions written in plpgsql
+Why: SQL functions were re-planned on every call (~200 ms planning on the nano database); as plpgsql the plan is cached and a repeat call dropped from 0.9 s to 0.18 s.
+Rejected: upgrading the Supabase compute first (costs money; the fix was free).
+Revisit when: Supabase compute is upgraded or the functions need to be inlined into bigger queries.
+
+## 2026-12-15 — Word export built with the docx library on the server
+Why: teachers print one page per student; the docx package (v9) builds .docx in a route handler without a headless browser.
+Rejected: PDF via a headless browser (too heavy for Vercel Hobby functions); Google Docs (needs each teacher's account).
+Revisit when: teachers ask for PDF only.
+
+## 2026-12-14 — Exams are opened and closed by the teacher, not by a fixed schedule
+Why: owner's words: "uni o'zim ochaman, o'chiraman". Original variants must stay hidden until the exam starts, including their images.
+Rejected: publishing with an opens_at date only (exam days move; images would leak through the public folder).
+Revisit when: the school wants exams to open on a timetable without a teacher.
+
+## 2026-12-14 — Assessment weights: formative 10, BSB 50, ChSB 40
+Why: the school's grading rules for the quarter as given by the owner.
+Rejected: free weights per course.
+Revisit when: the school changes its grading rules.
+
+## 2026-12-13 — onlinecompiler.io instead of a self-hosted Judge0
+Why: a self-hosted Judge0 needs an always-on school computer and a tunnel; onlinecompiler.io speaks the Judge0 API, so the code did not change. Usage is counted in private.judge_usage.
+Rejected: self-hosted Judge0 on a school PC (docs/judge0-setup.md keeps the steps); Judge0 RapidAPI (paid per call).
+Revisit when: the free quota runs out or the service is unreliable during contests.
+
+## 2026-12-13 — Nightly backup with GitHub Actions pg_dump
+Why: the Supabase free plan has no automatic backups; artifacts are kept 30 days in a private repo.
+Rejected: Supabase paid plan backups (cost); manual exports (people forget).
+Revisit when: the project moves to a paid Supabase plan.
+
+## 2026-12-07 — Login with username, stored as username@lms.local
+Why: students have no email addresses; teachers hand out logins on paper. Supabase Auth needs an email, so a fixed fake domain is used.
+Rejected: email login; phone OTP (SMS costs money and many students have no phone).
+Revisit when: real emails are needed (e.g. password reset by email).
+
+## 2026-12-07 — No open registration; accounts are created by admins
+Why: owner's rule. The platform holds a school's students; strangers must not get in.
+Rejected: invite links (can be forwarded).
+Revisit when: never without the owner.
+
+## 2026-12-07 — Every permission check on the server (RLS + RPC + server actions)
+Why: owner's rule; the browser can be changed by the user, the database cannot.
+Rejected: checks in React components only.
+Revisit when: never.
+
+## 2026-12-07 — Stack: Next.js + Supabase + Vercel
+Why: one TypeScript codebase, Postgres with row-level security, auth and storage in one free service, deploy on every push. Free tiers cover one school.
+Rejected: Django + PostgreSQL on a VPS (server to maintain, no free hosting); Firebase (no SQL, weaker reports and RLS).
+Revisit when: the platform serves many centers and the free tiers are not enough.
