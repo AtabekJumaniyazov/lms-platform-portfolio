@@ -13,3 +13,28 @@
 - **Tekshiruv savoli:** ...
 - **Holat:** needs review | understood
 -->
+
+## 2026-12-19 — Semantik versiyalash (SemVer) va git tag
+- **Faza / stage:** shablonni qabul qilish (0.15.0)
+- **Qaror / vaziyat:** o'tgan 38 commitga retrospektiv versiyalar berildi (0.1.0 … 0.14.2) va har bir release commitiga `git tag -a` qo'yildi.
+- **Nega:** versiya "qaysi holat ishlagan edi?" degan savolga javob beradi. Xato chiqsa, `v0.14.1` ga qaytish oson; CHANGELOG esa har versiyada nima o'zgarganini aytadi. MINOR (0.x.0) — yangi imkoniyat, PATCH (0.0.x) — tuzatish.
+- **Muqobil:** versiyasiz faqat commit hash bilan ishlash — kichik loyihada mumkin, lekin foydalanuvchi va o'qituvchilarga "qaysi versiya" deb aytib bo'lmaydi.
+- **Tekshiruv savoli:** 9-B imtihonidagi qulf xatosini tuzatish nega 0.15.0 emas, 0.14.2 bo'ldi?
+- **Holat:** needs review
+
+## 2026-12-19 — Rollback: kod va baza alohida qaytadi
+- **Faza / stage:** shablonni qabul qilish (docs/DEPLOY.md)
+- **Qaror / vaziyat:** DEPLOY.md da ikki xil orqaga qaytarish yozildi: Vercel Instant Rollback (kod) va yangi migratsiya / zaxiradan tiklash (baza).
+- **Nega:** Vercel eski deployni bir daqiqada qaytaradi, lekin baza migratsiyasi o'zi qaytmaydi. Eski kod yangi bazada (yoki aksincha) ishlamasligi mumkin.
+- **Muqobil:** butun zaxirani ishlab turgan bazaga qo'yish — oxirgi kunning barcha javoblari yo'qoladi, shuning uchun faqat alohida bazaga tiklab, keraklisini ko'chiramiz.
+- **Tekshiruv savoli:** kodni Vercel'da orqaga qaytardingiz, lekin keyingi push xatoni yana olib keldi. Nega va nima qilish kerak edi?
+- **Holat:** needs review
+
+## 2026-12-19 — Prompt hook faqat CLI vositalarda ishlaydi
+- **Faza / stage:** shablonni qabul qilish
+- **Qaror / vaziyat:** `ai-log/raw/` ni hook yozadi (Claude Code, Codex, Gemini CLI). Claude ilovasida (claude.ai) hook ishlamaydi, shuning uchun prompt `ai-log/sessions/` ga so'zma-so'z ko'chiriladi.
+- **Nega:** hook — vosita har prompt oldidan ishga tushiradigan skript; claude.ai sizning repo sozlamalaringizni o'qimaydi.
+- **Muqobil:** loyihada Claude Code (terminal) bilan ishlash — unda raw jurnal avtomatik to'ladi.
+- **Tekshiruv savoli:** `ai-log/raw/` va `ai-log/sessions/` ning farqi nima?
+- **Holat:** needs review
+

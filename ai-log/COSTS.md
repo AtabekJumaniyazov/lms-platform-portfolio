@@ -7,5 +7,6 @@
 
 | Sana | Vosita / model | Faza | Vaqt (soat) | Tokenlar (in / out) | Narx ($) | Izoh |
 |---|---|---|---|---|---|---|
+| 2026-12-19 | Claude ilovasi / Claude Opus 5.5 | 4–5 (shablonni qabul qilish) | unknown | unknown | unknown | Shablon, retrospektiv docs, versiyalar va teglar; claude.ai token sonini ko'rsatmaydi |
 
-**Jami:** 0 soat · 0 token · $0
+**Jami:** unknown (2026-12-19 dan boshlab yuritiladi; oldingi sessiyalar hisoblanmagan)
