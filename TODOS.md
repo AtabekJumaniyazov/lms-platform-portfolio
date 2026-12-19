@@ -10,6 +10,7 @@ After that: the class timetable and attendance stage, once the owner sends the t
 - [ ] Set a due date for the 7th-grade 4-BSB project (or confirm none)
 - [ ] README screenshots with demo data (docs/readme/)
 - [ ] Load test before the next whole-class exam (24+ students at once)
+- [ ] Add the 13 older version tags (v0.1.0–v0.14.1) on GitHub (this session cannot push tags)
 - [ ] GET /health endpoint that returns 200 and the version
 - [ ] Independent review of auth, proctoring and exam RPCs by a fresh session
 
