@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# python (template hooks)
+__pycache__/
+.venv/
+
+# local AI tool state (keep shared config)
+.claude/settings.local.json

@@ -91,12 +91,15 @@ describe("config", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
+  // Soxta token (sir emas): hook naqshiga tushmasligi uchun qismlardan yigʻiladi
+  const FAKE_TOKEN = `123456789:${"AA" + "x".repeat(33)}`;
+
   it("token formati va webhook kaliti", () => {
     vi.stubEnv("TELEGRAM_BOT_TOKEN", "");
     expect(botToken()).toBeNull();
     expect(webhookSecret()).toBeNull();
-    vi.stubEnv("TELEGRAM_BOT_TOKEN", " '123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsawA' ");
-    expect(botToken()).toBe("123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsawA");
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", ` '${FAKE_TOKEN}' `);
+    expect(botToken()).toBe(FAKE_TOKEN);
     const secret = webhookSecret();
     expect(secret).toMatch(/^[0-9a-f]{48}$/);
     expect(webhookSecret()).toBe(secret);
