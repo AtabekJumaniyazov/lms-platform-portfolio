@@ -7,8 +7,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Statik fayllar va rasmlardan tashqari barcha yoʻllar. Telegram webhook va Vercel Cron
+    // Statik fayllar va rasmlardan tashqari barcha yoʻllar. Telegram webhook, Vercel Cron va /api/health
     // sessiyasiz keladi — ular oʻz maxfiy kaliti bilan tekshiriladi (login'ga yoʻnaltirilmaydi).
-    "/((?!_next/static|_next/image|api/telegram/|api/cron/|favicon.ico|icon.svg|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|api/telegram/|api/cron/|api/health|favicon.ico|icon.svg|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

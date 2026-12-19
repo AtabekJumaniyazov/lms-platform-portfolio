@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+
+// VERSION file is the single source of the app version (shown by /api/health)
+const appVersion = readFileSync(new URL("./VERSION", import.meta.url), "utf8").trim();
 
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
@@ -10,6 +14,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  env: { APP_VERSION: appVersion },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
