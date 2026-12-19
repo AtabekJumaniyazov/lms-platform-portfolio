@@ -3,6 +3,7 @@
 One line per mistake that was corrected or gotcha that was found, plus the rule
 that prevents it next time. Newest first.
 
+- 2026-12-19 — Independent review: the login lockout lives only in our server action, so password guessing straight against the Supabase Auth API skips it → Rule: every limit must sit where the attacker cannot go around it (Auth hook / CAPTCHA, RLS), not only in our app code.
 - 2026-12-19 — A realistic fake Telegram token in a test was flagged by the secret-scan hook → Rule: build fake secrets from parts in tests, never write a real-looking key literally.
 - 2026-12-16 — Vercel Hobby keeps runtime logs for 1 hour only; the next day there was nothing to read → Rule: during an exam, watch Vercel Logs live and write what you see into lessons.md the same day.
 - 2026-12-15 — Reloading the quiz page fired visibilitychange "hidden" and locked the attempt → Rule: ignore hide events within 1.5 s after pagehide/beforeunload; test proctoring with reload, close and right click before an exam.

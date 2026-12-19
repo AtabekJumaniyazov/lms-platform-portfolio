@@ -4,19 +4,27 @@ Next step: the 9-B 2-BSB retake (19 students) on the fixed proctoring, watching 
 Reminder: the class timetable and attendance are NOT added yet (owner postponed on 2026-12-19); mention it in every status report.
 
 ## Open
-- [ ] 9-B 2-BSB retake for 19 students; grade the open answers of all 24
+- [ ] 9-B 2-BSB retake: all 24 students start from zero (all attempts voided 2026-12-19); teacher opens the exam
 - [ ] Class timetable and attendance: postponed by the owner (2026-12-19), remind in every status report
-- [ ] Create groups for grades 6, 7, 9, 10, 11 and link them to their courses
 - [ ] Set a due date for the 7th-grade 4-BSB project (or confirm none)
 - [ ] README screenshots with demo data (docs/readme/)
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
 - [ ] Add the 13 older version tags (v0.1.0–v0.14.1) on GitHub (this session cannot push tags)
-- [ ] Independent review of auth, proctoring and exam RPCs by a fresh session
+- [ ] Security (review 2026-12-19, high): stop password guessing straight against Supabase Auth (CAPTCHA or Auth hook), owner decides
+- [ ] Security (medium): exam_close must also end attempts already in progress
+- [ ] Security (medium): hide quiz_attempts.results from students (column grant)
+- [ ] Security (medium): block self-service email/username change in Supabase Auth
+- [ ] Security (low): longer group unlock codes with one shared attempt counter
+- [ ] Decide: may any teacher of a course open/close exams for all its groups?
+- [ ] Load testing needs the live site host allowed for this session (claude.ai Settings > Capabilities)
+- [ ] Public portfolio copy of the repo without exam materials (owner creates the empty GitHub repo)
 
 ## Phases
 - [ ] 6. Reflect: PORTFOLIO.md (in the owner's own words), ai-log/PROGRESS.md
 
 ## Done
+- [x] 6-A linked to 6-sinf Informatika, 7-A created and linked to 7-sinf Informatika (data, 2026-12-19)
+- [x] Independent security review of auth, proctoring and exams (2026-12-19)
 - [x] 1. Brainstorm (retrospective, in chat; docs/brainstorm/01-retrospective.md) (0.1.0)
 - [x] 2. Research (retrospective; docs/RESEARCH.md) (0.1.0)
 - [x] 3. Planning: PRD, architecture, stages, decisions (retrospective) (0.1.0)

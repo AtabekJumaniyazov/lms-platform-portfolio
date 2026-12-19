@@ -28,7 +28,7 @@
 
 ---
 
-## Stage 17 — Dars jadvali va davomat (haqiqiy jadval) · 0.16.0
+## Stage 17 — Dars jadvali va davomat (haqiqiy jadval) · kechiktirildi (ega, 2026-12-19)
 **Maqsad:** maktabning haqiqiy dars jadvalini kiritish, o'qituvchi har darsda davomat belgilaydi, ota-onaga Telegram xabari boradi.
 **Vazifalar:**
 - [ ] Egadan jadvalni olish (sinf, kun, soat, xona) — `OPEN_QUESTIONS.md` #1
@@ -41,10 +41,13 @@
 - [ ] VERSION = 0.16.0, CHANGELOG yozildi, `git tag -a v0.16.0`
 - [ ] o'zbekcha ishga tushirish va sinash yo'riqnomasi berildi
 
-## Stage 18 — Barqarorlik: /health va yuklama sinovi · 0.17.0
+## Stage 18 — Yuklama: butun sinf bir vaqtda kirganda qotmasin · 0.16.0
+**Boshlang'ich o'lchov (2026-12-19, pg_stat_statements):** my_course_progress o'rtacha 307 ms (maks 7.6 s), my_assignments 225 ms (maks 7.7 s), course_content_counts 339 ms (maks 5.1 s), kurslar ro'yxati 198–257 ms. Bo'sh paytda xuddi shu so'rov ~20 ms — sekinlik yuklama paytida bepul bazaning protsessori yetmasligidan.
+
+## Stage 18 (eski reja) — Barqarorlik: /health va yuklama sinovi
 **Maqsad:** butun sinf bir vaqtda imtihon ishlaganda sayt yiqilmasligiga ishonch hosil qilish.
 **Vazifalar:**
-- [ ] `GET /api/health` — 200 va versiya
+- [x] `GET /api/health` — 200 va versiya (27015bc)
 - [ ] 30 ta virtual o'quvchi bilan yuklama sinovi (test markazida)
 - [ ] Natijaga qarab: Supabase tarifini oshirish yoki so'rovlarni yengillashtirish (#4)
 **Tayyor deb hisoblanadi (Definition of Done):**
