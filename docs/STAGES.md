@@ -1,0 +1,53 @@
+# Rivojlanish bosqichlari (Stages)
+
+> Har bosqich 1–3 kunlik ish. Har bosqich oxirida: VERSION + CHANGELOG + `docs_check.py` + git tag.
+>
+> **Retrospektiv:** 1–16-bosqichlar shablon qabul qilinishidan oldin (2026-12-07 … 2026-12-16) bajarilgan.
+> Versiyalar 2026-12-19 da berildi va teglar o'sha commitlarga qo'yildi. Bajarilgan bosqichlarning
+> batafsil ro'yxati — `CHANGELOG.md`. Yangi bosqichlar shu fayl oxiriga qo'shiladi.
+
+| Bosqich | Nomi | Versiya | Commit | Holat |
+|---|---|---|---|---|
+| 1–5 | Asos: auth, rollar, markazlar, kurslar, topshiriqlar, hisobotlar | 0.1.0 | 3f9c067 | ✅ |
+| 6 | Jadval, xonalar, davomat | 0.2.0 | 46b9e69 | ✅ |
+| 7 | Oylik to'lovlar | 0.3.0 | 1a41264 | ✅ |
+| 8 | Onlayn testlar | 0.4.0 | 45ffb01 | ✅ |
+| 9 | Telegram xabarnomalar | 0.5.0 | bb4320e | ✅ |
+| 10 | Dasturlash arenasi | 0.6.0 | 91f6f4c | ✅ |
+| 11 | Boolean va IF to'plamlari | 0.7.0 | 06fd89e | ✅ |
+| — | "Xorazm" dizayn tizimi | 0.8.0 | a478551 | ✅ |
+| 12 | For, While, Array; zaxira | 0.9.0 | 08ac46f | ✅ |
+| 13 | Arena himoyalari va rag'batlar | 0.10.0 | db09843 | ✅ |
+| 14 | Nazoratlar: Formativ, BSB, ChSB | 0.11.0 | 6d29d54 | ✅ |
+| 15 | Imtihon boshqaruvi, 4-BSB (6–11) | 0.12.0 | f92f90a | ✅ |
+| 15b | 2-ChSB demo testlar | 0.13.0 | dafbef8 | ✅ |
+| 16 | Javoblar eksporti, 9-B imtihoni | 0.14.0 | 85eb681 | ✅ |
+| 16.1 | Yuklama tuzatishlari (fra1, plpgsql) | 0.14.1 | 6a0c0c3 | ✅ |
+| 16.2 | Imtihon qulfi tuzatishlari | 0.14.2 | 607381e | ✅ |
+| — | Shablon ish tartibi | 0.15.0 | (shu commit) | ✅ |
+
+---
+
+## Stage 17 — Dars jadvali va davomat (haqiqiy jadval) · 0.16.0
+**Maqsad:** maktabning haqiqiy dars jadvalini kiritish, o'qituvchi har darsda davomat belgilaydi, ota-onaga Telegram xabari boradi.
+**Vazifalar:**
+- [ ] Egadan jadvalni olish (sinf, kun, soat, xona) — `OPEN_QUESTIONS.md` #1
+- [ ] 6, 7, 9, 10, 11-sinf guruhlarini yaratish va kurslarga bog'lash (#2)
+- [ ] Jadvalni kiritish (seed yoki admin sahifasi orqali), to'qnashuvlar tekshiruvi
+- [ ] Davomat → Telegram xabari oqimini haqiqiy guruhda sinash
+**Tayyor deb hisoblanadi (Definition of Done):**
+- [ ] har bir sinf jadvali saytda ko'rinadi, to'qnashuv yo'q
+- [ ] pgTAP va vitest testlari o'tadi
+- [ ] VERSION = 0.16.0, CHANGELOG yozildi, `git tag -a v0.16.0`
+- [ ] o'zbekcha ishga tushirish va sinash yo'riqnomasi berildi
+
+## Stage 18 — Barqarorlik: /health va yuklama sinovi · 0.17.0
+**Maqsad:** butun sinf bir vaqtda imtihon ishlaganda sayt yiqilmasligiga ishonch hosil qilish.
+**Vazifalar:**
+- [ ] `GET /api/health` — 200 va versiya
+- [ ] 30 ta virtual o'quvchi bilan yuklama sinovi (test markazida)
+- [ ] Natijaga qarab: Supabase tarifini oshirish yoki so'rovlarni yengillashtirish (#4)
+**Tayyor deb hisoblanadi (Definition of Done):**
+- [ ] /health deploydan keyin tekshiriladi (`DEPLOY.md`)
+- [ ] yuklama sinovi natijasi `lessons.md` / `decisions.md` da
+- [ ] VERSION = 0.17.0, CHANGELOG, tag
