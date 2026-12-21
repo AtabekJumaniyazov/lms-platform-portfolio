@@ -6,6 +6,11 @@ add a new one that supersedes it.
 Entries dated before 2026-12-19 are retrospective: they were made in chat while
 building and written down when the template workflow was adopted.
 
+## 2026-12-21 — Only course editors control exams (open, close, hide)
+Why: owner chose option A. Before, any teacher of any group attached to a course could open or close the exam for every group (independent review, item 5). The owner keeps control of all his courses (checked: can_edit_course is true for all 17).
+Rejected: super admin only (the owner's teacher account would lose control); keeping it open to every group teacher.
+Revisit when: courses get several co-teachers who each run their own group's exam.
+
 ## 2026-12-21 — Override: AI drafts PORTFOLIO.md sections 5–7 from the project records
 Why: the owner asked ("o'zing yozib ber") for the reflection sections; AGENTS.md says not to write them, and the owner's explicit instruction wins. The draft uses only facts from docs/lessons.md, ai-log and CHANGELOG, and is marked as an AI draft for the owner to edit.
 Rejected: refusing (the owner said he does not remember the details of 15.12); writing without a mark (would present AI text as the owner's own reflection).

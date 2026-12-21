@@ -4,11 +4,12 @@ Next: Stage 18 (load: whole class at once); load test in the evening after lesso
 
 ## Open
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
-- [ ] Decide: may any teacher of a course open/close exams for all its groups?
 
 ## Phases
 
 ## Done
+- [x] Exams controlled only by course editors (owner's choice A)
+- [x] 67 new student accounts (11-A, 11-C, Robotics 2nd halves); Robotics 1st halves filled from 5-A/5-B/5-c
 - [x] README screenshots with a demo student (0.17.0)
 - [x] All 19 version tags (v0.1.0–v0.17.0) on GitHub (0.17.0)
 - [x] 6. Reflect: PORTFOLIO.md (owner-approved), ai-log/PROGRESS.md (0.17.0)

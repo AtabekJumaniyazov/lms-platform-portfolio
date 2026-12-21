@@ -659,5 +659,16 @@ select lives_ok($$ select public.exam_close(tests.id('QZ')) $$, 'oʻqituvchi tes
 reset role;
 select ok((select deadline_at <= now() from public.quiz_attempts where id = tests.v('patt')), 'yopilganda boshlangan urinish ham tugaydi');
 
+
+-- Imtihonni faqat kursni tahrirlay oladigan odam boshqaradi (2026-12-21)
+delete from public.course_teachers where course_id = tests.id('C1') and teacher_id = tests.id('T_A1');
+select tests.as_user('T_A1');
+select throws_ok($$ select public.exam_close(tests.id('QZ')) $$, 'P0001', 'LMS:not_found', 'faqat guruh oʻqituvchisi imtihonni boshqara olmaydi');
+reset role;
+insert into public.course_teachers (course_id, teacher_id) values (tests.id('C1'), tests.id('T_A1'));
+select tests.as_user('T_A1');
+select lives_ok($$ select public.exam_close(tests.id('QZ')) $$, 'kurs oʻqituvchisi boshqaradi');
+reset role;
+
 select * from finish();
 rollback;
