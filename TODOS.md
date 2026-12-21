@@ -5,12 +5,12 @@ Next: Stage 18 (load: whole class at once), then README screenshots.
 ## Open
 - [ ] README screenshots with demo data (docs/readme/)
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
-- [ ] Owner runs GitHub Actions > "Versiya teglari" once to create the old version tags
 - [ ] Decide: may any teacher of a course open/close exams for all its groups?
 
 ## Phases
 
 ## Done
+- [x] All 19 version tags (v0.1.0–v0.17.0) on GitHub (0.17.0)
 - [x] 6. Reflect: PORTFOLIO.md (owner-approved), ai-log/PROGRESS.md (0.17.0)
 - [x] Public portfolio copy: github.com/AtabekJumaniyazov/lms-platform-portfolio (0.17.0)
 - [x] Security hardening: exam close, hidden scores, guarded login change, 6+ char codes, shared code limit (0.17.0)
