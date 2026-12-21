@@ -7,7 +7,7 @@
 | # | Savol | Kim hal qiladi | Hozircha nima taxmin qilindi | Nega muhim | Holat | Javob |
 |---|---|---|---|---|---|---|
 | 1 | Har bir sinfning dars jadvali (kun, soat, xona) qanday? | buyurtmachi | Jadval kiritilmagan; davomat sahifasi bo'sh | Stage 17 (davomat, Telegram) shusiz boshlanmaydi | hal qilindi | Ega 2026-12-21: PDF jadval, 18.01.2027 dan; kiritildi (0.17.0) |
-| 2 | 6, 7, 9, 10, 11-sinf o'quvchilari ro'yxati va guruhlari qachon kiritiladi? | dasturchi | Guruhlar bor (6-A, 7-A, 9–11 yo'nalishlari), o'quvchilar hali qo'shilmagan | Kurslar o'quvchilarga ko'rinmaydi | qisman | 2026-12-19: 6-A bog'landi, 7-A yaratildi; o'quvchi ro'yxatlari kutilmoqda |
+| 2 | 6, 7, 9, 10, 11-sinf o'quvchilari ro'yxati va guruhlari qachon kiritiladi? | dasturchi | Guruhlar bor (6-A, 7-A, 9–11 yo'nalishlari) | Kurslar o'quvchilarga ko'rinmaydi | qisman | 2026-12-21: 11-A (1/2), 11-C, Robototexnika 2-guruhlari uchun 67 akkaunt; Robototexnika 1-guruhlari = 5-A/5-B/5-C informatika guruhlari. 6-A va 7-A ro'yxatlari kutilmoqda |
 | 3 | 7-sinf 4-BSB loyihasining topshirish muddati bormi? | buyurtmachi | Muddatsiz (o'qituvchi qo'lda yopadi) | Kech topshirganlarni belgilash uchun | hal qilindi | Ega 2026-12-21: muddatni o'zi qo'yadi |
 | 4 | Supabase tarifini oshirasizmi (Pro, ~$25/oy) yoki bepul tarifda qolamizmi? | dasturchi | Bepul tarif; imtihonni guruh-guruh boshlash | 15.12 da butun sinf kirganda sayt sekinlashdi | ochiq | |
 | 5 | Mohirdev intensiviga topshirasizmi? Repo ommaviy bo'lishi kerak, lekin unda imtihon materiallari bor | dasturchi | Repo yopiq qoladi | Ommaviy qilsa, imtihon javoblari ochiladi | hal qilindi | 2026-12-21: alohida ochiq nusxa lms-platform-portfolio (imtihon materiallarisiz); asosiy repo yopiq |
