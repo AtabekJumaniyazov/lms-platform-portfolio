@@ -2,7 +2,7 @@
 
 <p align="center">
   Informatika o'qituvchisi, o'quvchilari va markaz adminlari uchun kurslar, nazoratlar, imtihon himoyasi va dasturlash arenasi.<br>
-  <sub>Versiya 0.15.0 · web · Next.js 16, Supabase, Vercel</sub>
+  <sub>Versiya 0.16.0 · web · Next.js 16, Supabase, Vercel</sub>
 </p>
 
 <p align="center"><a href="https://lms-platform-mocha.vercel.app"><b>Jonli sayt</b></a> · <a href="#part-2-for-engineers">Dasturchilar uchun</a></p>

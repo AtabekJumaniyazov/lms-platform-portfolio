@@ -1,5 +1,5 @@
 ## Now
-Phase 4 + 5 loop: the site is live; the template workflow was adopted in 0.15.0 (docs, hooks, versions, tags).
+Phase 4 + 5 loop: 0.16.0 is live (health check, login CAPTCHA on since 2026-12-21 10:15).
 Next step: the 9-B 2-BSB retake (19 students) on the fixed proctoring, watching Vercel Logs for "timeout".
 Reminder: the class timetable and attendance are NOT added yet (owner postponed on 2026-12-19); mention it in every status report.
 
@@ -10,7 +10,6 @@ Reminder: the class timetable and attendance are NOT added yet (owner postponed 
 - [ ] README screenshots with demo data (docs/readme/)
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
 - [ ] Add the 13 older version tags (v0.1.0–v0.14.1) on GitHub (this session cannot push tags)
-- [ ] Security (review 2026-12-19, high): stop password guessing straight against Supabase Auth (CAPTCHA or Auth hook), owner decides
 - [ ] Security (medium): exam_close must also end attempts already in progress
 - [ ] Security (medium): hide quiz_attempts.results from students (column grant)
 - [ ] Security (medium): block self-service email/username change in Supabase Auth
@@ -23,6 +22,8 @@ Reminder: the class timetable and attendance are NOT added yet (owner postponed 
 - [ ] 6. Reflect: PORTFOLIO.md (in the owner's own words), ai-log/PROGRESS.md
 
 ## Done
+- [x] Login CAPTCHA (Turnstile, verified by Supabase Auth) (0.16.0)
+- [x] GET /api/health (0.16.0)
 - [x] 6-A linked to 6-sinf Informatika, 7-A created and linked to 7-sinf Informatika (data, 2026-12-19)
 - [x] Independent security review of auth, proctoring and exams (2026-12-19)
 - [x] 1. Brainstorm (retrospective, in chat; docs/brainstorm/01-retrospective.md) (0.1.0)

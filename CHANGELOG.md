@@ -21,6 +21,16 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — Health check and login CAPTCHA (0.16.0)
+Source: owner, 2026-12-19/21 (independent security review; "ha" to CAPTCHA)
+
+### Added
+- GET /api/health returns 200 with the app version and the deployed commit.
+- Cloudflare Turnstile check on login and on password change; Supabase Auth verifies the token, so passwords can no longer be guessed through the Auth API directly.
+
+### Changed
+- A failed "not a robot" check shows its own message instead of "wrong password".
+
 ## 2026-12-19 — Template workflow adopted (0.15.0)
 Source: owner, 2026-12-19 ("template_lms ... shu shablon shaklida bo'lsin hammasi")
 

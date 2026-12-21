@@ -24,7 +24,8 @@
 | 16 | Javoblar eksporti, 9-B imtihoni | 0.14.0 | 85eb681 | ✅ |
 | 16.1 | Yuklama tuzatishlari (fra1, plpgsql) | 0.14.1 | 6a0c0c3 | ✅ |
 | 16.2 | Imtihon qulfi tuzatishlari | 0.14.2 | 607381e | ✅ |
-| — | Shablon ish tartibi | 0.15.0 | (shu commit) | ✅ |
+| — | Shablon ish tartibi | 0.15.0 | e124e20 | ✅ |
+| — | /api/health, login CAPTCHA | 0.16.0 | — | ✅ |
 
 ---
 
@@ -41,7 +42,7 @@
 - [ ] VERSION = 0.16.0, CHANGELOG yozildi, `git tag -a v0.16.0`
 - [ ] o'zbekcha ishga tushirish va sinash yo'riqnomasi berildi
 
-## Stage 18 — Yuklama: butun sinf bir vaqtda kirganda qotmasin · 0.16.0
+## Stage 18 — Yuklama: butun sinf bir vaqtda kirganda qotmasin · 0.17.0
 **Boshlang'ich o'lchov (2026-12-19, pg_stat_statements):** my_course_progress o'rtacha 307 ms (maks 7.6 s), my_assignments 225 ms (maks 7.7 s), course_content_counts 339 ms (maks 5.1 s), kurslar ro'yxati 198–257 ms. Bo'sh paytda xuddi shu so'rov ~20 ms — sekinlik yuklama paytida bepul bazaning protsessori yetmasligidan.
 
 ## Stage 18 (eski reja) — Barqarorlik: /health va yuklama sinovi

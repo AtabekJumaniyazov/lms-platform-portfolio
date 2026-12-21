@@ -13,5 +13,5 @@
 | 5 | Mohirdev intensiviga topshirasizmi? Repo ommaviy bo'lishi kerak, lekin unda imtihon materiallari bor | dasturchi | Repo yopiq qoladi | Ommaviy qilsa, imtihon javoblari ochiladi | ochiq | Ega 2026-12-19: Mohirdev'ga topshiradi; qanday ochish hal qilinmoqda |
 | 6 | 9-B 2-BSB qayta ishlash vaqti (24 o'quvchi, hammasi noldan) | buyurtmachi | 60 daqiqa, guruh-guruh, kod 000000 | Imtihon o'qituvchi ochmaguncha boshlanmaydi | ochiq | |
 | 7 | 2-ChSB demo javob kalitlari to'g'rimi? | buyurtmachi | AI tuzdi, o'qituvchi 2026-12-14 da nashrga ruxsat berdi | Xato kalit — xato ball | hal qilindi | Nashrga ruxsat berildi ("ha"), 2026-12-14 |
-| 8 | Login himoyasi: Supabase Auth'ga CAPTCHA (Cloudflare Turnstile, bepul) yoqamizmi? | dasturchi | Hozir parolni Supabase API orqali to'g'ridan-to'g'ri taxmin qilish mumkin (faqat IP cheklovi) | Mustaqil tekshiruv: yuqori xavf | ochiq | |
+| 8 | Login himoyasi: Supabase Auth'ga CAPTCHA (Cloudflare Turnstile, bepul) yoqamizmi? | dasturchi | Hozir parolni Supabase API orqali to'g'ridan-to'g'ri taxmin qilish mumkin (faqat IP cheklovi) | Mustaqil tekshiruv: yuqori xavf | hal qilindi | Ega 2026-12-21: ha; Turnstile yoqildi (0.16.0) |
 | 9 | Kurs o'qituvchisi kursning barcha guruhlari uchun imtihonni ocha/yopa oladimi? | dasturchi | Ha (hozirgi holat) | Boshqa o'qituvchining imtihonini yopib qo'yishi mumkin | ochiq | |
