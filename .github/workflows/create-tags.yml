@@ -44,5 +44,6 @@ jobs:
           0.14.0 85eb681 Quiz answers export and 9-B exam
           0.14.1 6a0c0c3 Production load fixes
           0.16.0 3eafb31 Health check and login CAPTCHA
+          0.17.0 9014b63 Security hardening and timetable
           LIST
           git push origin --tags
