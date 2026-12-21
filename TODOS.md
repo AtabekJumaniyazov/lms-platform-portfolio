@@ -1,5 +1,5 @@
 ## Now
-Phase 4 + 5 loop: 0.17.0 ready (security hardening, owner's timetable from 18.01.2027); push waits for the owner's yes.
+Phase 4 + 5 loop: 0.17.0 is live and checked by the owner (timetable, login change).
 Next: Stage 18 (load: whole class at once), then README screenshots and the public portfolio copy.
 
 ## Open
