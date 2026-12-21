@@ -54,3 +54,11 @@
 - **Tekshiruv savoli:** RLS siyosati to'g'ri bo'lsa ham, nega o'quvchi `results` ustunini ko'ra olardi?
 - **Holat:** needs review
 
+## 2026-12-21 — Sayt va baza bir hududda (latency)
+- **Faza / stage:** 0.14.1 (retrospektiv), savol rejimi
+- **Qaror / vaziyat:** Vercel funksiyalari Gonkong (hkg1) dan Frankfurt (fra1) ga ko'chirildi; baza Frankfurtda (eu-central-1).
+- **Nega:** bitta sahifa bazaga 5–10 marta murojaat qiladi; har murojaat Gonkong–Frankfurt yo'lida ~200 ms. Bir hududda bu ~1–2 ms.
+- **Muqobil:** bazani ko'chirish (yangi loyiha va ma'lumot ko'chirish kerak edi).
+- **Tekshiruv savoli:** sahifa bazaga 8 marta murojaat qilsa va har biri 200 ms bo'lsa, faqat yo'lga qancha vaqt ketadi?
+- **Holat:** needs review (2026-12-21: egasi javob bera olmadi, tushuntirildi)
+
