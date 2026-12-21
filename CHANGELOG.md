@@ -21,6 +21,23 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — Security hardening and the owner's timetable (0.17.0)
+Source: owner, 2026-12-21 (independent review items 7–10; timetable PDF, from 18.01.2027)
+
+### Added
+- Split classes: halves of one class (same class label) may have lessons at the same time with the same teacher in two rooms.
+- The owner's weekly timetable from 18.01.2027 (39 lessons a week, rooms 302, 221, 302/1); attendance opens per lesson.
+- Groups 11-A 1-guruh, 11-A 2-guruh, 11-C and six Robotics groups; course "5-sinf Robototexnika" (draft).
+
+### Changed
+- "Close now" also ends quiz attempts already in progress.
+- Group unlock codes must be 6–16 letters or digits.
+- Wrong unlock codes count once per student across quizzes and the arena (5 per 10 minutes).
+
+### Fixed
+- Students could read per-question scores of their attempts through the API even when the quiz hides them.
+- A user could change their own login through the Auth API; now only the admin flow can.
+
 ## 2026-12-21 — Health check and login CAPTCHA (0.16.0)
 Source: owner, 2026-12-19/21 (independent security review; "ha" to CAPTCHA)
 

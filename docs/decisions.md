@@ -6,6 +6,16 @@ add a new one that supersedes it.
 Entries dated before 2026-12-19 are retrospective: they were made in chat while
 building and written down when the template workflow was adopted.
 
+## 2026-12-21 — Split classes share a class_label instead of turning the teacher clash check off
+Why: the owner teaches both halves of 11-A, 9-B and the Robotics classes at the same time in rooms 302 and 221/302/1 ("Ikkalasi ham meniki"). A shared label keeps every other clash check (room, group, other classes) working.
+Rejected: switching off teacher clashes for the owner (would hide real mistakes); one group per class (attendance and grades per half would be lost).
+Revisit when: a half gets its own teacher (then clear the label for that pair).
+
+## 2026-12-21 — Wrong unlock codes count per student, not per attempt
+Why: the review showed a student could try 5 codes on a quiz and 5 more in the arena; one counter per student closes that. A correct code clears it.
+Rejected: one-time codes (teachers type the code in front of the class; one code per lesson is enough work already).
+Revisit when: codes leak in practice — then rotate the code per exam.
+
 ## 2026-12-21 — Cloudflare Turnstile CAPTCHA, checked by Supabase Auth itself
 Why: the independent review (2026-12-19) showed the login lockout runs only in our server action; anyone can guess passwords against the Supabase Auth API with the public key. With CAPTCHA on in Supabase, every password sign-in needs a fresh Turnstile token, so the direct route is closed. Owner approved ("ha", 2026-12-21).
 Rejected: hCaptcha (puzzles slow down a class of 24 logging in at once); Password Verification Attempt hook (not on the free plan); our own lockout only (bypassable).

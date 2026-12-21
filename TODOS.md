@@ -1,17 +1,11 @@
 ## Now
-Phase 4 + 5 loop: 0.16.0 is live (health check, login CAPTCHA on since 2026-12-21 10:15).
-Next step: the 9-B 2-BSB retake (all 24 students from zero) on the fixed proctoring, watching Vercel Logs for "timeout".
-In progress: security hardening migration (waiting for the Supabase approval), then the timetable from the owner's PDF (start date asked).
+Phase 4 + 5 loop: 0.17.0 ready (security hardening, owner's timetable from 18.01.2027); push waits for the owner's yes.
+Next: Stage 18 (load: whole class at once), then README screenshots and the public portfolio copy.
 
 ## Open
-- [ ] Stage 17: timetable from the owner's PDF (29 h/week), split groups, 11-A/11-C and Robotics groups, attendance
 - [ ] README screenshots with demo data (docs/readme/)
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
-- [ ] Add the 13 older version tags (v0.1.0–v0.14.1) on GitHub (this session cannot push tags)
-- [ ] Security (medium): exam_close must also end attempts already in progress
-- [ ] Security (medium): hide quiz_attempts.results from students (column grant)
-- [ ] Security (medium): block self-service email/username change in Supabase Auth
-- [ ] Security (low): longer group unlock codes with one shared attempt counter
+- [ ] Owner runs GitHub Actions > "Versiya teglari" once to create the old version tags
 - [ ] Decide: may any teacher of a course open/close exams for all its groups?
 - [ ] Public portfolio copy of the repo without exam materials (owner creates the empty GitHub repo)
 
@@ -19,6 +13,8 @@ In progress: security hardening migration (waiting for the Supabase approval), t
 - [ ] 6. Reflect: PORTFOLIO.md (in the owner's own words), ai-log/PROGRESS.md
 
 ## Done
+- [x] Security hardening: exam close, hidden scores, guarded login change, 6+ char codes, shared code limit (0.17.0)
+- [x] Stage 17: owner's timetable (39 lessons/week from 18.01.2027), split classes, new groups (0.17.0)
 - [x] Live site host allowed for load testing (owner, 2026-12-21)
 - [x] Login CAPTCHA (Turnstile, verified by Supabase Auth) (0.16.0)
 - [x] GET /api/health (0.16.0)

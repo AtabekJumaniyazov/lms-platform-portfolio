@@ -46,3 +46,11 @@
 - **Tekshiruv savoli:** nega CAPTCHA tokenini bizning server emas, Supabase tekshiradi?
 - **Holat:** needs review
 
+## 2026-12-21 — Ustun darajasidagi ruxsat (column grant)
+- **Faza / stage:** 0.17.0 xavfsizlik
+- **Qaror / vaziyat:** o'quvchi `quiz_attempts` jadvalidan butun qatorni o'qiy olardi, jumladan `results` (har savol bali). Endi `grant select (ustunlar ro'yxati)` bilan faqat kerakli ustunlar ochiq; ballar faqat RPC orqali, test sozlamasiga qarab beriladi.
+- **Nega:** RLS "qaysi qatorlarni" ko'rishni hal qiladi, "qaysi ustunlarni" emas. Qatorning bir qismi maxfiy bo'lsa, ustun ruxsati yoki RPC kerak.
+- **Muqobil:** natijalarni alohida jadvalga ko'chirish (ko'proq o'zgarish, bir xil natija).
+- **Tekshiruv savoli:** RLS siyosati to'g'ri bo'lsa ham, nega o'quvchi `results` ustunini ko'ra olardi?
+- **Holat:** needs review
+
