@@ -1,15 +1,15 @@
 ## Now
 Phase 4 + 5 loop: 0.17.0 is live and checked by the owner (timetable, login change).
-Next: Stage 18 (load: whole class at once), then README screenshots.
+Next: Stage 18 (load: whole class at once), 
 
 ## Open
-- [ ] README screenshots with demo data (docs/readme/)
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
 - [ ] Decide: may any teacher of a course open/close exams for all its groups?
 
 ## Phases
 
 ## Done
+- [x] README screenshots with a demo student (0.17.0)
 - [x] All 19 version tags (v0.1.0–v0.17.0) on GitHub (0.17.0)
 - [x] 6. Reflect: PORTFOLIO.md (owner-approved), ai-log/PROGRESS.md (0.17.0)
 - [x] Public portfolio copy: github.com/AtabekJumaniyazov/lms-platform-portfolio (0.17.0)

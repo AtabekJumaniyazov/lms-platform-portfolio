@@ -11,6 +11,16 @@
 
 # Part 1: the product
 
+<p align="center">
+  <img src="docs/readme/login.jpg" alt="Kirish sahifasi: 3D astrolabe va Cloudflare tekshiruvi" width="48%">
+  <img src="docs/readme/student-home.jpg" alt="O'quvchining bosh sahifasi" width="48%">
+</p>
+<p align="center">
+  <img src="docs/readme/lesson.jpg" alt="Kurs darsi va mundarija" width="48%">
+  <img src="docs/readme/arena.jpg" alt="Dasturlash arenasi: mavzular minorasi" width="48%">
+</p>
+<p align="center"><sub>Demo o'quvchi akkaunti bilan olingan (2026-12-21). Haqiqiy o'quvchilar ma'lumotlari ko'rsatilmagan.</sub></p>
+
 ## Nazoratlar bir joyda, qog'ozsiz
 
 Informatika o'qituvchisi 5–11-sinflar bilan ishlaydi: darsliklar, topshiriqlar, chorak nazoratlari (Formativ, BSB, ChSB),
