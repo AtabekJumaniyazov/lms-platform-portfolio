@@ -3,6 +3,7 @@
 One line per mistake that was corrected or gotcha that was found, plus the rule
 that prevents it next time. Newest first.
 
+- 2026-12-21 — Supabase CAPTCHA was switched on before the site code that sends the token was deployed; every login failed (captcha_failed) → Rule: switch a provider-side check on only after the client code is live and verified on the production URL; give the owner the steps one at a time, waiting for each to be confirmed.
 - 2026-12-19 — Independent review: the login lockout lives only in our server action, so password guessing straight against the Supabase Auth API skips it → Rule: every limit must sit where the attacker cannot go around it (Auth hook / CAPTCHA, RLS), not only in our app code.
 - 2026-12-19 — A realistic fake Telegram token in a test was flagged by the secret-scan hook → Rule: build fake secrets from parts in tests, never write a real-looking key literally.
 - 2026-12-16 — Vercel Hobby keeps runtime logs for 1 hour only; the next day there was nothing to read → Rule: during an exam, watch Vercel Logs live and write what you see into lessons.md the same day.
