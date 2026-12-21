@@ -632,7 +632,7 @@ reset role;
 -- Xavfsizlik (2026-12-21)
 select tests.as_user('T_A1');
 select throws_ok($$ select public.arena_set_group_code(tests.id('G1'), '12345') $$, 'P0001', 'LMS:invalid_input', 'kod kamida 6 belgi');
-select lives_ok($$ select public.arena_set_group_code(tests.id('G1'), '000000') $$, '6 xonali kod qabul qilinadi');
+select lives_ok($$ select public.arena_set_group_code(tests.id('G1'), '246810') $$, '6 xonali kod qabul qilinadi');
 select lives_ok($$ select public.arena_set_group_code(tests.id('G1'), 'Kod2026') $$, 'kod qaytarildi');
 reset role;
 select tests.as_user('S1');
