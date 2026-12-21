@@ -1,6 +1,6 @@
 ## Now
 Phase 4 + 5 loop: 0.17.0 is live and checked by the owner (timetable, login change).
-Next: Stage 18 (load: whole class at once), 
+Next: Stage 18 (load: whole class at once); load test in the evening after lessons.
 
 ## Open
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
