@@ -9,9 +9,9 @@ Next: Stage 18 (load: whole class at once), then README screenshots.
 - [ ] Decide: may any teacher of a course open/close exams for all its groups?
 
 ## Phases
-- [ ] 6. Reflect: PORTFOLIO.md (in the owner's own words), ai-log/PROGRESS.md
 
 ## Done
+- [x] 6. Reflect: PORTFOLIO.md (owner-approved), ai-log/PROGRESS.md (0.17.0)
 - [x] Public portfolio copy: github.com/AtabekJumaniyazov/lms-platform-portfolio (0.17.0)
 - [x] Security hardening: exam close, hidden scores, guarded login change, 6+ char codes, shared code limit (0.17.0)
 - [x] Stage 17: owner's timetable (39 lessons/week from 18.01.2027), split classes, new groups (0.17.0)

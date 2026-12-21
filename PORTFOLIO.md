@@ -32,7 +32,7 @@ Batafsil: `docs/decisions.md`
 
 ## 5. Nimani o'rgandim (eng muhim bo'lim)
 
-> *Quyidagi 5–7-bo'limlarni egasining iltimosi bilan (2026-12-21) AI loyiha jurnallari (`docs/lessons.md`, `ai-log/`, `CHANGELOG.md`) asosida qoralama sifatida yozdi. Egasi tekshirib, o'z so'zlari bilan tuzatadi.*
+> *5–7-bo'limlar egasining iltimosi bilan loyiha jurnallari asosida yozildi va egasi tomonidan tekshirilib tasdiqlandi (2026-12-21).*
 
 > `ai-log/LEARNING.md` dan eng muhim 3–5 tasini tanlang va o'z so'zlaringiz bilan yozing.
 
@@ -56,4 +56,6 @@ Xuddi shu imtihonda 24 urinishdan 22 tasi qulflanib qoldi. Sabab: sahifani yangi
 Xulosa: butun sinf bir vaqtda kiradigan imtihondan oldin yuklama sinovi kerak, imtihon himoyasini esa sahifani yangilash, yopish va o'ng tugma bilan alohida sinab ko'rish kerak. Bu ikkalasi `docs/lessons.md` ga yozildi va yuklama bo'yicha alohida bosqich (0.18.0) rejalashtirildi.
 
 ## 8. Keyingi qadam
-<Qaysi bilim bo'shlig'ini keyingi loyihada to'ldirmoqchisiz.>
+Keyingi loyihalarda ikki bo'shliqni to'ldirmoqchiman:
+- **Mobil ilova** — shu platformaning mavjud API'si bilan ishlaydigan o'quvchi ilovasi (React Native yoki Flutter): mobil interfeys, internetsiz ishlash, do'konga chiqarish.
+- **Ma'lumotlar tahlili** — o'quvchilar natijalari bo'yicha dashboard: ma'lumot oqimi (pipeline), rejalashtirilgan hisoblash, grafiklar.
