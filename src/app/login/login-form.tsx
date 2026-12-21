@@ -8,6 +8,7 @@ import { PasswordInput } from "@/components/password-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Turnstile } from "@/components/turnstile";
 import { m } from "@/i18n";
 import { login, type LoginState } from "./actions";
 
@@ -47,6 +48,8 @@ export function LoginForm() {
       <FormField id="password" label={m.auth.password}>
         <PasswordInput id="password" name="password" autoComplete="current-password" required maxLength={128} />
       </FormField>
+
+      <Turnstile resetKey={state} />
 
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? (

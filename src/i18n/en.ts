@@ -90,6 +90,7 @@ export const en: Messages = {
     errors: {
       invalidInput: "Enter a valid username and password",
       invalidCredentials: "Incorrect username or password",
+      captchaFailed: "The “not a robot” check failed. Tick it again and retry.",
       tooManyAttempts: "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       accountBlocked: "Your account is blocked. Contact your administrator.",
       accountArchived: "Your account is archived. Contact your administrator.",

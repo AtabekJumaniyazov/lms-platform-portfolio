@@ -30,6 +30,7 @@ export function signInErrorMessage(error: AuthLikeError): string {
       return e.noProfile;
   }
   if (error.status === 429 || error.code === "over_request_rate_limit") return e.rateLimited;
+  if (error.code === "captcha_failed") return e.captchaFailed;
   if (error.code === "invalid_credentials" || error.status === 400) return e.invalidCredentials;
   return e.unknown;
 }

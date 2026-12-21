@@ -9,6 +9,7 @@ import { getClientIp } from "@/lib/request";
 import { createAdminClient, isInvalidKeyError } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { configErrorMessage, signInErrorMessage } from "@/lib/auth/errors";
+import { captchaOptions } from "@/lib/auth/captcha";
 import { safeNextPath } from "@/lib/auth/routing";
 import { isValidUsername, normalizeUsername, usernameToEmail } from "@/lib/auth/username";
 import { loginSchema } from "@/lib/validation/auth";
@@ -54,7 +55,11 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   // 2) Kirish (notoʻgʻri formatdagi login Supabase'ga yuborilmaydi, lekin urinish sifatida yoziladi)
   const supabase = await createClient();
   const { data: signIn, error } = isValidUsername(username)
-    ? await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password: parsed.data.password })
+    ? await supabase.auth.signInWithPassword({
+        email: usernameToEmail(username),
+        password: parsed.data.password,
+        options: captchaOptions(formData),
+      })
     : { data: null, error: { message: "invalid_credentials", status: 400, code: "invalid_credentials" } };
 
   const { error: recordError } = await admin.rpc("login_record", {

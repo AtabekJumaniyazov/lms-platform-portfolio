@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { captchaOptions } from "@/lib/auth/captcha";
 import { m } from "@/i18n";
 import { ConfigError } from "@/lib/env";
 import { format } from "@/lib/utils";
@@ -62,8 +63,13 @@ export async function changePassword(_prev: ChangePasswordState, formData: FormD
       return { error: format(e.tooManyAttempts, { minutes: Math.max(1, Math.ceil(waitSeconds / 60)) }) };
     }
     const verifier = createStatelessClient();
-    const { error: verifyError } = await verifier.auth.signInWithPassword({ email, password: currentPassword! });
+    const { error: verifyError } = await verifier.auth.signInWithPassword({
+      email,
+      password: currentPassword!,
+      options: captchaOptions(formData),
+    });
     await admin.rpc("login_record", { p_username: user.username, p_ip: ip, p_success: !verifyError });
+    if (verifyError?.code === "captcha_failed") return { error: e.captchaFailed };
     if (verifyError) return { fieldErrors: { currentPassword: pe.currentWrong } };
     await verifier.auth.signOut({ scope: "local" });
   }

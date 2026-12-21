@@ -6,6 +6,11 @@ add a new one that supersedes it.
 Entries dated before 2026-12-19 are retrospective: they were made in chat while
 building and written down when the template workflow was adopted.
 
+## 2026-12-21 — Cloudflare Turnstile CAPTCHA, checked by Supabase Auth itself
+Why: the independent review (2026-12-19) showed the login lockout runs only in our server action; anyone can guess passwords against the Supabase Auth API with the public key. With CAPTCHA on in Supabase, every password sign-in needs a fresh Turnstile token, so the direct route is closed. Owner approved ("ha", 2026-12-21).
+Rejected: hCaptcha (puzzles slow down a class of 24 logging in at once); Password Verification Attempt hook (not on the free plan); our own lockout only (bypassable).
+Revisit when: Supabase offers per-user lockout on the free plan, or students on school PCs often fail the check.
+
 ## 2026-12-19 — Adopt the template_lms workflow on a live project
 Why: owner asked for it ("shu shablon shaklida bo'lsin hammasi"); the project had 38 commits, no versions, no tags and no written docs outside the README.
 Rejected: starting a new repo from the template (would lose the git history and the Vercel link); copying only the hooks (would skip the docs the workflow depends on).

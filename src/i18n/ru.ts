@@ -90,6 +90,7 @@ export const ru: Messages = {
     errors: {
       invalidInput: "Введите логин и пароль правильно",
       invalidCredentials: "Неверный логин или пароль",
+      captchaFailed: "Проверка «я не робот» не пройдена. Отметьте её ещё раз и повторите попытку.",
       tooManyAttempts:
         "Слишком много попыток. Повторите через {minutes, plural, one {# минуту} few {# минуты} many {# минут} other {# минуты}}.",
       accountBlocked: "Ваша учётная запись заблокирована. Обратитесь к администратору.",

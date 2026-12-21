@@ -38,3 +38,11 @@
 - **Tekshiruv savoli:** `ai-log/raw/` va `ai-log/sessions/` ning farqi nima?
 - **Holat:** needs review
 
+## 2026-12-21 — Himoya qayerda turishi kerak (CAPTCHA)
+- **Faza / stage:** xavfsizlik tuzatishi (mustaqil tekshiruvdan keyin)
+- **Qaror / vaziyat:** login cheklovi faqat bizning saytda edi; Supabase Auth API'ga to'g'ridan-to'g'ri murojaat qilib, uni chetlab o'tish mumkin edi. Cloudflare Turnstile qo'shildi, tokenni Supabase o'zi tekshiradi.
+- **Nega:** himoya hujumchi chetlab o'ta olmaydigan joyda bo'lishi kerak. Publishable kalit ochiq, shuning uchun Supabase'ga istalgan odam so'rov yubora oladi — tekshiruv ham o'sha yerda bo'lishi shart.
+- **Muqobil:** faqat o'zimizning cheklov (chetlab o'tiladi); hCaptcha (rasmli topishmoq — sinf bir vaqtda kirganda sekin).
+- **Tekshiruv savoli:** nega CAPTCHA tokenini bizning server emas, Supabase tekshiradi?
+- **Holat:** needs review
+

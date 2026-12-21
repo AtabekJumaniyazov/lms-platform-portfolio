@@ -6,6 +6,7 @@ import { AlertCircleIcon, Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { FormField } from "@/components/form-field";
 import { PasswordInput } from "@/components/password-input";
+import { Turnstile } from "@/components/turnstile";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { m } from "@/i18n";
@@ -74,6 +75,8 @@ export function ChangePasswordForm({ forced }: { forced: boolean }) {
           aria-describedby={fe.confirmPassword ? "confirmPassword-error" : undefined}
         />
       </FormField>
+
+      {!forced ? <Turnstile resetKey={state} /> : null}
 
       <Button type="submit" size="lg" className="w-full" disabled={pending || state.success}>
         {pending ? (

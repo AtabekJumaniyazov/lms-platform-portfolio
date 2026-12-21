@@ -88,6 +88,7 @@ export const uz = {
     errors: {
       invalidInput: "Login va parolni toʻgʻri kiriting",
       invalidCredentials: "Login yoki parol notoʻgʻri",
+      captchaFailed: "Robot emasligingiz tasdiqlanmadi. Belgini qayta bosib, yana urinib koʻring.",
       tooManyAttempts: "Urinishlar soni juda koʻp. {minutes} daqiqadan soʻng qayta urinib koʻring.",
       accountBlocked: "Hisobingiz bloklangan. Administratorga murojaat qiling.",
       accountArchived: "Hisobingiz arxivlangan. Administratorga murojaat qiling.",
