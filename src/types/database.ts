@@ -1628,6 +1628,7 @@ export type Database = {
       }
       groups: {
         Row: {
+          class_label: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -1638,6 +1639,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          class_label?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -1647,6 +1649,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          class_label?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null

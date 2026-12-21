@@ -186,6 +186,15 @@ select isnt(tests.v('SL4'), null, 'amal qilish oraliqlari kesishmasa — to''qna
 select is(tests.slot_sessions(tests.v('SL4')), 0::bigint, 'uzoq kelajakdagi slot hozircha mashg''ulot yaratmaydi');
 reset role;
 
+-- Bo'lingan sinf: bir xil class_label — bitta o'qituvchi bir vaqtda ikki xonada
+select ok(private.groups_share_teacher(tests.id('G1'), tests.id('G3')), 'umumiy o''qituvchi — to''qnashuv');
+update public.groups set class_label = '11-A' where id in (tests.id('G1'), tests.id('G3'));
+select ok(not private.groups_share_teacher(tests.id('G1'), tests.id('G3')), 'bitta sinfning ikki yarmi — o''qituvchi to''qnashuvi emas');
+select ok(private.groups_share_teacher(tests.id('G1'), tests.id('G1')), 'guruh o''zi bilan baribir to''qnashadi');
+update public.groups set class_label = '11-B' where id = tests.id('G3');
+select ok(private.groups_share_teacher(tests.id('G1'), tests.id('G3')), 'boshqa sinf — yana to''qnashuv');
+update public.groups set class_label = null where id in (tests.id('G1'), tests.id('G3'));
+
 select is(private.find_slot_conflict(tests.id('orgA'), tests.id('G2'), tests.dow(1), '15:00', '16:00', tests.id('R1'), tests.d(0), null, null) ->> 'group',
   'Python-1', 'to''qnashuv tafsilotida boshqa guruh nomi');
 select is(private.find_slot_conflict(tests.id('orgA'), tests.id('G2'), tests.dow(1), '15:00', '16:00', tests.id('R1'), tests.d(0), null, null) ->> 'kind',
