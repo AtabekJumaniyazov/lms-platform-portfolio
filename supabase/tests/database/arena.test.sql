@@ -504,6 +504,10 @@ select is((public.quiz_violation(tests.v('patt'), 'blur') ->> 'locked')::boolean
 select throws_ok($$ select public.save_quiz_answers(tests.v('patt'), '{}'::jsonb) $$, 'P0001', 'LMS:quiz_attempt_locked', 'qulflangan testda javob saqlanmaydi');
 select throws_ok($$ select public.submit_quiz(tests.v('patt'), null) $$, 'P0001', 'LMS:quiz_attempt_locked', 'qulflangan testni topshirib boʻlmaydi');
 select is((public.quiz_attempt_view(tests.v('patt')) ->> 'locked')::boolean, true, 'koʻrinishda qulf belgisi');
+reset role;
+-- arena kod xatolari umumiy hisoblagichda; 10 daqiqa oʻtgandek tozalaymiz
+delete from private.code_failures;
+select tests.as_user('S1');
 select is(public.quiz_unlock(tests.v('patt'), 'xato'), false, 'xato kod ochmaydi');
 select is(public.quiz_unlock(tests.v('patt'), 'Kod2026'), true, 'guruh kodi testni ochadi');
 select lives_ok($$ select public.save_quiz_answers(tests.v('patt'), '{}'::jsonb) $$, 'ochilgach javob saqlanadi');
@@ -623,6 +627,37 @@ select throws_ok($$ select public.exam_hide('00000000-0000-4000-8000-0000000000b
 select tests.as_user('S1');
 select throws_ok($$ select public.submit_assignment('00000000-0000-4000-8000-0000000000b5'::uuid, 'kech') $$, 'P0001', null, 'yopilgach topshirib boʻlmaydi');
 reset role;
+
+
+-- Xavfsizlik (2026-12-21)
+select tests.as_user('T_A1');
+select throws_ok($$ select public.arena_set_group_code(tests.id('G1'), '12345') $$, 'P0001', 'LMS:invalid_input', 'kod kamida 6 belgi');
+select lives_ok($$ select public.arena_set_group_code(tests.id('G1'), '000000') $$, '6 xonali kod qabul qilinadi');
+select lives_ok($$ select public.arena_set_group_code(tests.id('G1'), 'Kod2026') $$, 'kod qaytarildi');
+reset role;
+select tests.as_user('S1');
+select throws_ok($$ select results from public.quiz_attempts limit 1 $$, '42501', null, 'oʻquvchi savol ballarini toʻgʻridan-toʻgʻri oʻqiy olmaydi');
+select lives_ok($$ select id, score from public.quiz_attempts limit 1 $$, 'boshqa ustunlar oʻqiladi');
+reset role;
+update public.quiz_violations set created_at = now() - interval '10 seconds' where attempt_id = tests.v('patt');
+update public.quiz_attempts set deadline_at = now() + interval '30 minutes' where id = tests.v('patt') and status = 'in_progress';
+select tests.as_user('S1');
+select is((public.quiz_violation(tests.v('patt'), 'blur') ->> 'locked')::boolean, true, 'yana qulflandi');
+reset role;
+insert into private.code_failures (student_id) select tests.id('S1') from generate_series(1, 5);
+select tests.as_user('S1');
+select throws_ok(format($$ select public.quiz_unlock(%L, 'Kod2026') $$, tests.v('patt')), 'P0001', 'LMS:arena_code_rate',
+  'arena va test xatolari bitta hisoblagichda: 5 ta xatodan keyin toʻxtaydi');
+reset role;
+delete from private.code_failures;
+select tests.as_user('S1');
+select is(public.quiz_unlock(tests.v('patt'), 'notogri'), false, 'xato kod');
+reset role;
+select is((select count(*)::int from private.code_failures where student_id = tests.id('S1')), 1, 'xato umumiy hisoblagichga yozildi');
+select tests.as_user('T_A1');
+select lives_ok($$ select public.exam_close(tests.id('QZ')) $$, 'oʻqituvchi testni yopadi');
+reset role;
+select ok((select deadline_at <= now() from public.quiz_attempts where id = tests.v('patt')), 'yopilganda boshlangan urinish ham tugaydi');
 
 select * from finish();
 rollback;

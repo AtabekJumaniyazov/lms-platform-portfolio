@@ -2421,7 +2421,7 @@ export const uz = {
     inputTooLong: "Kirish juda uzun (20 000 belgigacha).",
     constraintBroken: "Cheklov buzildi: «{token}» ishlatish mumkin emas.",
     fullscreenUnsupported: "Toʻliq ekranni yoqib boʻlmadi. Google Chrome yoki Edge brauzeridan foydalaning.",
-    codeFormat: "Kod 4–16 ta lotin harfi yoki raqamdan iborat boʻlishi kerak.",
+    codeFormat: "Kod 6–16 ta lotin harfi yoki raqamdan iborat boʻlishi kerak.",
     awardRange: "Tanga miqdori −500 dan 500 gacha (0 dan farqli) boʻlishi kerak.",
     awardNote: "Izoh 2–300 belgidan iborat boʻlishi kerak.",
     setsCount: "Mavzular",

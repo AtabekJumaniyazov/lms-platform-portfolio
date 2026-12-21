@@ -2421,7 +2421,7 @@ export const en: Messages = {
     inputTooLong: "Input is too long (up to 20,000 characters).",
     constraintBroken: "Constraint violated: you may not use “{token}”.",
     fullscreenUnsupported: "Could not enter full screen. Please use Google Chrome or Edge.",
-    codeFormat: "The code must be 4–16 Latin letters or digits.",
+    codeFormat: "The code must be 6–16 Latin letters or digits.",
     awardRange: "Coins must be between −500 and 500 (not 0).",
     awardNote: "The note must be 2–300 characters.",
     setsCount: "Topics",

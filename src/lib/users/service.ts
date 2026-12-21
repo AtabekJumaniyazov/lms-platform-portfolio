@@ -282,6 +282,12 @@ export async function updateAccount(
     if (taken.has(input.username)) {
       return fail(mu.usernameTaken, { field: "username", suggestion: nextAvailableUsername(input.username, taken) });
     }
+    // The database refuses any login change it was not told about first (guard_auth_email_change)
+    const { error: grantError } = await admin.rpc("allow_username_change", {
+      p_user_id: input.userId,
+      p_username: input.username,
+    });
+    if (grantError) return authFailure("changeUsername", grantError);
     const { error } = await admin.auth.admin.updateUserById(input.userId, {
       email: usernameToEmail(input.username),
       email_confirm: true,

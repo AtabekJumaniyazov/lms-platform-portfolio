@@ -2428,7 +2428,7 @@ export const ru: Messages = {
     inputTooLong: "Слишком длинный ввод (до 20 000 символов).",
     constraintBroken: "Нарушено ограничение: использовать «{token}» нельзя.",
     fullscreenUnsupported: "Не удалось включить полноэкранный режим. Используйте Google Chrome или Edge.",
-    codeFormat: "Код — от 4 до 16 латинских букв или цифр.",
+    codeFormat: "Код — от 6 до 16 латинских букв или цифр.",
     awardRange: "Количество монет — от −500 до 500 (не 0).",
     awardNote: "Комментарий — от 2 до 300 символов.",
     setsCount: "Темы",

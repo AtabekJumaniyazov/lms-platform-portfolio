@@ -68,9 +68,9 @@ export function GroupCodeButton({ groupId, groupName }: { groupId: string; group
               value={code}
               onChange={(e) => setCode(e.target.value)}
               autoComplete="off"
-              minLength={4}
+              minLength={6}
               maxLength={16}
-              pattern="[A-Za-z0-9]{4,16}"
+              pattern="[A-Za-z0-9]{6,16}"
               required
             />
             <p className="text-xs text-muted-foreground">{a().codeFormat}</p>

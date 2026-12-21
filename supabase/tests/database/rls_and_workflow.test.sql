@@ -181,8 +181,18 @@ select is((select count(*)::int from public.profiles where id = '00000000-0000-4
 select throws_ok(
   $$ insert into auth.users (id, email, raw_app_meta_data) values ('00000000-0000-4000-8000-0000000000f2', 'noorg@lms.local', '{"lms_role":"teacher"}') $$,
   'P0001', 'LMS:organization_required', 'markazsiz o''qituvchi yaratib bo''lmaydi');
+select throws_ok($$ update auth.users set email = 'nk.ali2@lms.local' where id = tests.id('S1') $$,
+  '42501', 'LMS:username_change_forbidden', 'ruxsatsiz login (email) almashmaydi');
+select public.allow_username_change(tests.id('S1'), 'nk.ali2');
+select throws_ok($$ update auth.users set email = 'boshqa@lms.local' where id = tests.id('S1') $$,
+  '42501', 'LMS:username_change_forbidden', 'ruxsat faqat aynan shu loginga');
+select throws_ok($$ update auth.users set email = 'nk.ali2@gmail.com' where id = tests.id('S1') $$,
+  '42501', 'LMS:username_change_forbidden', 'faqat @lms.local');
 update auth.users set email = 'nk.ali2@lms.local' where id = tests.id('S1');
 select is((select username from public.profiles where id = tests.id('S1')), 'nk.ali2', 'Auth email o''zgarsa username sinxronlanadi');
+select throws_ok($$ update auth.users set email = 'nk.ali3@lms.local' where id = tests.id('S1') $$,
+  '42501', 'LMS:username_change_forbidden', 'ruxsat bir martalik');
+select public.allow_username_change(tests.id('S1'), 'nk.ali');
 update auth.users set email = 'nk.ali@lms.local' where id = tests.id('S1');
 update auth.users set encrypted_password = 'yangi-xesh' where id = tests.id('S5');
 select is((select must_change_password from public.profiles where id = tests.id('S5')), false, 'parol o''zgarganda "almashtirish shart" belgisi olinadi');

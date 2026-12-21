@@ -2672,6 +2672,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      allow_username_change: {
+        Args: { p_user_id: string; p_username: string }
+        Returns: undefined
+      }
       activity_report: {
         Args: {
           p_course_id?: string

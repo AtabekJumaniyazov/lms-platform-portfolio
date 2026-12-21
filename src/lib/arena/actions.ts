@@ -248,7 +248,7 @@ const STAFF = ["admin", "teacher"] as const;
 
 export async function setGroupCodeAction(groupId: string, code: string): Promise<Result> {
   await requireRole(...STAFF);
-  const c = z.string().trim().regex(/^[A-Za-z0-9]{4,16}$/).safeParse(code);
+  const c = z.string().trim().regex(/^[A-Za-z0-9]{6,16}$/).safeParse(code);
   if (!uuid.safeParse(groupId).success) return { ok: false, error: m.mutations.invalidValue };
   if (!c.success) return { ok: false, error: m.arena.codeFormat };
   const supabase = await createClient();

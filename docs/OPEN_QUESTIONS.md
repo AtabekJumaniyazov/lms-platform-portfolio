@@ -6,12 +6,12 @@
 
 | # | Savol | Kim hal qiladi | Hozircha nima taxmin qilindi | Nega muhim | Holat | Javob |
 |---|---|---|---|---|---|---|
-| 1 | Har bir sinfning dars jadvali (kun, soat, xona) qanday? | buyurtmachi | Jadval kiritilmagan; davomat sahifasi bo'sh | Stage 17 (davomat, Telegram) shusiz boshlanmaydi | kechiktirildi | Ega 2026-12-19: hozircha qo'shmaymiz, har holat hisobotida eslatib turish |
+| 1 | Har bir sinfning dars jadvali (kun, soat, xona) qanday? | buyurtmachi | Jadval kiritilmagan; davomat sahifasi bo'sh | Stage 17 (davomat, Telegram) shusiz boshlanmaydi | qisman | Ega 2026-12-21: PDF jadval berildi; bo'lingan guruhlar ikkalasi egasiniki; keyingi chorak boshidan (sana so'raldi) |
 | 2 | 6, 7, 9, 10, 11-sinf o'quvchilari ro'yxati va guruhlari qachon kiritiladi? | dasturchi | Guruhlar bor (6-A, 7-A, 9–11 yo'nalishlari), o'quvchilar hali qo'shilmagan | Kurslar o'quvchilarga ko'rinmaydi | qisman | 2026-12-19: 6-A bog'landi, 7-A yaratildi; o'quvchi ro'yxatlari kutilmoqda |
-| 3 | 7-sinf 4-BSB loyihasining topshirish muddati bormi? | buyurtmachi | Muddatsiz (o'qituvchi qo'lda yopadi) | Kech topshirganlarni belgilash uchun | kechiktirildi | Ega 2026-12-19: keyinroq |
+| 3 | 7-sinf 4-BSB loyihasining topshirish muddati bormi? | buyurtmachi | Muddatsiz (o'qituvchi qo'lda yopadi) | Kech topshirganlarni belgilash uchun | hal qilindi | Ega 2026-12-21: muddatni o'zi qo'yadi |
 | 4 | Supabase tarifini oshirasizmi (Pro, ~$25/oy) yoki bepul tarifda qolamizmi? | dasturchi | Bepul tarif; imtihonni guruh-guruh boshlash | 15.12 da butun sinf kirganda sayt sekinlashdi | ochiq | |
 | 5 | Mohirdev intensiviga topshirasizmi? Repo ommaviy bo'lishi kerak, lekin unda imtihon materiallari bor | dasturchi | Repo yopiq qoladi | Ommaviy qilsa, imtihon javoblari ochiladi | ochiq | Ega 2026-12-19: Mohirdev'ga topshiradi; qanday ochish hal qilinmoqda |
-| 6 | 9-B 2-BSB qayta ishlash vaqti (24 o'quvchi, hammasi noldan) | buyurtmachi | 60 daqiqa, guruh-guruh, kod 000000 | Imtihon o'qituvchi ochmaguncha boshlanmaydi | ochiq | |
+| 6 | 9-B 2-BSB qayta ishlash vaqti (24 o'quvchi, hammasi noldan) | buyurtmachi | 60 daqiqa, guruh-guruh, kod 000000 | Imtihon o'qituvchi ochmaguncha boshlanmaydi | hal qilindi | Ega 2026-12-21: tayyor, o'zi ochadi |
 | 7 | 2-ChSB demo javob kalitlari to'g'rimi? | buyurtmachi | AI tuzdi, o'qituvchi 2026-12-14 da nashrga ruxsat berdi | Xato kalit — xato ball | hal qilindi | Nashrga ruxsat berildi ("ha"), 2026-12-14 |
 | 8 | Login himoyasi: Supabase Auth'ga CAPTCHA (Cloudflare Turnstile, bepul) yoqamizmi? | dasturchi | Hozir parolni Supabase API orqali to'g'ridan-to'g'ri taxmin qilish mumkin (faqat IP cheklovi) | Mustaqil tekshiruv: yuqori xavf | hal qilindi | Ega 2026-12-21: ha; Turnstile yoqildi (0.16.0) |
 | 9 | Kurs o'qituvchisi kursning barcha guruhlari uchun imtihonni ocha/yopa oladimi? | dasturchi | Ha (hozirgi holat) | Boshqa o'qituvchining imtihonini yopib qo'yishi mumkin | ochiq | |
