@@ -1,19 +1,23 @@
-# Portfolio: <loyiha nomi>
+# Portfolio: LMS — Al-Xorazmiy maktabi (Nukus filiali) uchun o'quv platformasi
 
 > Bu faylni **o'zingiz** yozasiz. AI faqat savol beradi va matnni silliqlashga yordam beradi.
 > Ish beruvchi "nima qurdingiz?" emas, "**nimani o'rgandingiz va qanday fikrlaysiz?**" deb qiziqadi.
 
 ## 1. Bir jumlada
-<Kim uchun, qanday muammoni hal qiladi.>
+Bu platforma maktab o'qituvchilari va o'quvchilari uchun topshiriqlar, testlar va baho jadvallari muammosini hal qiladi: qog'oz testlar va Excel shablonlar o'rniga hammasi bitta saytda.
 
 ## 2. Havolalar
-- Jonli sayt: <URL>
-- Repo: <URL>
-- Dizayn (Figma va h.k.): <URL>
+- Jonli sayt: https://lms-platform-mocha.vercel.app
+- Repo (ochiq portfolio nusxasi): https://github.com/AtabekJumaniyazov/lms-platform-portfolio
+- Dizayn: `DESIGN.md` ("Xorazm" dizayn tizimi)
 - Demo video (1–2 daqiqa): <URL>
 
 ## 3. Mening rolim va jarayon
-<Brainstormdan deploygacha nimalar qildingiz. PRD, rejalashtirish, bosqichlar.>
+**Nega kerak edi.** Oldin faqat ixtisoslashgan fanlarni ko'ra olar edik. Baholar Excel shablonda, testlar qog'ozda edi: ularni printerdan chiqarish, keyin baholab Excelga kiritish ko'p vaqt olardi. Endi barcha fanlarni aniq boshqaramiz va topshiriqlarni ham shu saytdan beramiz.
+
+**Kim uchun.** Maktabimizda 5–11-sinflar (a, b, c), 21 ta sinf, taxminan 450 o'quvchi va 45 dan ortiq o'qituvchi foydalanishi mumkin.
+
+**Mening rolim.** Asosiy g'oyalarni va talablarni o'zim berdim, AI ularni bajardi. Har bir bosqichni o'zim sinab ko'rdim, keyin o'quvchilarda sinadim.
 
 ## 4. Texnik qarorlar
 | Qaror | Nima tanladim | Nega | Muqobil |
