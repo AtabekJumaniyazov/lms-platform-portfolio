@@ -1,6 +1,6 @@
 ## Now
 Phase 4 + 5 loop: 0.16.0 is live (health check, login CAPTCHA on since 2026-12-21 10:15).
-Next step: the 9-B 2-BSB retake (19 students) on the fixed proctoring, watching Vercel Logs for "timeout".
+Next step: the 9-B 2-BSB retake (all 24 students from zero) on the fixed proctoring, watching Vercel Logs for "timeout".
 Reminder: the class timetable and attendance are NOT added yet (owner postponed on 2026-12-19); mention it in every status report.
 
 ## Open
@@ -15,13 +15,13 @@ Reminder: the class timetable and attendance are NOT added yet (owner postponed 
 - [ ] Security (medium): block self-service email/username change in Supabase Auth
 - [ ] Security (low): longer group unlock codes with one shared attempt counter
 - [ ] Decide: may any teacher of a course open/close exams for all its groups?
-- [ ] Load testing needs the live site host allowed for this session (claude.ai Settings > Capabilities)
 - [ ] Public portfolio copy of the repo without exam materials (owner creates the empty GitHub repo)
 
 ## Phases
 - [ ] 6. Reflect: PORTFOLIO.md (in the owner's own words), ai-log/PROGRESS.md
 
 ## Done
+- [x] Live site host allowed for load testing (owner, 2026-12-21)
 - [x] Login CAPTCHA (Turnstile, verified by Supabase Auth) (0.16.0)
 - [x] GET /api/health (0.16.0)
 - [x] 6-A linked to 6-sinf Informatika, 7-A created and linked to 7-sinf Informatika (data, 2026-12-19)
