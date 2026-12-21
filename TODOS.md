@@ -1,18 +1,18 @@
 ## Now
 Phase 4 + 5 loop: 0.17.0 is live and checked by the owner (timetable, login change).
-Next: Stage 18 (load: whole class at once), then README screenshots and the public portfolio copy.
+Next: Stage 18 (load: whole class at once), then README screenshots.
 
 ## Open
 - [ ] README screenshots with demo data (docs/readme/)
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
 - [ ] Owner runs GitHub Actions > "Versiya teglari" once to create the old version tags
 - [ ] Decide: may any teacher of a course open/close exams for all its groups?
-- [ ] Public portfolio copy of the repo without exam materials (owner creates the empty GitHub repo)
 
 ## Phases
 - [ ] 6. Reflect: PORTFOLIO.md (in the owner's own words), ai-log/PROGRESS.md
 
 ## Done
+- [x] Public portfolio copy: github.com/AtabekJumaniyazov/lms-platform-portfolio (0.17.0)
 - [x] Security hardening: exam close, hidden scores, guarded login change, 6+ char codes, shared code limit (0.17.0)
 - [x] Stage 17: owner's timetable (39 lessons/week from 18.01.2027), split classes, new groups (0.17.0)
 - [x] Live site host allowed for load testing (owner, 2026-12-21)
