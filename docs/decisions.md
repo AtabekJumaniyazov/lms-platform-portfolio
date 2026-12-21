@@ -6,6 +6,11 @@ add a new one that supersedes it.
 Entries dated before 2026-12-19 are retrospective: they were made in chat while
 building and written down when the template workflow was adopted.
 
+## 2026-12-21 — Override: AI drafts PORTFOLIO.md sections 5–7 from the project records
+Why: the owner asked ("o'zing yozib ber") for the reflection sections; AGENTS.md says not to write them, and the owner's explicit instruction wins. The draft uses only facts from docs/lessons.md, ai-log and CHANGELOG, and is marked as an AI draft for the owner to edit.
+Rejected: refusing (the owner said he does not remember the details of 15.12); writing without a mark (would present AI text as the owner's own reflection).
+Revisit when: the owner rewrites the sections in his own words (then remove the draft mark).
+
 ## 2026-12-21 — Split classes share a class_label instead of turning the teacher clash check off
 Why: the owner teaches both halves of 11-A, 9-B and the Robotics classes at the same time in rooms 302 and 221/302/1 ("Ikkalasi ham meniki"). A shared label keeps every other clash check (room, group, other classes) working.
 Rejected: switching off teacher clashes for the owner (would hide real mistakes); one group per class (attendance and grades per half would be lost).
