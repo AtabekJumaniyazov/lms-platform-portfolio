@@ -1,6 +1,6 @@
 ## Now
 Phase 4 + 5 loop: 0.17.0 is live and checked by the owner (timetable, login change).
-Next: Stage 18 (load: whole class at once); load test in the evening after lessons.
+Stage 18 (load): step 1 (faster RLS helpers) is tested locally; apply it to production after lessons, then measure in a real class.
 
 ## Open
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)

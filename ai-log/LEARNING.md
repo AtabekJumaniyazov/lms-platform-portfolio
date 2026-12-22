@@ -28,7 +28,7 @@
 - **Nega:** Vercel eski deployni bir daqiqada qaytaradi, lekin baza migratsiyasi o'zi qaytmaydi. Eski kod yangi bazada (yoki aksincha) ishlamasligi mumkin.
 - **Muqobil:** butun zaxirani ishlab turgan bazaga qo'yish — oxirgi kunning barcha javoblari yo'qoladi, shuning uchun faqat alohida bazaga tiklab, keraklisini ko'chiramiz.
 - **Tekshiruv savoli:** kodni Vercel'da orqaga qaytardingiz, lekin keyingi push xatoni yana olib keldi. Nega va nima qilish kerak edi?
-- **Holat:** needs review
+- **Holat:** understood (2026-12-22: "faqat sayt kodi qaytadi, baza o'zgarmaydi" — to'g'ri)
 
 ## 2026-12-19 — Prompt hook faqat CLI vositalarda ishlaydi
 - **Faza / stage:** shablonni qabul qilish

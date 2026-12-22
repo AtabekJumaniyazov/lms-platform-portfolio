@@ -46,6 +46,9 @@
 ## Stage 18 — Yuklama: butun sinf bir vaqtda kirganda qotmasin · 0.18.0
 **Boshlang'ich o'lchov (2026-12-19, pg_stat_statements):** my_course_progress o'rtacha 307 ms (maks 7.6 s), my_assignments 225 ms (maks 7.7 s), course_content_counts 339 ms (maks 5.1 s), kurslar ro'yxati 198–257 ms. Bo'sh paytda xuddi shu so'rov ~20 ms — sekinlik yuklama paytida bepul bazaning protsessori yetmasligidan.
 
+**1-qadam (2026-12-22, lokal nusxa, 155 foydalanuvchi):** ruxsat funksiyalari plpgsql'ga o'tkazildi. O'quvchi bosh sahifasining barcha so'rovlari 24.0 → 5.4 ms; 30 mijoz bir vaqtda 425 → 103 ms, sekundiga 70 → 292 sahifa. Ishlab turgan bazaga hali qo'llanmagan.
+**Sinov cheklovi:** login'da CAPTCHA bor, shuning uchun virtual o'quvchilar jonli saytga kira olmaydi. Jonli natija haqiqiy dars paytida pg_stat_statements orqali o'lchanadi.
+
 ## Stage 18 (eski reja) — Barqarorlik: /health va yuklama sinovi
 **Maqsad:** butun sinf bir vaqtda imtihon ishlaganda sayt yiqilmasligiga ishonch hosil qilish.
 **Vazifalar:**

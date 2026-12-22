@@ -6,6 +6,11 @@ add a new one that supersedes it.
 Entries dated before 2026-12-19 are retrospective: they were made in chat while
 building and written down when the template workflow was adopted.
 
+## 2026-12-22 — RLS permission helpers rewritten in plpgsql
+Why: 15 helpers (my_role, my_student_course_ids, ...) run inside every RLS policy; as SQL functions they were planned again in every query. Local copy with 155 users: all queries of the student home page 24.0 -> 5.4 ms; 30 clients at once 425 -> 103 ms, 70 -> 292 pages/s. Access is unchanged: 921 pgTAP tests pass, and what 157 users see in 19 tables is byte-identical before and after.
+Rejected: a paid Supabase plan first (hides the cause and costs ~$25/month); caching pages in Next.js (per-student data, risk of showing one student's data to another).
+Revisit when: Supabase moves to a Postgres version that caches plans of SQL functions, or a helper changes (keep it plpgsql).
+
 ## 2026-12-21 — Only course editors control exams (open, close, hide)
 Why: owner chose option A. Before, any teacher of any group attached to a course could open or close the exam for every group (independent review, item 5). The owner keeps control of all his courses (checked: can_edit_course is true for all 17).
 Rejected: super admin only (the owner's teacher account would lose control); keeping it open to every group teacher.
