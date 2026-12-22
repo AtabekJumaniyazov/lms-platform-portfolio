@@ -21,6 +21,13 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-22 — Faster permission checks (0.17.1)
+Source: owner, 2026-12-21/22 ("ha qotmasligi kerak"; exam control: option A)
+
+### Changed
+- Pages load faster: the database keeps the plans of its permission checks instead of rebuilding them in every query.
+- Only people who can edit a course may open, close or hide its exams.
+
 ## 2026-12-21 — Security hardening and the owner's timetable (0.17.0)
 Source: owner, 2026-12-21 (independent review items 7–10; timetable PDF, from 18.01.2027)
 

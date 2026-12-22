@@ -1,6 +1,6 @@
 ## Now
-Phase 4 + 5 loop: 0.17.0 is live and checked by the owner (timetable, login change).
-Stage 18 (load): step 1 (faster RLS helpers) is tested locally; apply it to production after lessons, then measure in a real class.
+Phase 4 + 5 loop: 0.17.1 is live (faster permission checks, exams controlled by course editors).
+Stage 18 (load): step 1 is in production; next, measure it while a whole class is online (owner tells the lesson time).
 
 ## Open
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
@@ -8,6 +8,7 @@ Stage 18 (load): step 1 (faster RLS helpers) is tested locally; apply it to prod
 ## Phases
 
 ## Done
+- [x] Stage 18 step 1: RLS helpers in plpgsql (0.17.1)
 - [x] Exams controlled only by course editors (owner's choice A)
 - [x] 67 new student accounts (11-A, 11-C, Robotics 2nd halves); Robotics 1st halves filled from 5-A/5-B/5-c
 - [x] README screenshots with a demo student (0.17.0)

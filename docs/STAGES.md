@@ -26,7 +26,8 @@
 | 16.2 | Imtihon qulfi tuzatishlari | 0.14.2 | 607381e | ✅ |
 | — | Shablon ish tartibi | 0.15.0 | e124e20 | ✅ |
 | — | /api/health, login CAPTCHA | 0.16.0 | 3eafb31 | ✅ |
-| 17 | Xavfsizlik + dars jadvali | 0.17.0 | — | ✅ |
+| 17 | Xavfsizlik + dars jadvali | 0.17.0 | 9014b63 | ✅ |
+| 18.1 | Yuklama: tez ruxsat tekshiruvi | 0.17.1 | — | ✅ |
 
 ---
 
@@ -46,7 +47,7 @@
 ## Stage 18 — Yuklama: butun sinf bir vaqtda kirganda qotmasin · 0.18.0
 **Boshlang'ich o'lchov (2026-12-19, pg_stat_statements):** my_course_progress o'rtacha 307 ms (maks 7.6 s), my_assignments 225 ms (maks 7.7 s), course_content_counts 339 ms (maks 5.1 s), kurslar ro'yxati 198–257 ms. Bo'sh paytda xuddi shu so'rov ~20 ms — sekinlik yuklama paytida bepul bazaning protsessori yetmasligidan.
 
-**1-qadam (2026-12-22, lokal nusxa, 155 foydalanuvchi):** ruxsat funksiyalari plpgsql'ga o'tkazildi. O'quvchi bosh sahifasining barcha so'rovlari 24.0 → 5.4 ms; 30 mijoz bir vaqtda 425 → 103 ms, sekundiga 70 → 292 sahifa. Ishlab turgan bazaga hali qo'llanmagan.
+**1-qadam (2026-12-22, lokal nusxa, 155 foydalanuvchi):** ruxsat funksiyalari plpgsql'ga o'tkazildi. O'quvchi bosh sahifasining barcha so'rovlari 24.0 → 5.4 ms; 30 mijoz bir vaqtda 425 → 103 ms, sekundiga 70 → 292 sahifa. Jonli bazaga 2026-12-22 10:29 da qo'llandi (demo o'quvchi, yuklamasiz: progress 1.3 ms, topshiriqlar 1.9 ms, jadval 0.9 ms); 132 foydalanuvchining kurs, guruh va topshiriq ko'rinishi mustaqil hisob bilan mos. Haqiqiy darsdagi o'lchov kutilmoqda.
 **Sinov cheklovi:** login'da CAPTCHA bor, shuning uchun virtual o'quvchilar jonli saytga kira olmaydi. Jonli natija haqiqiy dars paytida pg_stat_statements orqali o'lchanadi.
 
 ## Stage 18 (eski reja) — Barqarorlik: /health va yuklama sinovi
