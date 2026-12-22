@@ -8,25 +8,25 @@
 
 | Bosqich | Nomi | Versiya | Commit | Holat |
 |---|---|---|---|---|
-| 1–5 | Asos: auth, rollar, markazlar, kurslar, topshiriqlar, hisobotlar | 0.1.0 | 3f9c067 | ✅ |
-| 6 | Jadval, xonalar, davomat | 0.2.0 | 46b9e69 | ✅ |
-| 7 | Oylik to'lovlar | 0.3.0 | 1a41264 | ✅ |
-| 8 | Onlayn testlar | 0.4.0 | 45ffb01 | ✅ |
-| 9 | Telegram xabarnomalar | 0.5.0 | bb4320e | ✅ |
-| 10 | Dasturlash arenasi | 0.6.0 | 91f6f4c | ✅ |
-| 11 | Boolean va IF to'plamlari | 0.7.0 | 06fd89e | ✅ |
-| — | "Xorazm" dizayn tizimi | 0.8.0 | a478551 | ✅ |
-| 12 | For, While, Array; zaxira | 0.9.0 | 08ac46f | ✅ |
-| 13 | Arena himoyalari va rag'batlar | 0.10.0 | db09843 | ✅ |
-| 14 | Nazoratlar: Formativ, BSB, ChSB | 0.11.0 | 6d29d54 | ✅ |
-| 15 | Imtihon boshqaruvi, 4-BSB (6–11) | 0.12.0 | f92f90a | ✅ |
+| 1–5 | Asos: auth, rollar, markazlar, kurslar, topshiriqlar, hisobotlar | 0.1.0 | e178842 | ✅ |
+| 6 | Jadval, xonalar, davomat | 0.2.0 | 49e82fc | ✅ |
+| 7 | Oylik to'lovlar | 0.3.0 | d148d2f | ✅ |
+| 8 | Onlayn testlar | 0.4.0 | 8c507f8 | ✅ |
+| 9 | Telegram xabarnomalar | 0.5.0 | 63b8cf0 | ✅ |
+| 10 | Dasturlash arenasi | 0.6.0 | a26d92a | ✅ |
+| 11 | Boolean va IF to'plamlari | 0.7.0 | 83fe130 | ✅ |
+| — | "Xorazm" dizayn tizimi | 0.8.0 | 007fa3e | ✅ |
+| 12 | For, While, Array; zaxira | 0.9.0 | 5e9e791 | ✅ |
+| 13 | Arena himoyalari va rag'batlar | 0.10.0 | 0ce17e5 | ✅ |
+| 14 | Nazoratlar: Formativ, BSB, ChSB | 0.11.0 | 37c4e3e | ✅ |
+| 15 | Imtihon boshqaruvi, 4-BSB (6–11) | 0.12.0 | 5ae6de2 | ✅ |
 | 15b | 2-ChSB demo testlar | 0.13.0 | dafbef8 | ✅ |
-| 16 | Javoblar eksporti, 9-B imtihoni | 0.14.0 | 85eb681 | ✅ |
-| 16.1 | Yuklama tuzatishlari (fra1, plpgsql) | 0.14.1 | 6a0c0c3 | ✅ |
-| 16.2 | Imtihon qulfi tuzatishlari | 0.14.2 | 607381e | ✅ |
-| — | Shablon ish tartibi | 0.15.0 | e124e20 | ✅ |
-| — | /api/health, login CAPTCHA | 0.16.0 | 3eafb31 | ✅ |
-| 17 | Xavfsizlik + dars jadvali | 0.17.0 | 9014b63 | ✅ |
+| 16 | Javoblar eksporti, 9-B imtihoni | 0.14.0 | 271c018 | ✅ |
+| 16.1 | Yuklama tuzatishlari (fra1, plpgsql) | 0.14.1 | 9248e5f | ✅ |
+| 16.2 | Imtihon qulfi tuzatishlari | 0.14.2 | c77bd95 | ✅ |
+| — | Shablon ish tartibi | 0.15.0 | 71aa438 | ✅ |
+| — | /api/health, login CAPTCHA | 0.16.0 | da14d5d | ✅ |
+| 17 | Xavfsizlik + dars jadvali | 0.17.0 | 22485a2 | ✅ |
 | 18.1 | Yuklama: tez ruxsat tekshiruvi | 0.17.1 | — | ✅ |
 
 ---
@@ -53,7 +53,7 @@
 ## Stage 18 (eski reja) — Barqarorlik: /health va yuklama sinovi
 **Maqsad:** butun sinf bir vaqtda imtihon ishlaganda sayt yiqilmasligiga ishonch hosil qilish.
 **Vazifalar:**
-- [x] `GET /api/health` — 200 va versiya (27015bc)
+- [x] `GET /api/health` — 200 va versiya (fc56bc3)
 - [ ] 30 ta virtual o'quvchi bilan yuklama sinovi (test markazida)
 - [ ] Natijaga qarab: Supabase tarifini oshirish yoki so'rovlarni yengillashtirish (#4)
 **Tayyor deb hisoblanadi (Definition of Done):**

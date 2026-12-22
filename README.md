@@ -9,6 +9,8 @@
 
 ---
 
+> **Portfolio nusxasi.** Bu ochiq repo asl (yopiq) loyihaning toza nusxasi. Maktab imtihon materiallari (BSB/ChSB savollari, javob kalitlari, rasmlar), ularning generatorlari va arena masalalarining toʻliq toʻplami yashirin testlari bilan olib tashlangan; arenada faqat namuna sifatida 3 ta masala qoldirilgan. Kod, migratsiyalar, testlar, hujjatlar va AI bilan ishlash jurnali (`ai-log/`) toʻliq.
+
 # Part 1: the product
 
 <p align="center">
