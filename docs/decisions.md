@@ -6,6 +6,11 @@ add a new one that supersedes it.
 Entries dated before 2026-12-19 are retrospective: they were made in chat while
 building and written down when the template workflow was adopted.
 
+## 2026-12-22 — The public copy carries the full commit history, cleaned
+Why: the intensive's guide grades commits, and the copy showed 5 commits instead of more than 100. Exam papers, answer keys, exam images, generators, hidden arena tests, the group unlock code and one real student name were removed from every commit with git filter-repo; every object was then scanned for user names, issued passwords and keys before the push. This changes how the copy in the 2026-12-21 clean start was made; the separate public repo stays.
+Rejected: opening the original repo (its history holds exam answers); keeping the short history (hides the process).
+Revisit when: new exam material is committed to the private repo, before the next sync.
+
 ## 2026-12-22 — Submission uses a separate public copy (supersedes "Repo stays private; not submitted", 2026-12-19)
 Why: SUBMISSION.md asks for a public repo, and the owner submits this project. lms-platform-portfolio holds the code, migrations, tests, docs and ai-log without exam papers, answer keys, hidden arena tests and the real unlock code; its history starts on 2026-12-21, so nothing private is left in old commits. The full history (90+ commits) stays in the private repo; CHANGELOG lists every release.
 Rejected: making the main repo public (answers would leak before exams); rewriting the main repo's history (breaks the production deploy link and the tags).
