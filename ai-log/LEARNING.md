@@ -20,7 +20,7 @@
 - **Nega:** versiya "qaysi holat ishlagan edi?" degan savolga javob beradi. Xato chiqsa, `v0.14.1` ga qaytish oson; CHANGELOG esa har versiyada nima o'zgarganini aytadi. MINOR (0.x.0) — yangi imkoniyat, PATCH (0.0.x) — tuzatish.
 - **Muqobil:** versiyasiz faqat commit hash bilan ishlash — kichik loyihada mumkin, lekin foydalanuvchi va o'qituvchilarga "qaysi versiya" deb aytib bo'lmaydi.
 - **Tekshiruv savoli:** 9-B imtihonidagi qulf xatosini tuzatish nega 0.15.0 emas, 0.14.2 bo'ldi?
-- **Holat:** needs review
+- **Holat:** understood (2026-12-22: birinchi savolda adashdi, tushuntirishdan keyin yangi misolda to'g'ri javob berdi)
 
 ## 2026-12-19 — Rollback: kod va baza alohida qaytadi
 - **Faza / stage:** shablonni qabul qilish (docs/DEPLOY.md)
