@@ -39,12 +39,12 @@ Batafsil: `docs/decisions.md`
 1. **Himoya hujumchi chetlab o'ta olmaydigan joyda bo'lishi kerak.** Login'dagi "5 xato — 15 daqiqa kutish" faqat bizning sahifada ishlardi; Supabase'ga to'g'ridan-to'g'ri so'rov yuborib uni chetlab o'tish mumkin edi. Shuning uchun ruxsatlar bazada (RLS) tekshiriladi, CAPTCHA tokenini esa Supabase o'zi tekshiradi. Qayerda: `supabase/migrations/`, `src/components/turnstile.tsx`.
 2. **Sayt va baza yaqin bo'lishi kerak.** Funksiyalar Gonkongda, baza Frankfurtda edi — har so'rov uzoq yo'l bosib o'tardi. Bir sinf bir vaqtda kirganda sayt sekinlashdi. Hududni `fra1` ga ko'chirish va tez-tez chaqiriladigan funksiyalarni plpgsql'ga o'tkazish so'rovni 0.9 s dan 0.18 s gacha tezlashtirdi. Qayerda: `vercel.json`, `docs/decisions.md`.
 3. **RLS qatorni himoya qiladi, ustunni emas.** O'quvchi o'z test urinishini ko'ra olishi kerak, lekin har savol bo'yicha balini emas. Buning uchun ustun darajasidagi ruxsat (column grant) kerak bo'ldi. Qayerda: `supabase/migrations/20261221054221_security_hardening.sql`.
-4. **Versiya va orqaga qaytish.** Har bosqich — versiya (0.1.0 … 0.17.0), CHANGELOG va teg. Xato chiqsa, Vercel'da oxirgi ishlagan versiyaga bir daqiqada qaytish mumkin; baza esa alohida migratsiya bilan qaytadi. Qayerda: `docs/DEPLOY.md`.
+4. **Versiya va orqaga qaytish.** Har bosqich — versiya (0.1.0 … 0.17.1), CHANGELOG va teg. Xato chiqsa, Vercel'da oxirgi ishlagan versiyaga bir daqiqada qaytish mumkin; baza esa alohida migratsiya bilan qaytadi. Qayerda: `docs/DEPLOY.md`.
 5. **Haqiqiy foydalanuvchida sinash.** Imtihon himoyasi testlarda to'g'ri ishladi, lekin haqiqiy sinfda sahifani yangilash ham "chiqib ketish" deb sanalib, testlar qulflandi. Endi muhim imkoniyatni avval kichik guruhda sinab ko'raman.
 
 ## 6. AI bilan qanday ishladim
 - Loyiha qanchaga tushdi: noma'lum — Claude ilovasi token sonini ko'rsatmaydi (`ai-log/COSTS.md`); Claude obunasi orqali.
-- Promptlar soni: 29 ta (2026-12-19 dan, jurnal yuritila boshlangandan beri), o'rtacha baho: 3.5 (birinchi kun) → 4.1 (oxirgi kun) (`ai-log/PROGRESS.md`). Eng zaif tomonim — cheklovlarni aytish (2.5 → 3.5).
+- Promptlar soni: 52 ta (2026-12-19 dan, jurnal yuritila boshlangandan beri), o'rtacha baho: 3.5 (birinchi kun) → 4.2 (oxirgi kun) (`ai-log/PROGRESS.md`). Eng zaif tomonim — cheklovlarni aytish (2.5 → 3.8).
 - Eng yaxshi promptim va nega: "ochirdim va push qil" (5/5) — holatni ham, ruxsatni ham bitta qisqa xabarda berdim, AI darhol to'g'ri ishni qildi.
 - AI xato qilgan joy va men uni qanday topdim: CAPTCHA'ni yoqish bo'yicha AI barcha qadamlarni birdaniga berdi. Men Supabase'dagi sozlamani saytdagi kod yangilanishidan oldin yoqdim va hech kim kira olmay qoldi. Men "kira olmadim" deb yozdim, AI Supabase loglaridan sababni topdi ("no captcha_token found"), CAPTCHA o'chirildi va kirish tiklandi. Saboq `docs/lessons.md` ga yozildi: tashqi sozlamani faqat kod saytda ishlayotgani tekshirilgandan keyin yoqish va qadamlarni bittadan berish.
 
@@ -53,7 +53,7 @@ Batafsil: `docs/decisions.md`
 
 Xuddi shu imtihonda 24 urinishdan 22 tasi qulflanib qoldi. Sabab: sahifani yangilash va sichqonchaning o'ng tugmasi ham "imtihondan chiqish" deb hisoblangan. Ertasi kuni bu tuzatildi, "vaqtni uzaytirish" boshlangan urinishlarga ham ta'sir qiladigan qilindi va o'quvchilar imtihonni qaytadan ishlaydigan bo'ldi.
 
-Xulosa: butun sinf bir vaqtda kiradigan imtihondan oldin yuklama sinovi kerak, imtihon himoyasini esa sahifani yangilash, yopish va o'ng tugma bilan alohida sinab ko'rish kerak. Bu ikkalasi `docs/lessons.md` ga yozildi va yuklama bo'yicha alohida bosqich (0.18.0) rejalashtirildi.
+Xulosa: butun sinf bir vaqtda kiradigan imtihondan oldin yuklama sinovi kerak, imtihon himoyasini esa sahifani yangilash, yopish va o'ng tugma bilan alohida sinab ko'rish kerak. Bu ikkalasi `docs/lessons.md` ga yozildi va yuklama bo'yicha alohida bosqich ochildi. Uning birinchi qadami (0.17.1) sinov nusxasida bosh sahifa so'rovlarini 24 ms dan 5.4 ms gacha tezlashtirdi.
 
 ## 8. Keyingi qadam
 Keyingi loyihalarda ikki bo'shliqni to'ldirmoqchiman:

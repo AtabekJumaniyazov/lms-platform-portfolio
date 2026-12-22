@@ -6,6 +6,11 @@ add a new one that supersedes it.
 Entries dated before 2026-12-19 are retrospective: they were made in chat while
 building and written down when the template workflow was adopted.
 
+## 2026-12-22 — Submission uses a separate public copy (supersedes "Repo stays private; not submitted", 2026-12-19)
+Why: SUBMISSION.md asks for a public repo, and the owner submits this project. lms-platform-portfolio holds the code, migrations, tests, docs and ai-log without exam papers, answer keys, hidden arena tests and the real unlock code; its history starts on 2026-12-21, so nothing private is left in old commits. The full history (90+ commits) stays in the private repo; CHANGELOG lists every release.
+Rejected: making the main repo public (answers would leak before exams); rewriting the main repo's history (breaks the production deploy link and the tags).
+Revisit when: reviewers ask for the full commit history (then give them read access to the private repo).
+
 ## 2026-12-22 — RLS permission helpers rewritten in plpgsql
 Why: 15 helpers (my_role, my_student_course_ids, ...) run inside every RLS policy; as SQL functions they were planned again in every query. Local copy with 155 users: all queries of the student home page 24.0 -> 5.4 ms; 30 clients at once 425 -> 103 ms, 70 -> 292 pages/s. Access is unchanged: 921 pgTAP tests pass, and what 157 users see in 19 tables is byte-identical before and after.
 Rejected: a paid Supabase plan first (hides the cause and costs ~$25/month); caching pages in Next.js (per-student data, risk of showing one student's data to another).

@@ -1,19 +1,20 @@
 # O'sish hisoboti (Progress)
 
-> `osish` buyrug'i bilan AI yangilaydi (`python3 scripts/prompt_stats.py` natijasi asosida). Yangilandi: 2026-12-21.
+> `osish` buyrug'i bilan AI yangilaydi (`python3 scripts/prompt_stats.py` natijasi asosida). Yangilandi: 2026-12-22.
 
 ## Prompt baholari
 | Sana | Promptlar | O'rtacha | Aniqlik | Kontekst | Maqsad | Cheklovlar |
 |---|---|---|---|---|---|---|
 | 2026-12-19 | 8 | 3.5 | 3.9 | 4.2 | 3.5 | 2.5 |
-| 2026-12-21 | 21 | 4.1 | 4.1 | 4.4 | 4.2 | 3.5 |
+| 2026-12-21 | 33 | 4.0 | 4.1 | 4.2 | 4.0 | 3.4 |
+| 2026-12-22 | 11 | 4.2 | 4.4 | 4.0 | 4.1 | 3.8 |
 
-Jami 29 ta prompt, o'rtacha 3.9/5. Birinchi kun 3.5 → oxirgi kun 4.1. Eng zaif tomon — **cheklovlar** (nimaga tegmaslik, "tayyor" qanday ko'rinishi); u ham 2.5 → 3.5 ga o'sdi.
+Jami 52 ta prompt, o'rtacha 3.9/5. Birinchi kun 3.5 → oxirgi kun 4.2. Eng zaif tomon — **cheklovlar** (nimaga tegmaslik, "tayyor" qanday ko'rinishi); u 2.5 → 3.8 ga o'sdi.
 
 ## O'rganilgan mavzular
-- Jami: 5 · understood: 0 · needs review: 6
-- Eng muhim 5 tasi: himoya qayerda turishi (CAPTCHA, RLS), sayt va baza hududi, RLS va ustun ruxsati, versiya va orqaga qaytish, haqiqiy sinfda sinash (batafsil: `PORTFOLIO.md` 5-bo'lim).
-- Keyingi o'rganish: `savol` buyrug'i bilan "needs review" mavzularini mustahkamlash; mobil ilova va ma'lumotlar tahlili.
+- Jami: 6 · understood: 2 · needs review: 4
+- Tushunilgan: versiyalash (SemVer), kod va bazani orqaga qaytarish.
+- Keyingi o'rganish: `savol` buyrug'i bilan qolgan mavzularni mustahkamlash; mobil ilova va ma'lumotlar tahlili.
 
 ## Bosqichlar
-- Bajarilgan stage'lar: 17 (versiya 0.17.0); navbatda: 18 — yuklama (0.18.0).
+- Bajarilgan stage'lar: 17; 18-bosqichning (yuklama) 1-qadami 0.17.1 da chiqdi, haqiqiy darsdagi o'lchov kutilmoqda.
