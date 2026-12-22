@@ -15,3 +15,4 @@
 | 7 | 2-ChSB demo javob kalitlari to'g'rimi? | buyurtmachi | AI tuzdi, o'qituvchi 2026-12-14 da nashrga ruxsat berdi | Xato kalit — xato ball | hal qilindi | Nashrga ruxsat berildi ("ha"), 2026-12-14 |
 | 8 | Login himoyasi: Supabase Auth'ga CAPTCHA (Cloudflare Turnstile, bepul) yoqamizmi? | dasturchi | Hozir parolni Supabase API orqali to'g'ridan-to'g'ri taxmin qilish mumkin (faqat IP cheklovi) | Mustaqil tekshiruv: yuqori xavf | hal qilindi | Ega 2026-12-21: ha; Turnstile yoqildi (0.16.0) |
 | 9 | Kurs o'qituvchisi kursning barcha guruhlari uchun imtihonni ocha/yopa oladimi? | dasturchi | Ha (hozirgi holat) | Boshqa o'qituvchining imtihonini yopib qo'yishi mumkin | hal qilindi | Ega 2026-12-21: A — faqat kursni tahrirlay oladiganlar |
+| 10 | 11-A va 11-C qaysi kurslarni o'qiydi; 5-sinf 2-guruhlari Informatikani ko'radimi? | dasturchi | — | O'quvchilar bo'sh sahifa ko'rardi | hal qilindi | Ega 2026-12-22: 11-sinfning 4 ta kursi ham; 5-sinf 2-guruhlari — yo'q |
