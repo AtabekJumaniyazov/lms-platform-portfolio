@@ -3,6 +3,7 @@ Phase 4 + 5 loop: 0.17.1 is live (faster permission checks, exams controlled by 
 Stage 18 (load): step 1 is in production; next, measure it while a whole class is online (owner tells the lesson time).
 
 ## Open
+- [ ] 11-A (1/2) and 11-C groups have no course: owner decides which course they get
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
 
 ## Phases
