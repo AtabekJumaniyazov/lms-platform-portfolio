@@ -74,8 +74,11 @@ export function UpcomingAssignmentsCard({ items, now }: { items: MyAssignment[];
           <ul className="divide-y">
             {items.map((item) => (
               <li key={item.id} className="first:pt-0 last:pb-0">
-                <Link href={`/student/assignments/${item.id}`} className="flex items-center gap-3 py-2.5">
-                  <span className="min-w-0 flex-1 space-y-0.5">
+                <Link
+                  href={`/student/assignments/${item.id}`}
+                  className="flex flex-col items-start gap-2 py-2.5 sm:flex-row sm:items-center sm:gap-3"
+                >
+                  <span className="w-full min-w-0 space-y-0.5 sm:flex-1">
                     <span className="block truncate text-sm font-medium hover:underline">{item.title}</span>
                     <span className="block truncate text-xs text-muted-foreground">{item.courseTitle}</span>
                     <span className="block text-xs">

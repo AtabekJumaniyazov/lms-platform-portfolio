@@ -45,18 +45,23 @@ export function DeadlineLabel({
   }
   const state = showState ? deadlineState(dueAt, now) : "open";
   const Icon = state === "overdue" || state === "soon" ? AlarmClockIcon : CalendarClockIcon;
+  const note = state === "overdue" ? a.overdue : state === "soon" ? a.dueSoon : null;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1",
+        "inline-flex items-start gap-1",
         state === "overdue" ? "text-destructive" : state === "soon" ? "text-warning" : "text-muted-foreground",
         className,
       )}
     >
-      <Icon className="size-3.5 shrink-0" aria-hidden />
-      {format(a.dueOn, { date: formatDateTime(dueAt) })}
-      {state === "overdue" ? <span className="font-medium">· {a.overdue}</span> : null}
-      {state === "soon" ? <span className="font-medium">· {a.dueSoon}</span> : null}
+      <span className="flex h-[1lh] shrink-0 items-center" aria-hidden>
+        <Icon className="size-3.5" />
+      </span>
+      {/* Tor joyda sana boʻlinmaydi: matn faqat "·" oldidan yangi qatorga oʻtadi */}
+      <span>
+        <span className="whitespace-nowrap">{format(a.dueOn, { date: formatDateTime(dueAt) })}</span>
+        {note ? <> <span className="font-medium whitespace-nowrap">· {note}</span></> : null}
+      </span>
     </span>
   );
 }

@@ -38,6 +38,7 @@ Source: owner, 2026-12-23 ("navigatsiyalarini umuman zamonaviy korinishga keltir
 ### Fixed
 - After sign-in the menu did not show which section is open.
 - Teacher home, admin home, exam control and attendance report slid sideways on phones.
+- Task deadlines broke into three lines on phones; date and status now fit on one.
 - An exam opened without an end time showed an empty status label.
 - Green labels were too pale; screen readers now get correct headings and button names.
 

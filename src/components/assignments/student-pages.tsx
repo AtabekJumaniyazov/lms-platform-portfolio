@@ -105,18 +105,21 @@ export async function StudentAssignmentsPage({ view, now }: { view: AssignmentVi
                   className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 sm:px-5"
                 >
                   <ClipboardListIcon className="size-4 shrink-0 text-primary" aria-hidden />
-                  <span className="min-w-0 flex-1 space-y-1">
-                    <span className="block truncate font-medium">{x.title}</span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {x.courseTitle} · {x.lessonTitle}
+                  {/* Telefonda holat belgisi matn ostida: nom va muddatga butun kenglik qoladi */}
+                  <span className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                    <span className="min-w-0 space-y-1 sm:flex-1">
+                      <span className="block truncate font-medium">{x.title}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {x.courseTitle} · {x.lessonTitle}
+                      </span>
+                      <span className="block text-xs">
+                        <DeadlineLabel dueAt={x.dueAt} now={now} showState={x.status === "not_submitted" || x.status === "needs_revision"} />
+                      </span>
                     </span>
-                    <span className="block text-xs">
-                      <DeadlineLabel dueAt={x.dueAt} now={now} showState={x.status === "not_submitted" || x.status === "needs_revision"} />
+                    <span className="flex shrink-0 items-center gap-2">
+                      {x.status === "graded" && x.score !== null ? <ScoreText score={x.score} max={x.maxScore} className="text-sm" /> : null}
+                      <SubmissionStatusBadge status={x.status} />
                     </span>
-                  </span>
-                  <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
-                    {x.status === "graded" && x.score !== null ? <ScoreText score={x.score} max={x.maxScore} className="text-sm" /> : null}
-                    <SubmissionStatusBadge status={x.status} />
                   </span>
                   <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 </Link>
