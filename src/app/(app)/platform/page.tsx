@@ -88,7 +88,7 @@ export default async function PlatformPage() {
 
       {activity ? <ActivityCard activity={activity} /> : null}
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader className="flex-row items-start justify-between gap-2">
             <div className="space-y-1.5">

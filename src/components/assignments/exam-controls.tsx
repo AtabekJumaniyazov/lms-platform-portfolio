@@ -64,10 +64,10 @@ function Row({ exam, now }: { exam: ExamControl; now: number }) {
       >
         {state === "hidden" && <LockIcon className="size-3.5" />}
         {state === "hidden" && t.examHidden}
-        {state === "open" && exam.dueAt && `${format(t.examOpenUntil, { time: clock(exam.dueAt) })} · ${left}′`}
+        {state === "open" && (exam.dueAt ? `${format(t.examOpenUntil, { time: clock(exam.dueAt) })} · ${left}′` : t.examOpenNoLimit)}
         {state === "ended" && t.examEnded}
       </span>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span className="sr-only sm:not-sr-only">{t.examMinutes}</span>
             <Input

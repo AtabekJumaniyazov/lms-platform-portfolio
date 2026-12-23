@@ -57,7 +57,8 @@ export function AttendanceJournalTable({
   const stickyCell = "sticky left-0 z-10 bg-card";
 
   return (
-    <div className="overflow-x-auto">
+    // relative — ichidagi ekran oʻquvchi matnlari (sr-only) jadval bilan birga suriladi, sahifani kengaytirmaydi
+    <div className="relative overflow-x-auto">
       <table className="w-full border-separate border-spacing-0 text-sm">
         <caption className="sr-only">
           {journal.group.name} · {m.attendance.legend}

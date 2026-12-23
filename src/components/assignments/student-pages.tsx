@@ -259,7 +259,7 @@ export async function StudentAssignmentPage({
       />
       <AssessmentBadge assessment={assignment.assessment} quarter={assignment.quarter} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
           {topic ? <TopicCard topic={topic} /> : null}
           {assignment.description?.trim() ? (

@@ -77,7 +77,7 @@ export function LessonReader({
     <div className="space-y-5">
       <BackLink href={back.href} label={back.label} />
       {notice}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
         <article className="min-w-0 space-y-6">
           <header className="space-y-1">
             <p className="text-sm text-muted-foreground">

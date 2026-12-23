@@ -39,7 +39,7 @@ export default async function TeacherGroupPage({ params }: PageProps<"/teacher/g
 
       <PageHeader title={group.name} description={group.description ?? undefined} />
 
-      <div className="grid gap-6 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
         <div className="xl:col-span-2">
           <GroupMembersCard title={g.teachers} icon={UsersIcon} members={group.teachers} emptyText={g.noTeachers} />
         </div>
@@ -51,7 +51,7 @@ export default async function TeacherGroupPage({ params }: PageProps<"/teacher/g
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <GroupScheduleCard groupId={group.id} slots={slots} today={today} />
         <SessionListCard
           title={up.title}

@@ -235,7 +235,7 @@ export async function StaffSetPage({
         {matrix.students.length === 0 ? (
           <p className="text-sm text-muted-foreground">{a().noStudents}</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full border-collapse text-xs">
               <thead>
                 <tr>
@@ -313,7 +313,7 @@ export async function StaffSetPage({
         <p className="text-xs text-muted-foreground">{a().matrixLegend}</p>
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[3fr_2fr]">
         <Card className="gap-3 px-5 py-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-semibold">

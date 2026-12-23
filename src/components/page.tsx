@@ -55,7 +55,7 @@ export function StatCard({
 }
 
 export function StatGrid({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("grid gap-4 sm:grid-cols-2 xl:grid-cols-4", className)}>{children}</div>;
+  return <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4", className)}>{children}</div>;
 }
 
 export function EmptyState({ icon: Icon, text, className }: { icon: LucideIcon; text: string; className?: string }) {

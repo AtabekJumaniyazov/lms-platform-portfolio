@@ -59,7 +59,7 @@ export default async function StudentDashboardPage() {
         />
       </StatGrid>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle>{d.continueLearning}</CardTitle>
@@ -108,7 +108,7 @@ export default async function StudentDashboardPage() {
         </Card>
         <UpcomingAssignmentsCard items={todo.slice(0, 5)} now={now} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SessionListCard
           title={d.nextSessions.title}
           sessions={nextSessions.slice(0, 6)}

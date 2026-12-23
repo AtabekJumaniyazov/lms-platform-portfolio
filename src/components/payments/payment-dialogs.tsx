@@ -149,7 +149,7 @@ function RecordPaymentForm({
           </p>
         </>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField id="pay-group" label={p.fields.group}>
             <NativeSelect
               id="pay-group"
@@ -186,7 +186,7 @@ function RecordPaymentForm({
           </FormField>
         </div>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField id="pay-amount" label={p.fields.amount} error={fe.amount}>
           <MoneyInput id="pay-amount" name="amount" value={amount} onChange={setAmount} error={fe.amount} autoFocus={fixed} />
         </FormField>
@@ -547,7 +547,7 @@ function DiscountForm({ target, currentMonth, onSaved }: { target: DiscountTarge
       <input type="hidden" name="groupId" value={target.groupId} />
       <input type="hidden" name="studentId" value={target.studentId} />
       <FormError message={state.error} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField id="disc-kind" label={d.kind}>
           <NativeSelect id="disc-kind" name="kind" value={kind} onChange={(event) => setKind(event.target.value as "percent" | "fixed")}>
             <option value="percent">{d.percent}</option>

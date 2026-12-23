@@ -30,7 +30,7 @@ export default async function ProfilePage() {
     <div className="space-y-8">
       <PageHeader title={p.title} description={p.subtitle} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center gap-4">
             <Avatar className="size-12">

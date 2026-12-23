@@ -74,7 +74,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
             {s.storageNote}
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-5 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <FormField id="settings-maxUploadMb" label={s.maxUploadMb} error={fe.maxUploadMb} hint={s.maxUploadHint}>
             {number("maxUploadMb", 1, 5120)}
           </FormField>
@@ -119,7 +119,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         <CardHeader>
           <CardTitle>{s.security}</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-5 sm:grid-cols-2">
+        <CardContent className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <FormField
             id="settings-loginMaxFailures"
             label={s.loginMaxFailures}

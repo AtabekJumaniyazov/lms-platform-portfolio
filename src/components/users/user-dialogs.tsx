@@ -332,7 +332,7 @@ function BulkCreateForm({
         </ul>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField id="bulk-role" label={u.role} error={fe.role}>
           <NativeSelect id="bulk-role" name="role" value={role} onChange={(event) => setRole(event.target.value)}>
             <option value="student">{m.roles.student}</option>

@@ -2070,6 +2070,7 @@ export const en: Messages = {
     examHint: "Original versions are hidden from students. Press “Open” during the exam — it closes automatically after the set minutes.",
     examHidden: "Hidden",
     examOpenUntil: "Open — until {time}",
+    examOpenNoLimit: "Open",
     examEnded: "Ended",
     examMinutes: "Minutes",
     examOpen: "Open",

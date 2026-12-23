@@ -72,7 +72,7 @@ export function WeekView({
   for (const session of sessions) byDay.set(session.date, [...(byDay.get(session.date) ?? []), session]);
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-7">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-7">
       {days.map((day, index) => {
         const items = byDay.get(day) ?? [];
         const isToday = day === today;

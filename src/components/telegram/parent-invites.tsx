@@ -67,7 +67,7 @@ export function ParentInvites({ groups }: { groups: { id: string; name: string }
         result.items.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t().invitesNone}</p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 print:grid-cols-2 print:gap-0">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 print:grid-cols-2 print:gap-0">
             {result.items.map((item) => (
               <article
                 key={item.username}

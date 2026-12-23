@@ -203,7 +203,7 @@ export async function ReviewPage({
       />
       <AssessmentBadge assessment={assignment.assessment} quarter={assignment.quarter} />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-6">
           {topic ? <TopicCard topic={topic} /> : null}
           {myDuplicates.length > 0 ? (
@@ -378,7 +378,7 @@ export async function GradebookPage({
           ) : students.length === 0 ? (
             <EmptyState icon={TableIcon} text={m.common.noResults} />
           ) : (
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="relative overflow-x-auto rounded-lg border">
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b bg-muted/40">

@@ -42,7 +42,7 @@ export default async function StudentCoursePage({ params }: PageProps<"/student/
         description={course.teachers.length > 0 ? course.teachers.map((t) => t.fullName).join(", ") : undefined}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Card className="order-2 lg:order-1">
           <CardHeader>
             <CardTitle>{m.outline.title}</CardTitle>

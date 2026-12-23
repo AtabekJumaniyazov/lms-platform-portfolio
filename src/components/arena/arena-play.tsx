@@ -561,7 +561,7 @@ export function ArenaPlay({
               <div className="space-y-2">
                 <h2 className="font-semibold">{a.examples}</h2>
                 {detail.samples.map((s, i) => (
-                  <div key={i} className="grid gap-2 sm:grid-cols-2">
+                  <div key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <div>
                       <p className="mb-1 text-xs text-muted-foreground">{format(a.exampleIn, { n: i + 1 })}</p>
                       <pre className="rounded-md border bg-muted/50 p-2.5 font-mono text-sm whitespace-pre-wrap">{s.input}</pre>
@@ -678,7 +678,7 @@ export function ArenaPlay({
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-3 text-sm">
               {panel === "run" ? (
-                <div className="grid h-full gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 h-full gap-3 sm:grid-cols-2">
                   <div className="flex flex-col gap-1">
                     <label className="text-xs text-muted-foreground" htmlFor="arena-stdin">
                       {a.customInput}

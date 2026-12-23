@@ -124,7 +124,7 @@ export async function CourseManagePage({
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
           <CourseOutline courseId={course.id} modules={outline} canEdit={course.canEdit} basePath={coursePath} />
         </div>
@@ -330,7 +330,7 @@ export async function LessonEditPage({
         <span>{m.lesson.publishHint}</span>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-6">
           <LessonContentForm lesson={{ id: lesson.id, title: lesson.title, body: lesson.body }} />
           <AssignmentsEditor

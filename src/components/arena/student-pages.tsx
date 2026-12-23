@@ -218,7 +218,7 @@ function Steps({
     },
   ];
   return (
-    <ol className="grid gap-2 sm:grid-cols-3">
+    <ol className="grid grid-cols-1 gap-2 sm:grid-cols-3">
       {steps.map((s, i) => (
         <li
           key={s.title}
@@ -265,7 +265,7 @@ export async function ArenaHomePage({ user }: { user: SessionUser }) {
       <PageHeader title={a().title} description={a().description} />
       <ArenaTabs active="home" />
       <ProfileCard user={user} profile={data.profile} solved={data.solvedTotal} badges={data.badges} />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <LoginStreakCard streak={streak} />
         <WeeklyWinnersCard data={weekly} />
       </div>
@@ -375,7 +375,7 @@ export async function ArenaSetPage({ setId }: { setId: string }) {
       ) : null}
       {otherSession ? <p className="text-sm text-warning">{m.mutations.arenaOtherSession}</p> : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_20rem]">
         <Card className="gap-3 px-5 py-5">
           <h2 className="font-semibold">{format(a().problemMap, { solved, total })}</h2>
           <div className="grid grid-cols-5 gap-2 sm:grid-cols-8 md:grid-cols-10">
@@ -567,7 +567,7 @@ export async function ArenaLeaderboardPage({ params }: { params: { course?: stri
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <BookOpenIcon className="size-4" /> {a().badgesAll}
         </h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {BADGES.map((b) => (
             <div key={b.key} className="flex items-start gap-2 text-sm">
               <span className="text-lg leading-none" aria-hidden>

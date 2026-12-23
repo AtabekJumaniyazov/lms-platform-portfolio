@@ -120,7 +120,7 @@ function SlotForm({ groupId, rooms, today, slot, onSaved }: SlotFormProps) {
         </NativeSelect>
       </FormField>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField id="slot-validFrom" label={sl.validFrom} error={fe.validFrom}>
           <Input
             id="slot-validFrom"

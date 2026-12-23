@@ -13,7 +13,7 @@ import { m } from "@/i18n";
 export async function AuthShell({ children }: { children: React.ReactNode }) {
   const platformName = await getPlatformName();
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <div className="grid grid-cols-1 min-h-dvh lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <aside className="dark relative hidden overflow-hidden bg-lajvard-deep text-foreground lg:flex lg:flex-col lg:justify-between">
         {/* Girih — usturlob ortidagi koshin devor, pastga qarab soʻnadi */}
         <div

@@ -61,7 +61,7 @@ export default async function AdminGroupPage({ params }: PageProps<"/admin/group
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
         <div className="xl:col-span-2">
           <GroupMembersCard
             title={g.teachers}
@@ -84,7 +84,7 @@ export default async function AdminGroupPage({ params }: PageProps<"/admin/group
 
       <GroupFeeCard group={{ id: group.id, name: group.name, students: group.students }} today={today} />
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <GroupScheduleCard groupId={group.id} slots={slots} today={today} manage={{ rooms }} />
         <SessionListCard
           title={up.title}

@@ -2077,6 +2077,7 @@ export const ru: Messages = {
     examHint: "Оригинальные варианты скрыты от учеников. Во время экзамена нажмите «Открыть» — по истечении минут он закроется сам.",
     examHidden: "Скрыт",
     examOpenUntil: "Открыт — до {time}",
+    examOpenNoLimit: "Открыт",
     examEnded: "Завершён",
     examMinutes: "Минуты",
     examOpen: "Открыть",

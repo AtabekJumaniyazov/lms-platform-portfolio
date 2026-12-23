@@ -213,7 +213,7 @@ export function QuizSettingsForm({ quiz }: { quiz: QuizSettings }) {
           </FormField>
 
           <div className="grid gap-1 rounded-lg border p-3">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="grid gap-1.5 text-sm">
                 <span className="font-medium">{m.assess.editorKind}</span>
                 <NativeSelect

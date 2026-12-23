@@ -116,7 +116,7 @@ export async function QuizEditorPage({ user, assignmentId, base }: { user: Sessi
         </Badge>
         <span>{q.editorHint}</span>
       </div>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0">
           <QuestionsEditor assignmentId={assignment.id} initial={questions} locked={attempts > 0} />
         </div>
@@ -476,7 +476,7 @@ export async function StaffAttemptPage({ attemptId, base }: { attemptId: string;
           ) : null}
         </div>
       ) : null}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <ol className="min-w-0 space-y-4">
           {view.questions.map((x, i) => (
             <li key={x.id}>
@@ -560,7 +560,7 @@ export async function StudentQuizSection({ assignment, now }: { assignment: Assi
           <CardTitle className="text-base">{q.aboutTitle}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
             <div className="flex justify-between gap-2">
               <dt className="text-muted-foreground">{q.questionsCount}</dt>
               <dd className="font-medium tabular-nums">{quiz.questions}</dd>

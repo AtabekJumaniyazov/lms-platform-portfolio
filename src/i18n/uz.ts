@@ -2070,6 +2070,7 @@ export const uz = {
     examHint: "Original variantlar oʻquvchilarga yopiq. Imtihon vaqtida «Ochish»ni bosing — belgilangan daqiqadan soʻng avtomatik yopiladi.",
     examHidden: "Yopiq (koʻrinmaydi)",
     examOpenUntil: "Ochiq — {time} gacha",
+    examOpenNoLimit: "Ochiq",
     examEnded: "Tugagan",
     examMinutes: "Daqiqa",
     examOpen: "Ochish",

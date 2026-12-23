@@ -129,7 +129,7 @@ async function InvitesTab() {
 async function AnnouncementsTab() {
   const [groups, items] = await Promise.all([getGroupOptions(), getAnnouncements()]);
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">

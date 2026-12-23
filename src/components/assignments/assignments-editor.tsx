@@ -375,7 +375,7 @@ function AssignmentForm({
         />
       </FormField>
 
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
         <FormField id="assignment-due" label={a.dueAt} error={fe.dueAt} hint={a.dueAtHint}>
           <div className="flex gap-2">
             <Input
@@ -468,7 +468,7 @@ function AssignmentForm({
             </div>
             {fe.allowedExtensions ? <p className="text-sm text-destructive">{fe.allowedExtensions}</p> : null}
           </fieldset>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField id="assignment-file-size" label={a.maxFileSize} error={fe.maxFileSizeMb}>
               <Input
                 id="assignment-file-size"
@@ -509,7 +509,7 @@ function AssignmentForm({
       )}
 
       <div className="grid gap-2">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm">
             <span className="font-medium">{m.assess.editorKind}</span>
             <NativeSelect name="assessment" value={assessment} onChange={(e) => setAssessment(e.target.value)}>

@@ -120,7 +120,7 @@ export async function AssessmentJournalPage({
         <EmptyState icon={ClipboardListIcon} text={s.empty} />
       ) : (
         <Card className="gap-0 py-0">
-          <CardContent className="overflow-x-auto px-0">
+          <CardContent className="relative overflow-x-auto px-0">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -238,7 +238,7 @@ export async function StudentAssessmentsPage({ user, quarterParam }: { user: Ses
                 </span>
               </CardHeader>
               <CardContent className="space-y-5">
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {ASSESSMENT_ORDER.map((k) => {
                     const c = totals[k];
                     return (
