@@ -3,7 +3,7 @@ Phase 4 + 5 loop: 0.17.1 is live (faster permission checks, exams controlled by 
 Stage 18 (load): step 1 is in production; next, measure it while a whole class is online (owner tells the lesson time).
 
 ## Open
-- [ ] Mohirdev follow-up: owner sends demo logins privately, asks the organizers about "Boshqa loyiha", rereads the "3 things learned" answers
+- [ ] Mohirdev follow-up: owner sends the message and the demo logins to the organizers privately
 - [ ] 5-sinf Robototexnika course is an empty draft: add lessons and publish before 18.01.2027 (36 students see nothing until then)
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
 
