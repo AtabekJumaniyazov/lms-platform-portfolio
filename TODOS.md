@@ -3,13 +3,14 @@ Phase 4 + 5 loop: 0.17.1 is live (faster permission checks, exams controlled by 
 Stage 18 (load): step 1 is in production; next, measure it while a whole class is online (owner tells the lesson time).
 
 ## Open
-- [ ] Mohirdev submission: deadline 2026-12-27 23:59 (Tashkent); owner: learned-3 in own words, release tag, demo login for reviewers, form
+- [ ] Mohirdev follow-up: owner sends demo logins privately, asks the organizers about "Boshqa loyiha", rereads the "3 things learned" answers
 - [ ] 5-sinf Robototexnika course is an empty draft: add lessons and publish before 18.01.2027 (36 students see nothing until then)
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
 
 ## Phases
 
 ## Done
+- [x] Submitted to the Mohirdev intensive, issue #4, 2026-12-23 (0.17.1)
 - [x] Public copy rebuilt with the cleaned full history (0.17.1)
 - [x] 11-A (1/2) and 11-C linked to all four grade-11 courses (data, 2026-12-22)
 - [x] Stage 18 step 1: RLS helpers in plpgsql (0.17.1)
