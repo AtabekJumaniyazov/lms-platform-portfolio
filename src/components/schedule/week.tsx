@@ -86,13 +86,13 @@ export function WeekView({
               items.length === 0 && "max-xl:hidden",
             )}
           >
-            <h3 id={`day-${day}`} className="flex items-baseline justify-between gap-2 px-1 xl:flex-col xl:gap-0">
+            <h2 id={`day-${day}`} className="flex items-baseline justify-between gap-2 px-1 xl:flex-col xl:gap-0">
               <span className="text-sm font-medium">{weekdayName(index + 1)}</span>
               <span className={cn("text-xs tabular-nums", isToday ? "font-medium text-primary" : "text-muted-foreground")}>
                 {isToday ? `${m.schedule.today}, ` : ""}
                 {formatDayMonth(day)}
               </span>
-            </h3>
+            </h2>
             {items.length === 0 ? (
               <p className="px-1 pb-1 text-xs text-muted-foreground">{m.schedule.emptyDay}</p>
             ) : (

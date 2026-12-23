@@ -75,6 +75,7 @@ export function ProfileCard({
             <div
               className="h-2.5 overflow-hidden rounded-full bg-muted"
               role="progressbar"
+              aria-label={format(a().nextLevel, { n: lv.to - profile.xp })}
               aria-valuenow={Math.round(lv.progress * 100)}
               aria-valuemin={0}
               aria-valuemax={100}
