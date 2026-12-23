@@ -1,4 +1,4 @@
-import { canAccessPath, homeForRole, type Role } from "./roles";
+import { canAccessPath, homeForRole, isRole, type Role } from "./roles";
 
 /** Kirish talab qilinmaydigan sahifalar. */
 const PUBLIC_PATHS = new Set(["/login", "/inactive"]);
@@ -12,6 +12,14 @@ export type SessionHints = {
 };
 
 export type RouteDecision = { type: "next" } | { type: "redirect"; to: string };
+
+/** JWT claim'laridan yoʻnaltirish uchun kerakli ikki qiymat. */
+export function sessionHints(claims: Record<string, unknown>): SessionHints {
+  return {
+    role: isRole(claims.user_role) ? claims.user_role : null,
+    mustChangePassword: typeof claims.must_change_password === "boolean" ? claims.must_change_password : null,
+  };
+}
 
 /**
  * Proxy uchun tezkor (optimistik) yoʻnaltirish qarori — faqat JWT claim'lariga
@@ -40,6 +48,17 @@ export function decideRoute(pathname: string, search: string, session: SessionHi
     return { type: "redirect", to: homeForRole(role) };
   }
   return { type: "next" };
+}
+
+/**
+ * Kirgandan keyingi yakuniy manzil. "/" orqali yoʻnaltirilsa brauzer manzili "/" boʻlib qoladi va menyuda
+ * hech bir boʻlim faol koʻrinmaydi, shuning uchun proxy beradigan qaror shu yerda oldindan hisoblanadi.
+ */
+export function landingPath(next: string | null, session: SessionHints): string {
+  const target = next ?? "/";
+  const url = new URL(target, "http://localhost");
+  const decision = decideRoute(url.pathname, url.search, session);
+  return decision.type === "redirect" ? decision.to : target;
 }
 
 /** Login'dan keyin qaytish manzili: faqat shu saytdagi nisbiy yoʻl (open redirect'dan himoya). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideRoute, safeNextPath, type SessionHints } from "./routing";
+import { decideRoute, landingPath, safeNextPath, sessionHints, type SessionHints } from "./routing";
 
 const as = (role: SessionHints["role"], mustChangePassword: boolean | null = false): SessionHints => ({
   role,
@@ -54,6 +54,29 @@ describe("decideRoute — kirgan foydalanuvchi", () => {
     expect(decideRoute("/", "", as(null, null))).toEqual({ type: "next" });
     expect(decideRoute("/login", "", as(null, null))).toEqual({ type: "redirect", to: "/" });
     expect(decideRoute("/admin", "", as(null, null))).toEqual({ type: "next" });
+  });
+});
+
+describe("landingPath — kirgandan keyingi manzil", () => {
+  it("rolning oʻz sahifasi (brauzer manzili ham shu boʻladi, menyuda boʻlim yonadi)", () => {
+    expect(landingPath(null, as("student"))).toBe("/student");
+    expect(landingPath(null, as("super_admin"))).toBe("/platform");
+  });
+  it("soʻralgan sahifa soʻrov parametrlari bilan saqlanadi", () => {
+    expect(landingPath("/student/assignments?show=all", as("student"))).toBe("/student/assignments?show=all");
+  });
+  it("boshqa rol sahifasi soʻralsa — oʻz sahifasiga", () => {
+    expect(landingPath("/admin/users", as("student"))).toBe("/student");
+  });
+  it("vaqtinchalik parol — avval parolni almashtirish", () => {
+    expect(landingPath("/student/courses", as("student", true))).toBe("/change-password");
+  });
+  it("rol nomaʼlum boʻlsa — / sahifasi hal qiladi", () => {
+    expect(landingPath(null, as(null, null))).toBe("/");
+  });
+  it("sessionHints: faqat toʻgʻri qiymatlar olinadi", () => {
+    expect(sessionHints({ user_role: "teacher", must_change_password: true })).toEqual({ role: "teacher", mustChangePassword: true });
+    expect(sessionHints({ user_role: "root", must_change_password: "yes" })).toEqual({ role: null, mustChangePassword: null });
   });
 });
 

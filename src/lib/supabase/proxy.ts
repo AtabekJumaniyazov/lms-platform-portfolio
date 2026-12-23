@@ -1,7 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { decideRoute, type SessionHints } from "@/lib/auth/routing";
-import { isRole } from "@/lib/auth/roles";
+import { decideRoute, sessionHints } from "@/lib/auth/routing";
 import type { Database } from "@/types/database";
 
 /**
@@ -36,15 +35,7 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims ?? null;
 
-  const session: SessionHints | null = claims
-    ? {
-        role: isRole(claims.user_role) ? claims.user_role : null,
-        mustChangePassword:
-          typeof claims.must_change_password === "boolean" ? claims.must_change_password : null,
-      }
-    : null;
-
-  const decision = decideRoute(request.nextUrl.pathname, request.nextUrl.search, session);
+  const decision = decideRoute(request.nextUrl.pathname, request.nextUrl.search, claims ? sessionHints(claims) : null);
   if (decision.type === "next") return response;
 
   // Yoʻnaltirishda yangilangan sessiya cookie'lari yoʻqolmasligi kerak.

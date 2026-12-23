@@ -10,7 +10,7 @@ import { createAdminClient, isInvalidKeyError } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { configErrorMessage, signInErrorMessage } from "@/lib/auth/errors";
 import { captchaOptions } from "@/lib/auth/captcha";
-import { safeNextPath } from "@/lib/auth/routing";
+import { landingPath, safeNextPath, sessionHints } from "@/lib/auth/routing";
 import { isValidUsername, normalizeUsername, usernameToEmail } from "@/lib/auth/username";
 import { loginSchema } from "@/lib/validation/auth";
 
@@ -72,5 +72,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   if (error) return { error: signInErrorMessage(error), username };
   if (signIn?.user) await syncLocaleOnLogin(supabase, signIn.user.id);
 
-  redirect(safeNextPath(parsed.data.next) ?? "/");
+  const { data: token } = await supabase.auth.getClaims();
+  const next = safeNextPath(parsed.data.next);
+  redirect(token ? landingPath(next, sessionHints(token.claims)) : (next ?? "/"));
 }
