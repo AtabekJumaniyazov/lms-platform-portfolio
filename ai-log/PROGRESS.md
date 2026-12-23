@@ -7,9 +7,9 @@
 |---|---|---|---|---|---|---|
 | 2026-12-19 | 8 | 3.5 | 3.9 | 4.2 | 3.5 | 2.5 |
 | 2026-12-21 | 33 | 4.0 | 4.1 | 4.2 | 4.0 | 3.4 |
-| 2026-12-22 | 11 | 4.2 | 4.4 | 4.0 | 4.1 | 3.8 |
+| 2026-12-22 | 14 | 4.1 | 4.4 | 4.0 | 4.1 | 3.7 |
 
-Jami 52 ta prompt, o'rtacha 3.9/5. Birinchi kun 3.5 → oxirgi kun 4.2. Eng zaif tomon — **cheklovlar** (nimaga tegmaslik, "tayyor" qanday ko'rinishi); u 2.5 → 3.8 ga o'sdi.
+2026-12-22 gacha jami 55 ta prompt, o'rtacha 3.9/5. Birinchi kun 3.5 → 22-dekabr 4.1. Eng zaif tomon — **cheklovlar** (nimaga tegmaslik, "tayyor" qanday ko'rinishi); u 2.5 → 3.7 ga o'sdi.
 
 ## O'rganilgan mavzular
 - Jami: 6 · understood: 2 · needs review: 4

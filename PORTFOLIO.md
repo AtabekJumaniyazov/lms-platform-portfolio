@@ -10,7 +10,6 @@ Bu platforma maktab o'qituvchilari va o'quvchilari uchun topshiriqlar, testlar v
 - Jonli sayt: https://lms-platform-mocha.vercel.app
 - Repo (ochiq portfolio nusxasi): https://github.com/AtabekJumaniyazov/lms-platform-portfolio
 - Dizayn: `DESIGN.md` ("Xorazm" dizayn tizimi)
-- Demo video (1–2 daqiqa): <URL>
 
 ## 3. Mening rolim va jarayon
 **Nega kerak edi.** Oldin faqat ixtisoslashgan fanlarni ko'ra olar edik. Baholar Excel shablonda, testlar qog'ozda edi: ularni printerdan chiqarish, keyin baholab Excelga kiritish ko'p vaqt olardi. Endi barcha fanlarni aniq boshqaramiz va topshiriqlarni ham shu saytdan beramiz.
@@ -44,7 +43,7 @@ Batafsil: `docs/decisions.md`
 
 ## 6. AI bilan qanday ishladim
 - Loyiha qanchaga tushdi: noma'lum — Claude ilovasi token sonini ko'rsatmaydi (`ai-log/COSTS.md`); Claude obunasi orqali.
-- Promptlar soni: 52 ta (2026-12-19 dan, jurnal yuritila boshlangandan beri), o'rtacha baho: 3.5 (birinchi kun) → 4.2 (oxirgi kun) (`ai-log/PROGRESS.md`). Eng zaif tomonim — cheklovlarni aytish (2.5 → 3.8).
+- Promptlar soni: 55 ta (2026-12-19 dan 2026-12-22 gacha, jurnal yuritila boshlangandan beri), o'rtacha baho: 3.5 (birinchi kun) → 4.1 (22-dekabr) (`ai-log/PROGRESS.md`). Eng zaif tomonim — cheklovlarni aytish (2.5 → 3.7).
 - Eng yaxshi promptim va nega: "ochirdim va push qil" (5/5) — holatni ham, ruxsatni ham bitta qisqa xabarda berdim, AI darhol to'g'ri ishni qildi.
 - AI xato qilgan joy va men uni qanday topdim: CAPTCHA'ni yoqish bo'yicha AI barcha qadamlarni birdaniga berdi. Men Supabase'dagi sozlamani saytdagi kod yangilanishidan oldin yoqdim va hech kim kira olmay qoldi. Men "kira olmadim" deb yozdim, AI Supabase loglaridan sababni topdi ("no captcha_token found"), CAPTCHA o'chirildi va kirish tiklandi. Saboq `docs/lessons.md` ga yozildi: tashqi sozlamani faqat kod saytda ishlayotgani tekshirilgandan keyin yoqish va qadamlarni bittadan berish.
 
