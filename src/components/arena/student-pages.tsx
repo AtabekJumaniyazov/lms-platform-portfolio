@@ -14,7 +14,8 @@ import {
   TrophyIcon,
   ZapIcon,
 } from "lucide-react";
-import { BackLink } from "@/components/courses/lesson-reader";
+import { BackLink } from "@/components/back-link";
+import { TabNav } from "@/components/nav/tab-nav";
 import { EmptyState, PageHeader } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -145,28 +146,11 @@ function Stat({
 
 function ArenaTabs({ active }: { active: "home" | "shop" | "leaderboard" }) {
   const tabs = [
-    { key: "home", href: "/student/arena", label: a().title, icon: SwordsIcon },
-    { key: "shop", href: "/student/arena/shop", label: a().shop, icon: StoreIcon },
-    { key: "leaderboard", href: "/student/arena/leaderboard", label: a().leaderboard, icon: TrophyIcon },
-  ] as const;
-  return (
-    <nav className="flex gap-1 overflow-x-auto rounded-lg border bg-muted/40 p-1" aria-label={a().title}>
-      {tabs.map((t) => (
-        <Link
-          key={t.key}
-          href={t.href}
-          aria-current={active === t.key ? "page" : undefined}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm whitespace-nowrap transition-colors",
-            active === t.key ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          <t.icon className="size-4" aria-hidden />
-          {t.label}
-        </Link>
-      ))}
-    </nav>
-  );
+    { key: "home", href: "/student/arena", label: a().title, icon: <SwordsIcon aria-hidden /> },
+    { key: "shop", href: "/student/arena/shop", label: a().shop, icon: <StoreIcon aria-hidden /> },
+    { key: "leaderboard", href: "/student/arena/leaderboard", label: a().leaderboard, icon: <TrophyIcon aria-hidden /> },
+  ];
+  return <TabNav id="arena" label={a().title} items={tabs} active={active} />;
 }
 
 // ---------------------------------------------------------------------

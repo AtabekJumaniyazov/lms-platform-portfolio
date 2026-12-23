@@ -14,9 +14,11 @@ import {
   WalletIcon,
 } from "lucide-react";
 import { DeadlineLabel, LateBadge, SubmissionStatusBadge } from "@/components/assignments/assignment-badges";
-import { BackLink, Notice } from "@/components/courses/lesson-reader";
+import { BackLink } from "@/components/back-link";
+import { Notice } from "@/components/courses/lesson-reader";
 import { ExportButton } from "@/components/export-button";
 import { ListToolbar } from "@/components/list-toolbar";
+import { TabNav } from "@/components/nav/tab-nav";
 import { EmptyState, PageHeader, StatCard, StatGrid, StatusBadge, formatDate, formatDateTime } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -66,23 +68,12 @@ function ReportTabs({ basePath, active, carry }: { basePath: string; active: Rep
     attendance: `${basePath}/attendance`,
   };
   return (
-    <nav aria-label={m.reports.tabsLabel} className="flex gap-1 overflow-x-auto border-b">
-      {TABS.map((tab) => (
-        <Link
-          key={tab}
-          href={`${hrefs[tab]}${buildQuery(carry)}`}
-          aria-current={tab === active ? "page" : undefined}
-          className={cn(
-            "-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors",
-            tab === active
-              ? "border-primary text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {m.reports.tabs[tab]}
-        </Link>
-      ))}
-    </nav>
+    <TabNav
+      id="reports"
+      label={m.reports.tabsLabel}
+      active={active}
+      items={TABS.map((tab) => ({ key: tab, href: `${hrefs[tab]}${buildQuery(carry)}`, label: m.reports.tabs[tab] }))}
+    />
   );
 }
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ClipboardListIcon } from "lucide-react";
+import { TabNav } from "@/components/nav/tab-nav";
 import { EmptyState, PageHeader } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -208,21 +209,16 @@ export async function StudentAssessmentsPage({ user, quarterParam }: { user: Ses
   return (
     <div className="space-y-6">
       <PageHeader title={s.myTitle} description={s.mySubtitle} />
-      <nav className="flex flex-wrap gap-2" aria-label={s.myTitle}>
-        {[1, 2, 3, 4].map((n) => (
-          <Link
-            key={n}
-            href={`/student/assessments?quarter=${n}`}
-            aria-current={n === quarter ? "page" : undefined}
-            className={cn(
-              "rounded-full border px-3 py-1.5 text-sm",
-              n === quarter ? "border-primary bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted",
-            )}
-          >
-            {format(s.quarter, { n })}
-          </Link>
-        ))}
-      </nav>
+      <TabNav
+        id="quarters"
+        label={s.myTitle}
+        active={String(quarter)}
+        items={[1, 2, 3, 4].map((n) => ({
+          key: String(n),
+          href: `/student/assessments?quarter=${n}`,
+          label: format(s.quarter, { n }),
+        }))}
+      />
       {visible.length === 0 ? (
         <EmptyState icon={ClipboardListIcon} text={s.empty} />
       ) : (

@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { BellRingIcon, CheckCircle2Icon, CircleAlertIcon, MegaphoneIcon, SendIcon, UsersIcon, UserRoundCheckIcon } from "lucide-react";
 import { ListToolbar } from "@/components/list-toolbar";
+import { TabNav } from "@/components/nav/tab-nav";
 import { EmptyState, PageHeader, RoleBadge, StatCard, StatGrid, formatDateTime } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,7 @@ import { getGroupOptions } from "@/lib/data/groups";
 import { getAnnouncements, getMyTelegram, getTelegramOverview, getTelegramStatus } from "@/lib/data/telegram";
 import { categoriesFor } from "@/lib/telegram/render";
 import { webhookUrl } from "@/lib/telegram/url";
-import { cn, format } from "@/lib/utils";
+import { format } from "@/lib/utils";
 import { m } from "@/i18n";
 import { ParentInvites } from "./parent-invites";
 import {
@@ -101,21 +101,16 @@ export async function AdminTelegramPage({ tab, q }: { tab: Tab; q: string }) {
   return (
     <div className="space-y-6">
       <PageHeader title={t.adminTitle} description={t.adminSubtitle} />
-      <nav className="flex flex-wrap gap-2 print:hidden" aria-label={t.adminTitle}>
-        {tabs.map((value) => (
-          <Link
-            key={value}
-            href={value === "announcements" ? "/admin/telegram" : `/admin/telegram?tab=${value}`}
-            aria-current={value === tab ? "page" : undefined}
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors",
-              value === tab ? "border-primary bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted",
-            )}
-          >
-            {t.tabs[value]}
-          </Link>
-        ))}
-      </nav>
+      <TabNav
+        id="telegram"
+        label={t.adminTitle}
+        active={tab}
+        items={tabs.map((value) => ({
+          key: value,
+          href: value === "announcements" ? "/admin/telegram" : `/admin/telegram?tab=${value}`,
+          label: t.tabs[value],
+        }))}
+      />
       {tab === "links" ? <LinksTab q={q} /> : tab === "invites" ? <InvitesTab /> : <AnnouncementsTab />}
     </div>
   );

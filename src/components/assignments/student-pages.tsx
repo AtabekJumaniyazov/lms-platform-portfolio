@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AwardIcon, ChevronRightIcon, ClipboardListIcon, InfoIcon, LockIcon } from "lucide-react";
 import { ProgressBar } from "@/components/courses/course-badges";
-import { BackLink } from "@/components/courses/lesson-reader";
+import { BackLink } from "@/components/back-link";
 import { Markdown } from "@/components/courses/markdown";
+import { TabNav } from "@/components/nav/tab-nav";
 import { EmptyState, PageHeader, formatDateTime } from "@/components/page";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SessionUser } from "@/lib/auth/session";
@@ -77,22 +78,17 @@ export async function StudentAssignmentsPage({ view, now }: { view: AssignmentVi
   return (
     <div className="space-y-6">
       <PageHeader title={s.title} description={s.subtitle} />
-      <nav className="flex flex-wrap gap-2" aria-label={s.title}>
-        {views.map((v) => (
-          <Link
-            key={v}
-            href={v === "todo" ? "/student/assignments" : `/student/assignments?show=${v}`}
-            aria-current={v === view ? "page" : undefined}
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors",
-              v === view ? "border-primary bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:bg-muted",
-            )}
-          >
-            {s.filters[v]}
-            <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">{groups[v].length}</span>
-          </Link>
-        ))}
-      </nav>
+      <TabNav
+        id="assignments"
+        label={s.title}
+        active={view}
+        items={views.map((v) => ({
+          key: v,
+          href: v === "todo" ? "/student/assignments" : `/student/assignments?show=${v}`,
+          label: s.filters[v],
+          count: groups[v].length,
+        }))}
+      />
 
       <Card className="py-0">
         {rows.length === 0 ? (

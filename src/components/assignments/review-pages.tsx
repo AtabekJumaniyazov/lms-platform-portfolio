@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ChevronRightIcon, ClipboardCheckIcon, InfoIcon, TableIcon, XIcon } from "lucide-react";
-import { BackLink } from "@/components/courses/lesson-reader";
+import { BackLink } from "@/components/back-link";
 import { Markdown } from "@/components/courses/markdown";
 import { ExportButton } from "@/components/export-button";
 import { ListToolbar } from "@/components/list-toolbar";

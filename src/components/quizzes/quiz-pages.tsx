@@ -16,7 +16,7 @@ import {
   XIcon,
   FileTextIcon,
 } from "lucide-react";
-import { BackLink } from "@/components/courses/lesson-reader";
+import { BackLink } from "@/components/back-link";
 import { Markdown } from "@/components/courses/markdown";
 import { ExportButton } from "@/components/export-button";
 import { EmptyState, PageHeader, StatCard, StatGrid, formatDateTime } from "@/components/page";

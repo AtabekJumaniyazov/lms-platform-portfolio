@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EyeIcon, PencilIcon, UsersIcon, UsersRoundIcon } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { AssignmentsEditor } from "@/components/assignments/assignments-editor";
 import { PageHeader, formatDate } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +30,7 @@ import { CourseOutline } from "./course-outline";
 import { CourseGrid } from "./course-views";
 import { DeleteLessonButton, LessonContentForm, LessonPublishButton, LessonVideoEditor } from "./lesson-editor";
 import { MaterialsEditor } from "./lesson-materials";
-import { BackLink, LessonReader, Notice } from "./lesson-reader";
+import { LessonReader, Notice } from "./lesson-reader";
 
 // Admin (/admin/courses) va oʻqituvchi (/teacher/courses) uchun umumiy sahifalar.
 // Kim nimani koʻrishi va tahrirlashini RLS hal qiladi; bu yerda faqat koʻrinish.

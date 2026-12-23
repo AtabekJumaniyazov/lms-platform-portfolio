@@ -8,8 +8,10 @@ import {
   PercentIcon,
   UserCheckIcon,
 } from "lucide-react";
-import { BackLink, Notice } from "@/components/courses/lesson-reader";
+import { BackLink } from "@/components/back-link";
+import { Notice } from "@/components/courses/lesson-reader";
 import { ListToolbar } from "@/components/list-toolbar";
+import { TabNav } from "@/components/nav/tab-nav";
 import { EmptyState, PageHeader, StatCard, StatGrid, formatDateTime } from "@/components/page";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -37,7 +39,7 @@ import {
   weekStart,
 } from "@/lib/schedule/dates";
 import { formatDay, formatDayMonth, timeRange, weekdayName, weekdayShortName } from "@/lib/schedule/format";
-import { cn, format } from "@/lib/utils";
+import { format } from "@/lib/utils";
 import { m } from "@/i18n";
 import { AttendanceForm } from "./attendance-form";
 import { CreateRoomButton, RoomRowActions } from "./room-dialogs";
@@ -55,21 +57,12 @@ function ScheduleTabs({ active }: { active: ScheduleTab }) {
   const s = m.schedule;
   const hrefs: Record<ScheduleTab, string> = { week: "/admin/schedule", rooms: "/admin/schedule/rooms" };
   return (
-    <nav aria-label={s.tabsLabel} className="flex gap-1 overflow-x-auto border-b">
-      {(["week", "rooms"] as const).map((tab) => (
-        <Link
-          key={tab}
-          href={hrefs[tab]}
-          aria-current={tab === active ? "page" : undefined}
-          className={cn(
-            "-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors",
-            tab === active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {s.tabs[tab]}
-        </Link>
-      ))}
-    </nav>
+    <TabNav
+      id="schedule"
+      label={s.tabsLabel}
+      active={active}
+      items={(["week", "rooms"] as const).map((tab) => ({ key: tab, href: hrefs[tab], label: s.tabs[tab] }))}
+    />
   );
 }
 

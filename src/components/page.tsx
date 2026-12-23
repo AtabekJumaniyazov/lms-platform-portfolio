@@ -39,14 +39,14 @@ export function StatCard({
   hint?: string;
 }) {
   return (
-    <Card className="gap-3 py-4">
-      <div className="flex items-center justify-between px-5">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <span className="flex size-8 items-center justify-center rounded-md bg-accent text-accent-foreground" aria-hidden>
+    <Card className="gap-2 py-3.5 sm:gap-3 sm:py-4">
+      <div className="flex items-start justify-between gap-2 px-4 sm:items-center sm:px-5">
+        <p className="text-[13px] leading-snug text-muted-foreground sm:text-sm">{label}</p>
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground sm:size-8" aria-hidden>
           <Icon className="size-4" />
         </span>
       </div>
-      <div className="px-5">
+      <div className="px-4 sm:px-5">
         <p className="text-2xl font-semibold">{value}</p>
         {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
       </div>
@@ -55,7 +55,7 @@ export function StatCard({
 }
 
 export function StatGrid({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4", className)}>{children}</div>;
+  return <div className={cn("grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4", className)}>{children}</div>;
 }
 
 export function EmptyState({ icon: Icon, text, className }: { icon: LucideIcon; text: string; className?: string }) {

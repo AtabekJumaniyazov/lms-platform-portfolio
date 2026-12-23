@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CheckIcon, LockIcon, ServerIcon, SwordsIcon, XIcon } from "lucide-react";
-import { BackLink } from "@/components/courses/lesson-reader";
+import { BackLink } from "@/components/back-link";
 import { EmptyState, PageHeader, StatCard, StatGrid, formatDateTime } from "@/components/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ChevronRightIcon } from "lucide-react";
 import { ProgressBar } from "@/components/courses/course-badges";
 import { CourseContents } from "@/components/courses/course-views";
-import { BackLink } from "@/components/courses/lesson-reader";
+import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

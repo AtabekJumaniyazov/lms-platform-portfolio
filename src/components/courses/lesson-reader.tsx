@@ -1,7 +1,6 @@
-import Link from "next/link";
-import { CheckCircle2Icon, ChevronLeftIcon, InfoIcon } from "lucide-react";
+import { CheckCircle2Icon, InfoIcon } from "lucide-react";
+import { BackLink } from "@/components/back-link";
 import { LessonAssignments } from "@/components/assignments/lesson-assignments";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { LessonAssignmentItem } from "@/lib/data/assignments";
 import {
@@ -18,16 +17,6 @@ import { CompleteLessonButton, LessonPlayer, MarkLessonViewed } from "./lesson-p
 import { Markdown } from "./markdown";
 
 const l = m.lesson;
-
-export function BackLink({ href, label }: { href: string; label: string }) {
-  return (
-    <Button asChild variant="ghost" size="sm" className="-ml-2 text-muted-foreground">
-      <Link href={href}>
-        <ChevronLeftIcon /> {label}
-      </Link>
-    </Button>
-  );
-}
 
 export function Notice({ children }: { children: React.ReactNode }) {
   return (
