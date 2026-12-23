@@ -21,6 +21,26 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-23 — New navigation on every page (0.18.0)
+Source: owner, 2026-12-23 ("navigatsiyalarini umuman zamonaviy korinishga keltirish kerak")
+
+### Added
+- Phone: a bottom bar with the four most used sections, and a "Menu" sheet with every section, language and theme.
+- Section search: the field in the top bar or Ctrl+K opens any section and a few actions (theme, language, password, sign out).
+- The desktop side panel folds to icons and remembers it.
+- Page numbers in long lists.
+
+### Changed
+- Side panel: a floating blue panel with grouped sections; a star marker moves to the section you open and spins while it loads.
+- Tabs inside pages and "back" links look and work the same everywhere.
+- While a quiz is open the phone bar and the search are hidden; a protected exam hides the side panel too.
+
+### Fixed
+- After sign-in the menu did not show which section is open.
+- Teacher home, admin home, exam control and attendance report slid sideways on phones.
+- An exam opened without an end time showed an empty status label.
+- Green labels were too pale; screen readers now get correct headings and button names.
+
 ## 2026-12-22 — Faster permission checks (0.17.1)
 Source: owner, 2026-12-21/22 ("ha qotmasligi kerak"; exam control: option A)
 

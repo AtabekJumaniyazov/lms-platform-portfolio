@@ -11,9 +11,11 @@ koshin, tungi rejim — Xiva osmoni.
 | `background` (ganch) | `#f1f3ef` | `#0c1226` | sahifa foni |
 | `foreground` (siyoh) | `#162036` | `#e7ebf3` | matn |
 | `primary` (lajvard) | `#1c4c9c` | `#8ab0f5` | asosiy amal, tanlangan holat |
-| `firuza` / `success` | `#0b7a78` | `#45c7c0` | bajarildi, yechildi, muvaffaqiyat |
+| `firuza` | `#0b7a78` | `#45c7c0` | koshin bezagi, arena minoralari |
+| `success` | `#096c6a` | `#45c7c0` | bajarildi, yechildi, muvaffaqiyat (matn) |
 | `zar` (usturlob jezi) | `#8f6414` | `#e3b45b` | **faqat** oʻyin mukofotlari: XP, tanga, daraja |
 | `lajvard-deep` | `#0f2a5c` | `#0a1838` | kirish paneli, sovrin foni |
+| `sidebar` | `#0f2a5c` | `#121d40` | navigatsiya: chap panel va telefondagi pastki menyu |
 
 Barcha matn ranglari fon va karta ustida WCAG AA (≥4.5:1) — hisoblab tekshirilgan.
 Grafik seriyalari (`series-1..4`) alohida, dataviz validatoridan oʻtgan; oʻzgartirilmaydi.
@@ -31,6 +33,17 @@ Ikkalasi ham npm (`@fontsource-variable/*`) orqali oʻz serverimizdan beriladi.
 Yagona naqsh — sakkiz qirrali yulduz va xoch (xotam) girihi: `.girih` (fon) va
 `.girih-frieze` (ingichka koshin tasma). Rang matn rangidan olinadi. Tamgʻa — oʻsha
 yulduz (`BrandMark`). Boshqa bezak qoʻshilmaydi.
+
+## Navigatsiya
+
+- **Kompyuter (≥1024px)** — chetdan ajralgan lajvard panel (`Sidebar`). Boʻlimlar guruhlarga boʻlingan, faol boʻlim —
+  ganch rangli plitka. Panel ikonkalargacha yigʻiladi, holat brauzerda qoladi. Past ekranda qatorlar ixchamlashadi.
+- **Telefon va planshet** — pastki menyu (`Dock`): rol uchun toʻrt asosiy boʻlim va "Menyu". Til va mavzu ham shu oynada.
+- **Qidiruv** — yuqori qatordagi maydon yoki Ctrl+K (`CommandMenu`): barcha boʻlimlar va bir nechta amal.
+- **Sahifa ichida** — faqat `TabNav` (yorliqlar), `BackLink` (orqaga) va `Pagination`. Yangi turdagi yorliqlar qoʻshilmaydi.
+- **Belgi** — sakkiz qirrali yulduz: boʻlim almashganda bir qadam (45°) aylanib siljiydi, sahifa kutilganda aylanib turadi.
+- **Test paytida** pastki menyu va qidiruv yashirinadi, himoyalangan testda chap panel ham (`.exam-hide`, `.exam-hide-proctored`).
+- Bosilgan boʻlim darhol faol koʻrinadi, sahifa kelishini kutmaydi. Harakat 240–320 ms, `prefers-reduced-motion` da yoʻq.
 
 ## 3D va harakat
 

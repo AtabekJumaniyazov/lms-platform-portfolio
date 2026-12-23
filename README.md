@@ -2,7 +2,7 @@
 
 <p align="center">
   Informatika o'qituvchisi, o'quvchilari va markaz adminlari uchun kurslar, nazoratlar, imtihon himoyasi va dasturlash arenasi.<br>
-  <sub>Versiya 0.17.1 · web · Next.js 16, Supabase, Vercel</sub>
+  <sub>Versiya 0.18.0 · web · Next.js 16, Supabase, Vercel</sub>
 </p>
 
 <p align="center"><a href="https://lms-platform-mocha.vercel.app"><b>Jonli sayt</b></a> · <a href="#part-2-for-engineers">Dasturchilar uchun</a></p>
@@ -21,7 +21,10 @@
   <img src="docs/readme/lesson.jpg" alt="Kurs darsi va mundarija" width="48%">
   <img src="docs/readme/arena.jpg" alt="Dasturlash arenasi: mavzular minorasi" width="48%">
 </p>
-<p align="center"><sub>Demo o'quvchi akkaunti bilan olingan (2026-12-21). Haqiqiy o'quvchilar ma'lumotlari ko'rsatilmagan.</sub></p>
+<p align="center">
+  <img src="docs/readme/phone.jpg" alt="Telefonda: pastki menyu va barcha bo'limlar oynasi" width="74%">
+</p>
+<p align="center"><sub>Rasmlarda faqat o'ylab topilgan ma'lumotlar bor (demo o'quvchi va lokal nusxa). Haqiqiy o'quvchilar ko'rsatilmagan.</sub></p>
 
 ## Nazoratlar bir joyda, qog'ozsiz
 

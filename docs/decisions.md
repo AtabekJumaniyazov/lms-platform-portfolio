@@ -6,6 +6,16 @@ add a new one that supersedes it.
 Entries dated before 2026-12-19 are retrospective: they were made in chat while
 building and written down when the template workflow was adopted.
 
+## 2026-12-23 — Own navigation instead of CodeXr UI components
+Why: the owner pointed to codexrui.com. Its components are a paid product and its licence (codexrui.com/license, checked 2026-12-23) forbids publishing the source, public GitHub repositories included; our portfolio copy is public and nothing was bought. The ideas (floating panel, bottom bar, sliding tabs, command search) are common patterns, so they were written from scratch in the "Xorazm" design system, without a new dependency.
+Rejected: buying the components now (their code could never reach the public copy); imitating one of their designs closely.
+Revisit when: the owner buys a licence; then that code may live only in the private repo.
+
+## 2026-12-23 — Navigation hides while a quiz is open
+Why: the new phone bar sits where the thumb rests; one accidental tap would take a student out of the test. The bar and the search hide in every quiz, the side panel and its toggle too in a protected one. The page's own "back" link stays.
+Rejected: a "leave the page?" dialog (one more window during a protected exam); leaving the bar visible.
+Revisit when: students report that they cannot find the way out of a practice quiz.
+
 ## 2026-12-23 — Reviewers get demo logins in a separate demo center with invented data
 Why: the site has no open registration, so without a login a reviewer sees only the login page; the demo center had no course at all. It now has 3 lessons, 1 coding task, a 5-question quiz, results of 5 invented students, a timetable and attendance.
 Rejected: a login in the real school center (shows real students); a public demo password in the README (anyone could change the data).

@@ -3,6 +3,8 @@
 One line per mistake that was corrected or gotcha that was found, plus the rule
 that prevents it next time. Newest first.
 
+- 2026-12-23 — Cards on the teacher and admin home pages were wider than a phone screen: a grid without a phone column takes the width of its longest text → Rule: every responsive grid sets grid-cols-1 (src/lib/phone-grid.test.ts checks it), and each release is opened at 360 and 390 px to look for sideways scroll.
+- 2026-12-23 — The assistant told the owner that he had posted the comment on issue #4 himself; the assistant had posted it five minutes earlier → Rule: before saying who did something, read today's journal and git log.
 - 2026-12-23 — A data script failed on an old attendance row because the earlier count query had errored and was not rerun → Rule: rerun a failed check before writing data; keep every production data change in one transaction so a failure leaves nothing behind.
 - 2026-12-22 — A real student name was used as sample data in a unit test and reached the public copy; the earlier check missed it → Rule: tests use invented names only, and before every public push all files are compared with the live user list.
 - 2026-12-21 — Supabase CAPTCHA was switched on before the site code that sends the token was deployed; every login failed (captcha_failed) → Rule: switch a provider-side check on only after the client code is live and verified on the production URL; give the owner the steps one at a time, waiting for each to be confirmed.

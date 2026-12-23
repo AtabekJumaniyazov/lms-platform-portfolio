@@ -1,15 +1,17 @@
 ## Now
-Phase 4 + 5 loop: 0.17.1 is live (faster permission checks, exams controlled by course editors).
+Phase 4 + 5 loop: 0.17.1 is live; 0.18.0 (new navigation) is ready on branch feat/navigation and waits for the owner's "push qil".
 Stage 18 (load): step 1 is in production; next, measure it while a whole class is online (owner tells the lesson time).
 
 ## Open
 - [ ] Mohirdev follow-up: question posted on issue #4 (2026-12-23); wait for the answer, then the owner sends the demo logins privately
+- [ ] Next design step: owner picks from docs/OPEN_QUESTIONS.md #11
 - [ ] 5-sinf Robototexnika course is an empty draft: add lessons and publish before 18.01.2027 (36 students see nothing until then)
 - [ ] Stage 18: make the site fast under a whole-class load (login, quiz, course pages)
 
 ## Phases
 
 ## Done
+- [x] Stage 19: new navigation (side panel, phone bar, search, one tab bar) (0.18.0)
 - [x] Demo center filled with an invented sample course for reviewers (data, 2026-12-23)
 - [x] Submitted to the Mohirdev intensive, issue #4, 2026-12-23 (0.17.1)
 - [x] Public copy rebuilt with the cleaned full history (0.17.1)

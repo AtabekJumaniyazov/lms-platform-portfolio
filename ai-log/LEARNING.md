@@ -62,3 +62,18 @@
 - **Tekshiruv savoli:** sahifa bazaga 8 marta murojaat qilsa va har biri 200 ms bo'lsa, faqat yo'lga qancha vaqt ketadi?
 - **Holat:** needs review (2026-12-21: egasi javob bera olmadi, tushuntirildi)
 
+## 2026-12-23 — Litsenziya: pullik komponentni ochiq repoga qo'yib bo'lmaydi
+- **Faza / stage:** Stage 19 (0.18.0)
+- **Qaror / vaziyat:** codexrui.com komponentlari o'rniga navigatsiya noldan yozildi.
+- **Nega:** saytda ko'ringan kod "bepul" degani emas. Har bir kutubxona yoki shablonning litsenziyasi bor: MIT kabi ochiq litsenziyalar nusxalashga ruxsat beradi, CodeXr litsenziyasi esa kodni ochiq GitHub repoga qo'yishni taqiqlaydi. Bizning portfolio nusxasi ochiq.
+- **Muqobil:** litsenziyani sotib olib, kodni faqat yopiq repoda ishlatish; yoki MIT litsenziyali kutubxona (Radix — bizda bor).
+- **Tekshiruv savoli:** internetdan yoqqan komponentni loyihaga qo'shishdan oldin birinchi nimani tekshirasiz?
+- **Holat:** needs review
+
+## 2026-12-23 — CSS grid: ustun nega ekrandan chiqib ketadi
+- **Faza / stage:** Stage 19 (0.18.0)
+- **Qaror / vaziyat:** o'qituvchi bosh sahifasi telefonda yon tomonga surilardi. 48 ta grid'ga `grid-cols-1` qo'shildi, yangi test buni qo'riqlaydi.
+- **Nega:** ustun yozilmasa, uning kengligi `auto` bo'ladi va ichidagi eng uzun matndan torayolmaydi. `grid-cols-1` = `minmax(0, 1fr)`: ustun ekran kengligidan oshmaydi, uzun matn esa "…" bilan qisqaradi.
+- **Muqobil:** sahifaga `overflow-x: hidden` qo'yish — xatoni yashiradi, tugmaning bir qismi ko'rinmay qoladi.
+- **Tekshiruv savoli:** nega `lg:grid-cols-2` ning o'zi telefon uchun yetarli emas?
+- **Holat:** needs review

@@ -27,7 +27,8 @@
 | — | Shablon ish tartibi | 0.15.0 | 71aa438 | ✅ |
 | — | /api/health, login CAPTCHA | 0.16.0 | da14d5d | ✅ |
 | 17 | Xavfsizlik + dars jadvali | 0.17.0 | 22485a2 | ✅ |
-| 18.1 | Yuklama: tez ruxsat tekshiruvi | 0.17.1 | — | ✅ |
+| 18.1 | Yuklama: tez ruxsat tekshiruvi | 0.17.1 | 6203896 | ✅ |
+| 19 | Yangi navigatsiya | 0.18.0 | — | ✅ (push kutilmoqda) |
 
 ---
 
@@ -44,7 +45,7 @@
 - [ ] VERSION = 0.16.0, CHANGELOG yozildi, `git tag -a v0.16.0`
 - [ ] o'zbekcha ishga tushirish va sinash yo'riqnomasi berildi
 
-## Stage 18 — Yuklama: butun sinf bir vaqtda kirganda qotmasin · 0.18.0
+## Stage 18 — Yuklama: butun sinf bir vaqtda kirganda qotmasin · 0.17.1 (1-qadam), o'lchov kutilmoqda
 **Boshlang'ich o'lchov (2026-12-19, pg_stat_statements):** my_course_progress o'rtacha 307 ms (maks 7.6 s), my_assignments 225 ms (maks 7.7 s), course_content_counts 339 ms (maks 5.1 s), kurslar ro'yxati 198–257 ms. Bo'sh paytda xuddi shu so'rov ~20 ms — sekinlik yuklama paytida bepul bazaning protsessori yetmasligidan.
 
 **1-qadam (2026-12-22, lokal nusxa, 155 foydalanuvchi):** ruxsat funksiyalari plpgsql'ga o'tkazildi. O'quvchi bosh sahifasining barcha so'rovlari 24.0 → 5.4 ms; 30 mijoz bir vaqtda 425 → 103 ms, sekundiga 70 → 292 sahifa. Jonli bazaga 2026-12-22 10:29 da qo'llandi (demo o'quvchi, yuklamasiz: progress 1.3 ms, topshiriqlar 1.9 ms, jadval 0.9 ms); 132 foydalanuvchining kurs, guruh va topshiriq ko'rinishi mustaqil hisob bilan mos. Haqiqiy darsdagi o'lchov kutilmoqda.
@@ -60,3 +61,17 @@
 - [ ] /health deploydan keyin tekshiriladi (`DEPLOY.md`)
 - [ ] yuklama sinovi natijasi `lessons.md` / `decisions.md` da
 - [ ] VERSION = 0.17.0, CHANGELOG, tag
+
+## Stage 19 — Yangi navigatsiya · 0.18.0
+**Maqsad:** menyu, yorliqlar va qidiruv zamonaviy, telefonda qulay va butun saytda bir xil bo'lsin.
+**Vazifalar:**
+- [x] Kompyuter: suzuvchi lajvard panel, guruhlangan bo'limlar, yig'iladigan holat, Ctrl+K qidiruv
+- [x] Telefon: pastki menyu (4 bo'lim) va "Barcha bo'limlar" oynasi
+- [x] Sahifa ichidagi yorliqlar, "orqaga" havolasi va sahifa raqamlari — bitta komponent
+- [x] Test paytida navigatsiya yashirinadi
+**Tayyor deb hisoblanadi (Definition of Done):**
+- [x] 236 vitest testi, tsc, eslint va production build o'tadi
+- [x] 13 sahifada avtomatik axe tekshiruvi (WCAG A/AA): 0 kamchilik
+- [x] 4 rolning barcha bo'limlari 360 va 390 px da yon tomonga surilmaydi
+- [x] mashq testi va himoyalangan testda qulf ham, qoidabuzarlik ham qayd etilmadi (lokal nusxa)
+- [ ] egasi ko'rib chiqdi, push qilindi, `git tag -a v0.18.0`
