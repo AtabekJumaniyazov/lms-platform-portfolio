@@ -6,6 +6,11 @@ add a new one that supersedes it.
 Entries dated before 2026-12-19 are retrospective: they were made in chat while
 building and written down when the template workflow was adopted.
 
+## 2026-12-23 — Reviewers get demo logins in a separate demo center with invented data
+Why: the site has no open registration, so without a login a reviewer sees only the login page; the demo center had no course at all. It now has 3 lessons, 1 coding task, a 5-question quiz, results of 5 invented students, a timetable and attendance.
+Rejected: a login in the real school center (shows real students); a public demo password in the README (anyone could change the data).
+Revisit when: the review is over; then change the demo passwords.
+
 ## 2026-12-22 — The public copy carries the full commit history, cleaned
 Why: the intensive's guide grades commits, and the copy showed 5 commits instead of more than 100. Exam papers, answer keys, exam images, generators, hidden arena tests, the group unlock code and one real student name were removed from every commit with git filter-repo; every object was then scanned for user names, issued passwords and keys before the push. This changes how the copy in the 2026-12-21 clean start was made; the separate public repo stays.
 Rejected: opening the original repo (its history holds exam answers); keeping the short history (hides the process).

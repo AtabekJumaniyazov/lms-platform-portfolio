@@ -10,6 +10,7 @@ Stage 18 (load): step 1 is in production; next, measure it while a whole class i
 ## Phases
 
 ## Done
+- [x] Demo center filled with an invented sample course for reviewers (data, 2026-12-23)
 - [x] Submitted to the Mohirdev intensive, issue #4, 2026-12-23 (0.17.1)
 - [x] Public copy rebuilt with the cleaned full history (0.17.1)
 - [x] 11-A (1/2) and 11-C linked to all four grade-11 courses (data, 2026-12-22)

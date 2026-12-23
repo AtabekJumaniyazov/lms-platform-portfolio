@@ -3,6 +3,7 @@
 One line per mistake that was corrected or gotcha that was found, plus the rule
 that prevents it next time. Newest first.
 
+- 2026-12-23 — A data script failed on an old attendance row because the earlier count query had errored and was not rerun → Rule: rerun a failed check before writing data; keep every production data change in one transaction so a failure leaves nothing behind.
 - 2026-12-22 — A real student name was used as sample data in a unit test and reached the public copy; the earlier check missed it → Rule: tests use invented names only, and before every public push all files are compared with the live user list.
 - 2026-12-21 — Supabase CAPTCHA was switched on before the site code that sends the token was deployed; every login failed (captcha_failed) → Rule: switch a provider-side check on only after the client code is live and verified on the production URL; give the owner the steps one at a time, waiting for each to be confirmed.
 - 2026-12-19 — Independent review: the login lockout lives only in our server action, so password guessing straight against the Supabase Auth API skips it → Rule: every limit must sit where the attacker cannot go around it (Auth hook / CAPTCHA, RLS), not only in our app code.
