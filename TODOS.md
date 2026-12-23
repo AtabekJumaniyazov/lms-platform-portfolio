@@ -1,5 +1,5 @@
 ## Now
-Phase 4 + 5 loop: 0.17.1 is live; 0.18.0 (new navigation) is ready on branch feat/navigation and waits for the owner's "push qil".
+Phase 4 + 5 loop: 0.18.0 (new navigation) is live since 2026-12-23; next, the owner picks the following design step.
 Stage 18 (load): step 1 is in production; next, measure it while a whole class is online (owner tells the lesson time).
 
 ## Open

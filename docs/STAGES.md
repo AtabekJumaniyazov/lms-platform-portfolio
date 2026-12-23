@@ -28,7 +28,7 @@
 | — | /api/health, login CAPTCHA | 0.16.0 | da14d5d | ✅ |
 | 17 | Xavfsizlik + dars jadvali | 0.17.0 | 22485a2 | ✅ |
 | 18.1 | Yuklama: tez ruxsat tekshiruvi | 0.17.1 | 6203896 | ✅ |
-| 19 | Yangi navigatsiya | 0.18.0 | — | ✅ (push kutilmoqda) |
+| 19 | Yangi navigatsiya | 0.18.0 | 4341dde | ✅ |
 
 ---
 
@@ -62,7 +62,7 @@
 - [ ] yuklama sinovi natijasi `lessons.md` / `decisions.md` da
 - [ ] VERSION = 0.17.0, CHANGELOG, tag
 
-## Stage 19 — Yangi navigatsiya · 0.18.0
+## Stage 19 — Yangi navigatsiya · 0.18.0 ✅ (2026-12-23)
 **Maqsad:** menyu, yorliqlar va qidiruv zamonaviy, telefonda qulay va butun saytda bir xil bo'lsin.
 **Vazifalar:**
 - [x] Kompyuter: suzuvchi lajvard panel, guruhlangan bo'limlar, yig'iladigan holat, Ctrl+K qidiruv
@@ -74,4 +74,5 @@
 - [x] 13 sahifada avtomatik axe tekshiruvi (WCAG A/AA): 0 kamchilik
 - [x] 4 rolning barcha bo'limlari 360 va 390 px da yon tomonga surilmaydi
 - [x] mashq testi va himoyalangan testda qulf ham, qoidabuzarlik ham qayd etilmadi (lokal nusxa)
-- [ ] egasi ko'rib chiqdi, push qilindi, `git tag -a v0.18.0`
+- [x] egasi ko'rib chiqdi va push'ga ruxsat berdi (2026-12-23 18:19)
+- [ ] `v0.18.0` tegi GitHub'da
