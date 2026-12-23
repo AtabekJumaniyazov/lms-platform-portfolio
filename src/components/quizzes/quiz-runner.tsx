@@ -232,7 +232,7 @@ export function QuizRunner({
   const urgent = left !== null && left < 60_000;
 
   return (
-    <div className={cn("space-y-5", proctored && "select-none")}>
+    <div className={cn("space-y-5", proctored && "select-none")} data-exam={proctored ? "proctored" : "open"}>
       {proctored ? (
         <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
           <ShieldAlertIcon className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden /> {q.protectedNotice}

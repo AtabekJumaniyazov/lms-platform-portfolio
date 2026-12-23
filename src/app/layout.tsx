@@ -1,4 +1,5 @@
 import type { Viewport } from "next";
+import { RAIL_SCRIPT } from "@/components/app-shell/rail-script";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { defaultLocale, m } from "@/i18n";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={defaultLocale} suppressHydrationWarning>
       <body className="min-h-dvh">
+        <script dangerouslySetInnerHTML={{ __html: RAIL_SCRIPT }} />
         <ThemeProvider>
           {children}
           <Toaster />

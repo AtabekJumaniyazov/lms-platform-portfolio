@@ -13,17 +13,36 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
+/** Oʻsha yulduzning toʻldirilgan shakli — navigatsiyada faol boʻlim belgisi. */
+export function StarShape({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden>
+      <path
+        fill="currentColor"
+        d="M16 2 20.1 6.1 25.9 6.1 25.9 11.9 30 16 25.9 20.1 25.9 25.9 20.1 25.9 16 30 11.9 25.9 6.1 25.9 6.1 20.1 2 16 6.1 11.9 6.1 6.1 11.9 6.1Z"
+      />
+    </svg>
+  );
+}
+
 /** Logotip va platforma nomi (nom sozlamalardan keladi; berilmasa — standart). */
-export function Brand({ className, inverted = false, name }: { className?: string; inverted?: boolean; name?: string }) {
+export function Brand({
+  className,
+  markClassName,
+  nameClassName,
+  inverted = false,
+  name,
+}: {
+  className?: string;
+  markClassName?: string;
+  nameClassName?: string;
+  inverted?: boolean;
+  name?: string;
+}) {
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
-      <BrandMark
-        className={cn(
-          "size-8 shrink-0",
-          inverted ? "text-zar-bright" : "text-primary",
-        )}
-      />
-      <span className="font-display min-w-0 truncate text-[1.2rem] leading-none font-semibold">
+      <BrandMark className={cn("size-8 shrink-0", inverted ? "text-zar-bright" : "text-primary", markClassName)} />
+      <span className={cn("font-display min-w-0 truncate text-[1.2rem] leading-none font-semibold", nameClassName)}>
         {name ?? m.common.appName}
       </span>
     </span>

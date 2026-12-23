@@ -464,7 +464,7 @@ export function QuestionsEditor({
       ) : null}
 
       {!locked && dirty && drafts.length > 0 ? (
-        <div className="sticky bottom-4 z-10 flex justify-end">
+        <div className="sticky bottom-4 z-10 flex justify-end max-lg:bottom-24">
           <Button onClick={save} disabled={saving} className="shadow-lg">
             <SaveIcon /> <PendingLabel pending={saving} idle={q.saveQuestions} busy={m.common.saving} />
           </Button>

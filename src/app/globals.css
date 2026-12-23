@@ -2,6 +2,19 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Chap panel yigʻilgan holat (faqat ikonkalar). Belgi <html data-nav="rail"> — sahifa chizilishidan oldin qoʻyiladi. */
+@custom-variant rail (&:is(html[data-nav="rail"] *));
+/* Past ekran (maktab noutbuklari): panel ixchamlashadi. Uzun menyu (administrator) — balandroq ekranda ham. */
+@custom-variant short {
+  @media (max-height: 45rem) {
+    @slot;
+  }
+  @media (max-height: 56rem) {
+    &:is([data-long] *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -35,6 +48,8 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-hover: var(--sidebar-hover);
   --color-series-1: var(--series-1);
   --color-series-2: var(--series-2);
   --color-series-3: var(--series-3);
@@ -84,11 +99,14 @@
   --border: #d8ddd5;
   --input: #cdd3ca;
   --ring: #1c4c9c;
-  --sidebar: #e9ece6;
-  --sidebar-foreground: #26324d;
-  --sidebar-accent: #d9e2f0;
-  --sidebar-accent-foreground: #163c7c;
-  --sidebar-border: #d4d9d0;
+  /* Navigatsiya paneli — lajvard koshin devor; faol boʻlim — ganch rangli plitka */
+  --sidebar: #0f2a5c;
+  --sidebar-foreground: #cfdaf1;
+  --sidebar-muted: #9db0d8;
+  --sidebar-hover: rgb(255 255 255 / 9%);
+  --sidebar-accent: #f1f3ef;
+  --sidebar-accent-foreground: #0f2a5c;
+  --sidebar-border: rgb(255 255 255 / 12%);
   --shadow-color: 220 30% 20%;
   /* Grafik seriyalari: qatʼiy tartib (koʻk, toʻq sariq, moviy, sariq), rang koʻrish
      nuqsonlari uchun tekshirilgan (dataviz validator, oq fon). */
@@ -125,11 +143,13 @@
   --border: rgb(255 255 255 / 9%);
   --input: rgb(255 255 255 / 14%);
   --ring: #8ab0f5;
-  --sidebar: #0f1630;
+  --sidebar: #121d40;
   --sidebar-foreground: #c9d1e3;
-  --sidebar-accent: #1d2a52;
-  --sidebar-accent-foreground: #dce7fc;
-  --sidebar-border: rgb(255 255 255 / 7%);
+  --sidebar-muted: #95a2c4;
+  --sidebar-hover: rgb(255 255 255 / 7%);
+  --sidebar-accent: #dbe5fa;
+  --sidebar-accent-foreground: #0c1226;
+  --sidebar-border: rgb(255 255 255 / 9%);
   --shadow-color: 230 60% 2%;
   /* Qorongʻi fon uchun oʻsha toʻrt rangning alohida pogʻonalari (karta foni #141820 da tekshirilgan). */
   --series-1: #338ced;
@@ -166,6 +186,64 @@
     font-optical-sizing: auto;
     letter-spacing: -0.01em;
   }
+}
+
+/* ---------------------------------------------------------------------
+   Navigatsiya: faol belgi (useIndicator) va uning yulduzi. Yulduz sakkiz qirrali, shuning uchun
+   45° burilishda oʻz ustiga tushadi: boʻlimdan boʻlimga aylanib oʻtadi, sahifa kutilganda aylanadi.
+   --------------------------------------------------------------------- */
+:root {
+  --nav-w: 17rem;
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-nav="rail"] {
+  --nav-w: 5.75rem;
+}
+@layer components {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-indicator {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .nav-track[data-placed] > .nav-indicator {
+    opacity: 1;
+    transition:
+      translate 240ms var(--ease-glide),
+      width 240ms var(--ease-glide),
+      height 240ms var(--ease-glide);
+  }
+  .nav-star {
+    rotate: calc(var(--nav-step, 0) * 45deg);
+  }
+  .nav-track[data-placed] .nav-star {
+    transition: rotate 320ms var(--ease-glide);
+  }
+  .nav-star[data-pending] > svg {
+    animation: nav-star-turn 1.6s linear infinite;
+  }
+  /* Uzun menyu pastga davom etishini bildiruvchi soʻnish */
+  .nav-scroll {
+    mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent);
+  }
+}
+@keyframes nav-star-turn {
+  to { rotate: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-track[data-placed] > .nav-indicator,
+  .nav-track[data-placed] .nav-star { transition: none; }
+  .nav-star[data-pending] > svg { animation: none; opacity: 0.55; }
+}
+/* Test ishlanayotganda (data-exam, quiz-runner) telefondagi pastki menyu va qidiruv yashirinadi —
+   tasodifiy bosish testdan chiqarib yubormasin. Himoyalangan testda chap panel ham yashirinadi. */
+body:has([data-exam]) .exam-hide,
+body:has([data-exam="proctored"]) .exam-hide-proctored {
+  display: none;
 }
 
 /* Dars matni (Markdown) */

@@ -475,7 +475,7 @@ export function ArenaPlay({
         />
       ) : null}
       {/* Yuqori panel */}
-      <header className="flex h-12 shrink-0 items-center gap-3 border-b bg-sidebar px-3 text-sm">
+      <header className="flex h-12 shrink-0 items-center gap-3 border-b bg-muted px-3 text-sm">
         <span className="font-semibold">⚔️ {view.title}</span>
         <span className="hidden items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary sm:inline-flex">
           {format(a.sessionGoalShort, { solved: solvedCount, goal })}

@@ -19,10 +19,12 @@ export function UserMenu({ fullName, username, roleLabel }: { fullName: string; 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-9 gap-2 px-1.5 sm:px-2" aria-label={fullName}>
-          <Avatar className="size-7">
+        <Button variant="ghost" className="h-9 gap-2 rounded-full px-1 sm:pr-3">
+          <Avatar className="size-7" aria-hidden>
             <AvatarFallback>{initials(fullName)}</AvatarFallback>
           </Avatar>
+          {/* Tor ekranda faqat bosh harflar koʻrinadi, ismni ekran oʻquvchi aytadi */}
+          <span className="sr-only sm:hidden">{fullName}</span>
           <span className="hidden max-w-[10rem] truncate text-sm font-medium sm:inline">{fullName}</span>
         </Button>
       </DropdownMenuTrigger>
